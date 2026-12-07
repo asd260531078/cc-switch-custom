@@ -28,8 +28,7 @@
 
 </div>
 
-Custom source version `4.0.3801` is based on official `v4.0.38`. See [custom release notes](docs/release-notes/v4.0.3801-zh.md) for changes and database upgrade guidance. Use [this repository’s Releases](https://github.com/asd260531078/cc-switch-custom/releases/latest) for Windows x64 and macOS Universal installers. The Homebrew and Linux instructions below refer to the official distribution.
-
+이 저장소의 맞춤 버전 `4.0.5001`은 공식 안정 버전 `v4.0.50`을 기반으로 합니다. 변경 사항과 데이터베이스 업그레이드 방법은 [릴리스 노트](docs/release-notes/v4.0.5001-zh.md)를 참고하세요. Windows x64 및 macOS Universal 설치 파일은 [이 저장소의 릴리스](https://github.com/asd260531078/cc-switch-custom/releases/latest)에서 받을 수 있습니다. 아래의 Homebrew 및 Linux 설치 방법은 공식 배포판에 해당합니다.
 
 ## CC Switch를 써야 하는 이유
 
@@ -159,6 +158,8 @@ paru -S cc-switch-bin
 | Kimi Code | 공존 | – | – | – | ✓ | ✓ | AGENTS.md | ✓ | ✓ |
 | Oh My Pi | 공존 | – | – | – | ✓ | ✓ | AGENTS.md | ✓ | – |
 | CodeBuddy | 공존 | – | – | – | ✓ | ✓ | CODEBUDDY.md | ✓ | ✓ |
+| ZCode | 공존 | – | – | – | ✓ | ✓ | AGENTS.md | ✓ | ✓ |
+| Qoder CLI | 공존 | – | – | – | ✓ | ✓ | AGENTS.md | ✓ | ✓ |
 
 - **전환**: 한 번에 하나의 공급자만 활성화됩니다. **공존**: 여러 공급자가 동시에 도구 자체의 설정에 기록되며, 도구 안에서 하나를 선택합니다.
 - **로컬 라우팅**: CC Switch가 내 컴퓨터에서 요청을 전달하고 API 형식을 변환합니다. 아래 [로컬 라우팅 및 장애 조치](#로컬-라우팅-및-장애-조치)를 참고하세요. Claude Desktop 공급자는 "직접 연결" 또는 "모델 매핑"을 사용할 수 있으며, "모델 매핑"에서는 요청이 로컬 라우팅을 거칩니다.
@@ -372,6 +373,17 @@ CC_SWITCH_GDK_BACKEND=wayland ./CC-Switch-*.AppImage
 ```
 
 데스크톱 아이콘으로 실행한다면 `.desktop` 파일의 `Exec=` 줄에 추가하거나(예: `env CC_SWITCH_GDK_BACKEND=wayland /path/to/AppImage`) 세션 환경에 설정하세요. 이 변수는 범용입니다. 클릭이 먹히지 않는 타일링 Wayland 컴포지터(sway/Hyprland)에서는 대신 `CC_SWITCH_GDK_BACKEND=x11`을 시도해 보세요. 설정하지 않으면 기본 동작이 유지됩니다.
+
+</details>
+
+<details>
+<summary><strong>Linux: WebView를 소프트웨어 렌더링으로 전환</strong></summary>
+
+WebKitGTK 2.54.4 이상에서 GPU 렌더링 장치를 사용할 수 있으면 CC Switch는 WebView 가속을 켜고 공유 메모리로 화면을 전송합니다. 창이 하얗게 비거나, 화면이 깨지거나, 창 크기를 조절할 때 충돌하면 CC Switch를 종료한 뒤 `CC_SWITCH_DISABLE_GPU=1`로 다시 실행하세요.
+
+```bash
+CC_SWITCH_DISABLE_GPU=1 ./CC-Switch-*.AppImage
+```
 
 </details>
 

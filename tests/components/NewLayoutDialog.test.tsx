@@ -8,7 +8,7 @@ const mocks = vi.hoisted(() => ({
   save: vi.fn(),
   openExternal: vi.fn(),
   settings: undefined as
-    | { firstRunNoticeConfirmed?: boolean; newLayoutNoticeConfirmed?: boolean }
+    | { onboardingTourSeen?: boolean; newLayoutNoticeConfirmed?: boolean }
     | undefined,
 }));
 
@@ -20,7 +20,7 @@ vi.mock("@/lib/query", () => ({
   useSettingsQuery: () => ({ data: mocks.settings }),
 }));
 vi.mock("@tauri-apps/api/app", () => ({
-  getVersion: async () => "4.0.0",
+  getVersion: async () => "4.0.5001",
 }));
 
 import { NewLayoutDialog } from "@/components/shell/NewLayoutDialog";
@@ -37,7 +37,7 @@ function renderDialog() {
 
 describe("NewLayoutDialog", () => {
   beforeEach(() => {
-    mocks.settings = { firstRunNoticeConfirmed: true };
+    mocks.settings = { onboardingTourSeen: true };
     mocks.save.mockReset().mockResolvedValue(true);
     mocks.openExternal.mockReset().mockResolvedValue(undefined);
     mocks.getAll
@@ -65,7 +65,7 @@ describe("NewLayoutDialog", () => {
     expect(mocks.save).toHaveBeenCalledWith(
       expect.objectContaining({
         newLayoutNoticeConfirmed: true,
-        whatsNewSeenVersion: "4.0.0",
+        whatsNewSeenVersion: "4.0.5001",
       }),
     );
   });
@@ -79,7 +79,7 @@ describe("NewLayoutDialog", () => {
     );
     await waitFor(() =>
       expect(mocks.openExternal).toHaveBeenCalledWith(
-        "https://github.com/farion1231/cc-switch/releases/tag/v4.0.0",
+        "https://github.com/asd260531078/cc-switch-custom/releases/tag/v4.0.5001",
       ),
     );
     await waitFor(() =>
@@ -92,7 +92,7 @@ describe("NewLayoutDialog", () => {
 
   it("stays closed once confirmed", async () => {
     mocks.settings = {
-      firstRunNoticeConfirmed: true,
+      onboardingTourSeen: true,
       newLayoutNoticeConfirmed: true,
     };
     renderDialog();
@@ -110,7 +110,7 @@ describe("NewLayoutDialog", () => {
   });
 
   it("never shows to a fresh install that is seeing the welcome dialog", async () => {
-    mocks.settings = { firstRunNoticeConfirmed: undefined };
+    mocks.settings = { onboardingTourSeen: undefined };
     renderDialog();
     expect(mocks.getAll).not.toHaveBeenCalled();
     expect(screen.queryByText("newLayoutNotice.title")).not.toBeInTheDocument();

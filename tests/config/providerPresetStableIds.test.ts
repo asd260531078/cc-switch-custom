@@ -7,6 +7,7 @@ import { grokBuildProviderPresets } from "@/config/grokBuildProviderPresets";
 import { hermesProviderPresets } from "@/config/hermesProviderPresets";
 import { openclawProviderPresets } from "@/config/openclawProviderPresets";
 import { opencodeProviderPresets } from "@/config/opencodeProviderPresets";
+import { mcodeProviderPresets } from "@/config/mcodeProviderPresets";
 import { piProviderPresets } from "@/config/piProviderPresets";
 
 // 选择 ID 使用数组下标；官方新增预设必须追加，旧预设不能被插入挤走。
@@ -59,6 +60,9 @@ const catalogs: Array<{
       "TokenPlus",
       "Genesis",
       "StringAI",
+      "APIONE",
+      "FastAIToken",
+      "XingChenAGI",
     ],
   },
   {
@@ -98,6 +102,10 @@ const catalogs: Array<{
       "ClinePass",
       "TokenPlus",
       "StringAI",
+      "APIONE",
+      "FastAIToken",
+      "XingChenAGI",
+      "Command Code",
     ],
   },
   {
@@ -139,6 +147,9 @@ const catalogs: Array<{
       "Genesis",
       "TokenPlus",
       "StringAI",
+      "APIONE",
+      "FastAIToken",
+      "XingChenAGI",
     ],
   },
   {
@@ -176,6 +187,8 @@ const catalogs: Array<{
       "DMXAPI",
       "SudoCode.chat",
       "StringAI",
+      "APIONE",
+      "FastAIToken",
     ],
   },
   {
@@ -236,6 +249,9 @@ const catalogs: Array<{
       "ClinePass",
       "TokenPlus",
       "StringAI",
+      "APIONE",
+      "FastAIToken",
+      "XingChenAGI",
     ],
   },
   {
@@ -275,6 +291,9 @@ const catalogs: Array<{
       "ClinePass",
       "TokenPlus",
       "StringAI",
+      "APIONE",
+      "FastAIToken",
+      "XingChenAGI",
     ],
   },
   {
@@ -314,6 +333,9 @@ const catalogs: Array<{
       "ClinePass",
       "TokenPlus",
       "StringAI",
+      "APIONE",
+      "FastAIToken",
+      "XingChenAGI",
     ],
   },
   {
@@ -354,11 +376,20 @@ const catalogs: Array<{
       "Genesis",
       "Mistral AI",
       "StringAI",
+      "APIONE",
+      "FastAIToken",
+      "XingChenAGI",
     ],
   },
 ];
 
 describe("provider preset selection IDs across upstream syncs", () => {
+  it("keeps the MCode-only OpenAI API entry before newly inherited Pi entries", () => {
+    expect(
+      mcodeProviderPresets.slice(125, 129).map((preset) => preset.name),
+    ).toEqual(["OpenAI API", "APIONE", "FastAIToken", "XingChenAGI"]);
+  });
+
   it.each(catalogs)(
     "$app retains old selection IDs and appends official additions",
     ({ presets, oldCount, stableIds, appended }) => {

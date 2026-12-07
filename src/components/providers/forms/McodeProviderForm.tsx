@@ -18,6 +18,7 @@ import {
   dshProviderPresets,
 } from "@/config/dshProviderPresets";
 import { mcodePresetModelSources } from "@/config/presetModelMetadata";
+import { withProviderLogo } from "./helpers/providerLogoMeta";
 import { BasicFormFields } from "./BasicFormFields";
 import { OpenCodeFormFields } from "./OpenCodeFormFields";
 import { ProviderPresetSelector } from "./ProviderPresetSelector";
@@ -165,6 +166,7 @@ export function McodeProviderForm({
       websiteUrl: initialData?.websiteUrl ?? "",
       icon: initialData?.icon ?? "",
       iconColor: initialData?.iconColor ?? "",
+      iconUrl: initialData?.meta?.iconUrl ?? "",
       settingsConfig: jsonText,
     },
   });
@@ -210,6 +212,7 @@ export function McodeProviderForm({
       websiteUrl: selected?.websiteUrl ?? "",
       icon: selected?.icon ?? "",
       iconColor: selected?.iconColor ?? "",
+      iconUrl: "",
       settingsConfig: JSON.stringify(next),
     });
   };
@@ -274,7 +277,7 @@ export function McodeProviderForm({
             await onSubmit({
               ...identity,
               name: identity.name.trim(),
-              meta: initialData?.meta,
+              meta: withProviderLogo(initialData?.meta, identity.iconUrl),
               providerKey: isEdit ? providerId : providerKey,
               presetCategory: category,
               settingsConfig: JSON.stringify({

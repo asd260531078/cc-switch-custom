@@ -9,6 +9,15 @@ import { opencodeProviderPresets } from "@/config/opencodeProviderPresets";
 import { openclawProviderPresets } from "@/config/openclawProviderPresets";
 import { hermesProviderPresets } from "@/config/hermesProviderPresets";
 import { piProviderPresets } from "@/config/piProviderPresets";
+import { codebuddyProviderPresets } from "@/config/codebuddyProviderPresets";
+import { dshProviderPresets } from "@/config/dshProviderPresets";
+import { kimiProviderPresets } from "@/config/kimiProviderPresets";
+import { mcodeProviderPresets } from "@/config/mcodeProviderPresets";
+import { ompProviderPresets } from "@/config/ompProviderPresets";
+import { workbuddyProviderPresets } from "@/config/workbuddyProviderPresets";
+import { qoderProviderPresets } from "@/config/qoderProviderPresets";
+import { zcodeProviderPresets } from "@/config/zcodeProviderPresets";
+import { copilotProviderPresets } from "@/config/copilotProviderPresets";
 import {
   grokBuildOfficialPreset,
   grokBuildProviderPresets,
@@ -33,6 +42,15 @@ const catalogs: [string, AnyPreset[]][] = [
   ["OpenClaw", openclawProviderPresets],
   ["Hermes", hermesProviderPresets],
   ["Pi", piProviderPresets],
+  ["codebuddy", codebuddyProviderPresets],
+  ["dsh", dshProviderPresets],
+  ["kimi", kimiProviderPresets],
+  ["mcode", mcodeProviderPresets],
+  ["omp", ompProviderPresets],
+  ["workbuddy", workbuddyProviderPresets],
+  ["qoder", qoderProviderPresets],
+  ["zcode", zcodeProviderPresets],
+  ["copilot", copilotProviderPresets],
   ["Grok Build", [grokBuildOfficialPreset, ...grokBuildProviderPresets]],
 ];
 
@@ -135,6 +153,31 @@ describe("featured provider sites", () => {
         apiKey: "",
         models: [{ id: "gpt-5.6-sol" }],
       });
+      expect(
+        findPreset(zcodeProviderPresets, name).settingsConfig,
+      ).toMatchObject({
+        kind: "openai-compatible",
+        options: { baseURL: origin + "/v1", apiKey: "" },
+        models: { "gpt-5.6-sol": { name: "gpt-5.6-sol" } },
+      });
+      expect(
+        findPreset(qoderProviderPresets, name).settingsConfig,
+      ).toMatchObject({
+        protocol: "openai-responses",
+        baseUrl: origin + "/v1",
+        model: "gpt-5.6-sol",
+      });
+      expect(findPreset(codebuddyProviderPresets, name).providerKey).toBe("");
+      for (const settings of [
+        findPreset(codebuddyProviderPresets, name).settingsConfig,
+        findPreset(workbuddyProviderPresets, name).settingsConfig,
+      ]) {
+        expect(settings).toMatchObject({
+          vendor: name,
+          url: origin + "/v1/chat/completions",
+          apiKey: "",
+        });
+      }
       const grok = parseToml(
         findPreset(grokBuildProviderPresets, name).config!,
       ) as any;

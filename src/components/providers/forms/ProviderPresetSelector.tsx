@@ -21,6 +21,7 @@ import type { WorkBuddyProviderPreset } from "@/config/workbuddyProviderPresets"
 import type { CodebuddyProviderPreset } from "@/config/codebuddyProviderPresets";
 import type { PiProviderPreset } from "@/config/piProviderPresets";
 import type { OmpProviderPreset } from "@/config/ompProviderPresets";
+import type { QoderProviderPreset } from "@/config/qoderProviderPresets";
 import type { ProviderCategory } from "@/types";
 import type { AppId } from "@/lib/api";
 import {
@@ -83,7 +84,8 @@ export type AnyPreset =
   | OmpProviderPreset
   | CopilotProviderPreset
   | WorkBuddyProviderPreset
-  | CodebuddyProviderPreset;
+  | CodebuddyProviderPreset
+  | QoderProviderPreset;
 
 export type PresetEntry = {
   id: string;
@@ -107,7 +109,7 @@ export function filterPresetEntries(
   return entries.filter((entry) => presetMatches(entry, query, t));
 }
 
-/** 指定站点固定排在前面，其余可见预设沿用官方名称排序。 */
+/** 指定站点优先，其余可见预设沿用官方排位和名称排序。 */
 export function getVisiblePresetEntries(
   entries: PresetEntry[],
   { query, t }: { query: string; t: PresetTranslator },

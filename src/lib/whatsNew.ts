@@ -88,16 +88,21 @@ export function resolveWhatsNewLanguage(language: string): WhatsNewLanguage {
     : "en";
 }
 
+const REPOSITORY_URL = "https://github.com/asd260531078/cc-switch-custom";
+
+export function releaseUrl(version?: string): string {
+  const releases = `${REPOSITORY_URL}/releases`;
+  return version ? `${releases}/tag/v${version.replace(/^v/, "")}` : releases;
+}
+
 /** 本仓库的更新记录：繁中复用简中说明，定制版使用本仓库 Release。 */
 export function changelogUrl(
   language: WhatsNewLanguage,
   version?: string,
 ): string {
   const siteLanguage = language === "zh-TW" ? "zh" : language;
-  const base = "https://github.com/asd260531078/cc-switch-custom";
-  if (!version) return `${base}/releases`;
-  if (Number(version.split(".")[2]) >= 200) {
-    return `${base}/releases/tag/v${version}`;
+  if (!version || Number(version.split(".")[2]) >= 200) {
+    return releaseUrl(version);
   }
-  return `${base}/blob/main/docs/release-notes/v${version}-${siteLanguage}.md`;
+  return `${REPOSITORY_URL}/blob/main/docs/release-notes/v${version}-${siteLanguage}.md`;
 }

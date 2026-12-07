@@ -8,7 +8,7 @@ import {
 
 const expectedChatPresets = new Map<
   string,
-  { baseUrl: string; contextWindows: Record<string, number> }
+  { baseUrl: string; contextWindows: Record<string, number | undefined> }
 >([
   // 火山 Agent Plan / Coding Plan 与 BytePlus 国际站（coding/v3）、智谱 GLM、
   // Kimi 两条（开放平台 + Kimi Code）均已切原生 Responses，见下方 native 清单
@@ -113,6 +113,19 @@ const expectedChatPresets = new Map<
         "kimi-k3.1-pro": 1048576,
         "deepseek-v4.1-flash": 1048576,
         "mimo-v2.6-pro": 1048576,
+      },
+    },
+  ],
+  [
+    "Gemini",
+    {
+      baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai/v1/",
+      contextWindows: {
+        "gemini-4-carbon": 1048576,
+        "gemini-4-hydrogen": 1048576,
+        "gemini-4-neon": 1048576,
+        "gemini-3.6-flash": undefined,
+        "gemini-3.1-pro-preview": undefined,
       },
     },
   ],
@@ -259,8 +272,8 @@ describe("Codex Chat provider presets", () => {
         {
           baseUrl: "https://api.minimax.cn/v1",
           contextWindows: {
-            "MiniMax-M3": 1000000,
             "MiniMax-M3.1-Flash": 1000000,
+            "MiniMax-M4": 1000000,
           },
         },
       ],
@@ -268,8 +281,8 @@ describe("Codex Chat provider presets", () => {
         "MiniMax en",
         {
           contextWindows: {
-            "MiniMax-M3": 1000000,
             "MiniMax-M3.1-Flash": 1000000,
+            "MiniMax-M4": 1000000,
           },
         },
       ],

@@ -6,7 +6,10 @@ import {
   deeplinkApi,
 } from "@/lib/api/deeplink";
 import { providersApi } from "@/lib/api";
-import { parseDeepLinkConfigPreview } from "@/utils/deepLinkConfigPreview";
+import {
+  agyLinkModels,
+  parseDeepLinkConfigPreview,
+} from "@/utils/deepLinkConfigPreview";
 import {
   Dialog,
   DialogContent,
@@ -40,6 +43,7 @@ import {
   detectCodingPlanProvider,
 } from "@/config/codingPlanProviders";
 import { appHas } from "@/config/appSpecs";
+import { refreshAdditiveLiveState } from "@/lib/query/additiveLiveState";
 
 const API_FORMAT_LABELS: Record<
   NonNullable<DeepLinkImportRequest["apiFormat"]>,
@@ -58,8 +62,6 @@ const API_FORMAT_LABELS: Record<
  * 一直是写进去的，初始值保持打开；切换式应用和提示词默认关闭。
  */
 function initialActivation(request: DeepLinkImportRequest): boolean {
-  // Antigravity 的卡没有「启用」，只导入（后端同样忽略 enabled）
-  if (request.resource === "provider" && request.app === "agy") return false;
   if (
     request.resource === "provider" &&
     request.app &&
@@ -241,10 +243,11 @@ export function DeepLinkImportDialog() {
             queryKey: ["claudeDesktopStatus"],
           });
         }
+        // 累加式应用导入时可能直接写进了客户端文件：「已添加」分组要跟着重读
+        if (request.app && appHas(request.app, "additive")) {
+          await refreshAdditiveLiveState(queryClient, request.app);
+        }
         if (request.app === "opencode") {
-          await queryClient.invalidateQueries({
-            queryKey: ["opencodeLiveProviderIds"],
-          });
           await queryClient.invalidateQueries({
             queryKey: ["opencode", "runtime-models"],
           });
@@ -392,6 +395,11 @@ export function DeepLinkImportDialog() {
     [request],
   );
 
+  const agyModels = useMemo(
+    () => (request?.app === "agy" ? agyLinkModels(request) : []),
+    [request],
+  );
+
   /**
    * env 行：值经 `maskValue` 脱敏，键命中加载器控制变量时标记。
    *
@@ -491,8 +499,8 @@ export function DeepLinkImportDialog() {
                     <div className="font-medium text-sm text-fg-2">
                       {t("deeplink.app")}
                     </div>
-                    <div className="col-span-2 text-sm font-medium capitalize">
-                      {request.app}
+                    <div className="col-span-2 text-sm font-medium">
+                      {request.app ? getAppLabel(request.app) : null}
                     </div>
                   </div>
 
@@ -614,6 +622,33 @@ export function DeepLinkImportDialog() {
                         </div>
                       )}
                     </>
+                  ) : agyModels.length > 0 ? (
+                    // Antigravity 的链接可以带多个模型，第一个是默认模型
+                    <div className="grid grid-cols-3 items-start gap-4">
+                      <div className="font-medium text-sm text-fg-2">
+                        {t("deeplink.model")}
+                      </div>
+                      <ul className="col-span-2 space-y-2 text-sm">
+                        {agyModels.map((model) => (
+                          <li key={model.id}>
+                            <div className="font-mono break-all">
+                              {model.id}
+                            </div>
+                            {model.displayName && (
+                              <div className="text-xs text-fg-2 break-all">
+                                {model.displayName}
+                              </div>
+                            )}
+                            {model.levels.length > 0 && (
+                              <div className="text-xs text-fg-2">
+                                {t("provider.form.agy.effortVariants")}:{" "}
+                                {model.levels.join(" / ")}
+                              </div>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
                   ) : (
                     <>
                       {/* Codex 和 Gemini 使用通用 model 字段 */}
@@ -631,7 +666,7 @@ export function DeepLinkImportDialog() {
                       )}
                     </>
                   )}
-                  {!!request.models?.length && (
+                  {agyModels.length === 0 && !!request.models?.length && (
                     <div className="grid grid-cols-3 items-start gap-4">
                       <div className="font-medium text-sm text-muted-foreground">
                         {t("deeplink.models")}
@@ -986,7 +1021,7 @@ export function DeepLinkImportDialog() {
                     </div>
                   )}
 
-                  {!hasProviderActivationChoice && request.app !== "agy" && (
+                  {!hasProviderActivationChoice && (
                     <>
                       {/*
                     导入后是否立即生效由用户决定，链接里的 enabled 只是初始值。切换式应用打开后

@@ -1,0 +1,33 @@
+{
+  "version": "4.0.5001",
+  "items": [
+    {
+      "type": "new",
+      "zh": "新增 ZCode 和 Qoder CLI，可管理供应商、MCP 和技能",
+      "zh-TW": "新增 ZCode 和 Qoder CLI，可管理供應商、MCP 和技能",
+      "en": "Manage providers, MCP servers and skills for ZCode and Qoder CLI",
+      "ja": "ZCode と Qoder CLI のプロバイダー、MCP、スキルを管理可能に"
+    },
+    {
+      "type": "new",
+      "zh": "Antigravity 支持路由与故障转移，可用 /effort 切换思考等级",
+      "zh-TW": "Antigravity 支援路由與故障轉移，可用 /effort 切換思考等級",
+      "en": "Antigravity supports routing, failover and switching reasoning levels with /effort",
+      "ja": "Antigravity がルーティングと自動切替に対応し、/effort で思考レベルを変更可能に"
+    },
+    {
+      "type": "new",
+      "zh": "云同步支持加密，多台设备使用同一把密钥即可同步",
+      "zh-TW": "雲端同步支援加密，多部裝置使用同一把金鑰即可同步",
+      "en": "Encrypt cloud sync data and use the same key on each device",
+      "ja": "クラウド同期を暗号化し、同じ鍵を使う端末間で同期可能に"
+    },
+    {
+      "type": "improve",
+      "zh": "现在可以为全部 19 个应用分别指定配置目录",
+      "zh-TW": "現在可以為全部 19 個應用程式分別指定設定目錄",
+      "en": "Choose a separate configuration directory for each of the 19 apps",
+      "ja": "全 19 アプリで設定ディレクトリを個別に指定可能に"
+    }
+  ]
+}

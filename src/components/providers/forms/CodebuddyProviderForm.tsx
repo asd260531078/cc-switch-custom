@@ -31,6 +31,7 @@ import { resolveManagedAccountId } from "@/lib/authBinding";
 import { generateUUID } from "@/utils/uuid";
 import { CodebuddyOfficialAccountField } from "./CodebuddyOfficialAccountField";
 import { codebuddyPresetModelSources } from "@/config/presetModelMetadata";
+import { withProviderLogo } from "./helpers/providerLogoMeta";
 import { BasicFormFields, REQUIRED_LABEL } from "./BasicFormFields";
 import { ApiKeySection, EndpointField, ModelDropdown } from "./shared";
 import {
@@ -153,6 +154,7 @@ export function CodebuddyProviderForm({
       websiteUrl: initialData?.websiteUrl ?? "",
       icon: initialData?.icon ?? "",
       iconColor: initialData?.iconColor ?? "",
+      iconUrl: initialData?.meta?.iconUrl ?? "",
       settingsConfig: jsonText,
     },
   });
@@ -219,6 +221,7 @@ export function CodebuddyProviderForm({
       websiteUrl: selected?.websiteUrl ?? "",
       icon: selected?.icon ?? "",
       iconColor: selected?.iconColor ?? "",
+      iconUrl: "",
       settingsConfig: JSON.stringify(next),
     });
   };
@@ -303,13 +306,14 @@ export function CodebuddyProviderForm({
           onSubmittingChange?.(true);
           setError("");
           try {
+            const meta = withProviderLogo(initialData?.meta, identity.iconUrl);
             if (isOfficial) {
               await onSubmit({
                 ...identity,
                 name: identity.name.trim(),
                 icon: identity.icon || "codebuddy",
                 meta: {
-                  ...initialData?.meta,
+                  ...meta,
                   authBinding: {
                     source: "managed_account",
                     authProvider: CODEBUDDY_OFFICIAL_AUTH_PROVIDER,
@@ -337,7 +341,7 @@ export function CodebuddyProviderForm({
             await onSubmit({
               ...identity,
               name: identity.name.trim(),
-              meta: initialData?.meta,
+              meta,
               providerKey: isEdit ? providerId : trimmedId,
               presetCategory: category,
               settingsConfig: JSON.stringify(settings),

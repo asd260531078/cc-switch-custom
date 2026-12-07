@@ -5,11 +5,25 @@
 - 本项目仓库：[asd260531078/cc-switch-custom](https://github.com/asd260531078/cc-switch-custom)。`origin` 用于本项目上传；官方仓库为 `farion1231/cc-switch`，同步时按官方标签抓取并核实，不将其作为推送目标。
 - 仓库初始化时仅有 Apache 2.0 许可证，其[原始记录](https://github.com/asd260531078/cc-switch-custom/blob/186fdb999d30a77aa95106bd05f7e5758004299c/LICENSE)保留在 Git 历史中；合入官方源码后，根目录 `LICENSE` 沿用官方 MIT 及原版权声明。
 - 上游唯一基线：[farion1231/cc-switch](https://github.com/farion1231/cc-switch)。本地起点为官方 `v3.20.2` / `f3b18df12007d0fd79fd8ad8d310880664015197`，分支 `codex/fix-claude-desktop-deeplink`。
-- 当前源码合入官方正式版 `v4.0.43` / `754fed72d428c66c1e6ed45f38601ac25ded90c6`，定制版本为 `4.0.4301`。[本版更新说明](release-notes/v4.0.4301-zh.md) · [当前公开的定制安装包](https://github.com/asd260531078/cc-switch-custom/releases/latest)
+- 当前源码合入官方正式版 `v4.0.50` / `b0950d3d7aec1bdc25b23ec89fb401349e533609`，定制版本为 `4.0.5001`。[本版更新说明](release-notes/v4.0.5001-zh.md) · [当前公开的定制安装包](https://github.com/asd260531078/cc-switch-custom/releases/latest)
 - 官方优先、定制最小化：保留目录、接口、配置与业务行为；优先复用官方能力，不做无关重构、格式化或依赖升级。按功能维护可独立撤销的差异。
 - 每次修复或同步前重新检查最新稳定版、相关提交和 PR 状态，区分已发布、已合并、未合并。先验证需求、配置和数据兼容，再让官方接管；部分覆盖时只保留未覆盖部分。不能因名称相同或发生冲突就删掉必要行为。
 - 冲突逐项按功能解决，不整文件覆盖。涉及实际用户数据时先备份并明确迁移、回滚。同步后更新本表、删除失效兼容代码，再执行对应回归；不保证未经验证的未来版本兼容。
 - 历史版本的上传与构建发布授权只适用于对应发布任务；本次官方同步不自动授权推送、发布、安装或改动真实用户配置。
+
+## UPSTREAM-4.0.50 新客户端、路由与云同步
+
+合入官方 v4.0.44 至 v4.0.50 的 268 个提交。新增 ZCode、Qoder CLI、Antigravity 的路由、故障转移和模型深链、云同步加密、按模型设置 Codex Fast/Lite，以及全部应用的配置目录设置。
+
+保留 Desktop/Pi 仅导入与显式启用、Pi UUID 和原始模型 ID、Desktop 多模型及各档选择、Codex 的 API Key 认证与模型目录、Gemini/Grok Build 模型候选、Claude Code 终端模型菜单、CodeBuddy 账号初始化校验。网站 Logo 独立缓存并检查公网 HTTPS、重定向和体积，六个独立客户端表单补齐 Logo 的读取、保存和清除。任意用量脚本须显式开启。模型价格优先匹配大小写，再回退查找，新增价格只补缺。
+
+逐个对照 v4.0.4301 的 16 套既有应用预设目录，共 1,771 个选择编号全部原位保留，新增 117 个条目均在末尾。Antigravity 共用 Gemini 目录，另有 2 个通用模板保序。ZCode 有 10 个预设，Qoder CLI 有 127 个预设。19 个应用都可优先选自定义配置、Token-AI 和 MX-AI。Codex 的 Gemini 直连在原位置合并新模型及推理档位，MCode 的独有 OpenAI API 预设保留原位。
+
+关于页和多语言 README 保留定制入口。本仓库沿用独立签名、公钥、更新和降级入口，按路径运行 CI，手动运行完整 WSL2 检查，发布配置使用 GitHub 托管的 macOS Universal 和 Windows x64 构建机。
+
+SQLite 从 28 升至 31，依次补齐 ZCode 开关、扩充代理配置以支持 Antigravity、补齐 Qoder CLI 开关。回退到 v4.0.4301 须恢复升级前数据库。[升级与回退说明](release-notes/v4.0.5001-zh.md)
+
+本机 macOS 通过锁定依赖安装、类型检查、前端格式检查及构建，379 个前端测试文件共 5,284 项全部通过。Rust 1.95 在隔离 HOME 和 TMPDIR 中通过格式检查和全目标 Clippy；定向单测 3,049 项通过、3 项按项目标记跳过，全套集成测试 257 项通过，其中深链导入 18 项单独复测通过。使用上一版三张迁移相关表的定义和模拟数据演练连续启动两次，再恢复数据库备份，核对了版本、旧开关、路由设置、Logo 和大小写不同的自定义价格。本次仅验收本地源码，Windows 真机安装和发布包未验收。
 
 ## UPSTREAM-4.0.43 授权中心、工具管理与深链
 

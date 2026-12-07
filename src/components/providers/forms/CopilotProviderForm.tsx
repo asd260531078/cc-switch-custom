@@ -56,6 +56,7 @@ import {
   findRequestHeaderValue,
   normalizeRequestHeaders,
 } from "./helpers/requestHeaders";
+import { withProviderLogo } from "./helpers/providerLogoMeta";
 import { BasicFormFields, REQUIRED_LABEL } from "./BasicFormFields";
 import {
   ApiKeySection,
@@ -357,6 +358,7 @@ export function CopilotProviderForm({
         (isEdit ? "" : copilotOfficialPreset.websiteUrl),
       icon: initialData?.icon ?? (isEdit ? "" : "githubcopilot"),
       iconColor: initialData?.iconColor ?? "",
+      iconUrl: initialData?.meta?.iconUrl ?? "",
       settingsConfig: "",
     },
   });
@@ -587,6 +589,7 @@ export function CopilotProviderForm({
           websiteUrl: next?.websiteUrl ?? "",
           icon: next?.icon ?? "",
           iconColor: next?.iconColor ?? "",
+          iconUrl: "",
           settingsConfig: "",
         });
       }}
@@ -619,7 +622,7 @@ export function CopilotProviderForm({
       await onSubmit({
         ...identity,
         name: identity.name.trim(),
-        meta,
+        meta: withProviderLogo(meta, identity.iconUrl),
         providerKey: isOfficial ? undefined : isEdit ? providerId : cardId,
         presetId: presetId === "custom" ? undefined : presetId,
         presetCategory: category,

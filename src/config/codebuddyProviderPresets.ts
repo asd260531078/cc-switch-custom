@@ -1,3 +1,4 @@
+import { featuredProviderSites } from "./featuredProviderSites";
 import type { ProviderCategory } from "@/types";
 import type { PresetTheme } from "./claudeProviderPresets";
 import type { PresetFamilyFields } from "./presetFamilies";
@@ -111,4 +112,17 @@ export const codebuddyProviderPresets: CodebuddyProviderPreset[] = [
       supportsReasoning: true,
     },
   },
+  ...featuredProviderSites.map<CodebuddyProviderPreset>((site) => ({
+    ...site.preset,
+    // CodeBuddy uses the real model ID as its unique card key across all sites.
+    // Let the user pick a model from this endpoint after entering their key.
+    providerKey: "",
+    settingsConfig: {
+      name: site.preset.name,
+      vendor: site.preset.name,
+      url: `${site.apiBaseUrl}/v1/chat/completions`,
+      apiKey: "",
+      supportsToolCall: true,
+    },
+  })),
 ];

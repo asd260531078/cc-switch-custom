@@ -28,7 +28,7 @@
 
 </div>
 
-Der angepasste Quellcode hat die Version `4.0.3801` und basiert auf der offiziellen stabilen Version `v4.0.38`. Die [Versionshinweise](docs/release-notes/v4.0.3801-zh.md) beschreiben die Änderungen und das Datenbank-Upgrade. Installationspakete für Windows x64 und macOS Universal stehen unter [Releases dieses Repositorys](https://github.com/asd260531078/cc-switch-custom/releases/latest). Die folgenden Homebrew- und Linux-Anleitungen beziehen sich auf die offizielle Distribution.
+Der angepasste Quellcode hat die Version `4.0.5001` und basiert auf der offiziellen stabilen Version `v4.0.50`. Die [Versionshinweise](docs/release-notes/v4.0.5001-zh.md) beschreiben die Änderungen und das Datenbank-Upgrade. Installationspakete für Windows x64 und macOS Universal stehen unter [Releases dieses Repositorys](https://github.com/asd260531078/cc-switch-custom/releases/latest). Die folgenden Homebrew- und Linux-Anleitungen beziehen sich auf die offizielle Distribution.
 
 ## Warum CC Switch?
 
@@ -158,6 +158,8 @@ Ausführliche Anleitungen zu allen Funktionen finden Sie im **[Benutzerhandbuch]
 | Kimi Code | Parallel | – | – | – | ✓ | ✓ | AGENTS.md | ✓ | ✓ |
 | Oh My Pi | Parallel | – | – | – | ✓ | ✓ | AGENTS.md | ✓ | – |
 | CodeBuddy | Parallel | – | – | – | ✓ | ✓ | CODEBUDDY.md | ✓ | ✓ |
+| ZCode | Parallel | – | – | – | ✓ | ✓ | AGENTS.md | ✓ | ✓ |
+| Qoder CLI | Parallel | – | – | – | ✓ | ✓ | AGENTS.md | ✓ | ✓ |
 
 - **Wechsel**: Es ist jeweils nur ein Anbieter aktiv; **Parallel**: Mehrere Anbieter werden gleichzeitig in die eigene Konfiguration des Werkzeugs geschrieben; welcher verwendet wird, wählen Sie im Werkzeug aus.
 - **Lokales Routing**: CC Switch leitet Anfragen auf Ihrem Rechner weiter und konvertiert dabei die Schnittstellenformate, siehe [Lokales Routing & Failover](#lokales-routing--failover) weiter unten. Für Anbieter von Claude Desktop können Sie „Direkt“ oder „Modellzuordnung“ wählen; bei „Modellzuordnung“ laufen die Anfragen über das lokale Routing.
@@ -371,6 +373,17 @@ CC_SWITCH_GDK_BACKEND=wayland ./CC-Switch-*.AppImage
 ```
 
 Wenn Sie über ein Desktop-Symbol starten, fügen Sie es der `Exec=`-Zeile der `.desktop`-Datei hinzu (z. B. `env CC_SWITCH_GDK_BACKEND=wayland /pfad/zum/AppImage`) oder setzen Sie es in Ihrer Sitzungsumgebung. Die Variable ist generisch: Auf Tiling-Wayland-Compositors (sway/Hyprland), bei denen Klicks nicht reagieren, versuchen Sie umgekehrt `CC_SWITCH_GDK_BACKEND=x11`. Bleibt sie ungesetzt, bleibt das Standardverhalten erhalten.
+
+</details>
+
+<details>
+<summary><strong>Linux: WebView auf Software-Rendering umstellen</strong></summary>
+
+Unter WebKitGTK 2.54.4 oder neuer mit zugänglichen GPU-Rendergeräten aktiviert CC Switch die WebView-Beschleunigung und überträgt Frames über gemeinsamen Speicher. Bei leerem Fenster, Darstellungsfehlern oder Abstürzen beim Größenändern beenden Sie CC Switch und starten es mit `CC_SWITCH_DISABLE_GPU=1` neu.
+
+```bash
+CC_SWITCH_DISABLE_GPU=1 ./CC-Switch-*.AppImage
+```
 
 </details>
 

@@ -120,7 +120,7 @@ const cases: Case[] = [
   {
     appId: "codex",
     name: "Gemini",
-    baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai",
+    baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai/v1/",
     format: "openai_chat",
   },
   {

@@ -28,7 +28,7 @@ English | [简体中文](README_ZH.md) | [繁體中文](README_ZH-TW.md) | [日�
 
 </div>
 
-The current custom source version is `4.0.3801`, based on the official `v4.0.38` stable release. It retains Claude Desktop/Pi imports, Codex deep-link authentication, website logos, and this repository’s update channel. See [custom release notes](docs/release-notes/v4.0.3801-zh.md) for changes and database upgrade guidance. Windows x64 and macOS Universal installers are listed under [this repository’s Releases](https://github.com/asd260531078/cc-switch-custom/releases/latest). The Homebrew and Linux instructions below refer to the upstream distribution.
+The current custom source version is `4.0.5001`, based on the official `v4.0.50` stable release. It retains Claude Desktop/Pi imports, Codex deep-link authentication, website logos, and this repository’s update channel. See [custom release notes](docs/release-notes/v4.0.5001-zh.md) for changes and database upgrade guidance. Windows x64 and macOS Universal installers are listed under [this repository’s Releases](https://github.com/asd260531078/cc-switch-custom/releases/latest). The Homebrew and Linux instructions below refer to the upstream distribution.
 
 ## Why CC Switch?
 
@@ -158,6 +158,8 @@ For detailed guides on every feature, check out the **[User Manual](docs/user-ma
 | Kimi Code | Coexist | – | – | – | ✓ | ✓ | AGENTS.md | ✓ | ✓ |
 | Oh My Pi | Coexist | – | – | – | ✓ | ✓ | AGENTS.md | ✓ | – |
 | CodeBuddy | Coexist | – | – | – | ✓ | ✓ | CODEBUDDY.md | ✓ | ✓ |
+| ZCode | Coexist | – | – | – | ✓ | ✓ | AGENTS.md | ✓ | ✓ |
+| Qoder CLI | Coexist | – | – | – | ✓ | ✓ | AGENTS.md | ✓ | ✓ |
 
 - **Switch**: only one provider is active at a time; **Coexist**: multiple providers are written into the tool's own config at the same time, and you pick one inside the tool.
 - **Local Routing**: CC Switch forwards requests on your machine and converts API formats; see [Local Routing & Failover](#local-routing--failover) below. Claude Desktop providers can use "Direct" or "Model Mapping"; with "Model Mapping", requests go through local routing.
@@ -371,6 +373,17 @@ CC_SWITCH_GDK_BACKEND=wayland ./CC-Switch-*.AppImage
 ```
 
 If you launch from a desktop icon, add it to the `.desktop` `Exec=` line (e.g. `env CC_SWITCH_GDK_BACKEND=wayland /path/to/AppImage`) or set it in your session environment. The variable is generic: on tiling Wayland compositors (sway/Hyprland) where clicks don't register, try `CC_SWITCH_GDK_BACKEND=x11` instead. Leaving it unset keeps the default behavior.
+
+</details>
+
+<details>
+<summary><strong>Linux: switch WebView to software rendering</strong></summary>
+
+On WebKitGTK 2.54.4 or newer with accessible GPU render devices, CC Switch enables WebView acceleration and uses shared memory to transfer frames. If you see a blank window, drawing artifacts, or crashes when resizing, quit CC Switch and relaunch with `CC_SWITCH_DISABLE_GPU=1`.
+
+```bash
+CC_SWITCH_DISABLE_GPU=1 ./CC-Switch-*.AppImage
+```
 
 </details>
 

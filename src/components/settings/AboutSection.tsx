@@ -4,6 +4,7 @@ import {
   Download,
   ExternalLink,
   Github,
+  GraduationCap,
   Info,
   Loader2,
   RefreshCw,
@@ -17,7 +18,8 @@ import { providersApi, settingsApi } from "@/lib/api";
 import { useUpdate } from "@/contexts/UpdateContext";
 import { Badge } from "@/components/ui/badge";
 import { WhatsNewDialog } from "@/components/WhatsNewDialog";
-import { WHATS_NEW_ENTRIES, entriesUpTo } from "@/lib/whatsNew";
+import { startOnboardingTour } from "@/lib/onboardingTour";
+import { WHATS_NEW_ENTRIES, entriesUpTo, releaseUrl } from "@/lib/whatsNew";
 import ccswitchLogo from "@/assets/icons/logo.svg";
 import { extractErrorMessage } from "@/utils/errorUtils";
 import { Switch } from "@/components/ui/switch";
@@ -111,22 +113,8 @@ export function AboutSection({
 
   const handleOpenReleaseNotes = useCallback(async () => {
     try {
-      const targetVersion = updateInfo?.availableVersion ?? version ?? "";
-      const displayVersion = targetVersion.startsWith("v")
-        ? targetVersion
-        : targetVersion
-          ? `v${targetVersion}`
-          : "";
-
-      if (!displayVersion) {
-        await settingsApi.openExternal(
-          "https://github.com/asd260531078/cc-switch-custom/releases",
-        );
-        return;
-      }
-
       await settingsApi.openExternal(
-        `https://github.com/asd260531078/cc-switch-custom/releases/tag/${displayVersion}`,
+        releaseUrl(updateInfo?.availableVersion ?? version ?? undefined),
       );
     } catch (error) {
       console.error("[AboutSection] Failed to open release notes", error);
@@ -348,6 +336,15 @@ export function AboutSection({
             {t("whatsNew.recentTitle")}
           </Button>
         )}
+        <Button
+          type="button"
+          variant="neutral"
+          size="compact"
+          onClick={startOnboardingTour}
+        >
+          <GraduationCap className="h-3.5 w-3.5" />
+          {t("tutorial.open")}
+        </Button>
       </div>
 
       <WhatsNewDialog

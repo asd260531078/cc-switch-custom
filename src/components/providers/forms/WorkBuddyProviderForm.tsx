@@ -43,6 +43,7 @@ import type { ManagedAuthAccount } from "@/lib/api";
 import { authApi } from "@/lib/api";
 import { WORKBUDDY_STATUS_KEY } from "@/components/providers/workbuddyOfficial";
 import { WorkBuddyOfficialSection } from "./WorkBuddyOfficialSection";
+import { withProviderLogo } from "./helpers/providerLogoMeta";
 import { BasicFormFields, REQUIRED_LABEL } from "./BasicFormFields";
 import {
   FetchedModelPicker,
@@ -196,6 +197,7 @@ export function WorkBuddyProviderForm({
       websiteUrl: initialData?.websiteUrl ?? "",
       icon: initialData?.icon ?? "",
       iconColor: initialData?.iconColor ?? "",
+      iconUrl: initialData?.meta?.iconUrl ?? "",
       settingsConfig: jsonText,
     },
   });
@@ -323,8 +325,10 @@ export function WorkBuddyProviderForm({
     const generation = ++modelFetchGeneration.current;
     setFetchedModels([]);
     setIsFetchingModels(true);
+    // WorkBuddy 能用第三方生图模型（#10129），不滤图片 / 视频模型。
     fetchModelsForConfig(baseUrl, apiKey, undefined, undefined, undefined, {
       apiFormat: CHAT_COMPLETIONS,
+      includeNonChatModels: true,
     })
       .then((result) => {
         if (generation !== modelFetchGeneration.current) return;
@@ -415,6 +419,7 @@ export function WorkBuddyProviderForm({
       websiteUrl: selected?.websiteUrl ?? "",
       icon: selected?.icon ?? "",
       iconColor: selected?.iconColor ?? "",
+      iconUrl: "",
       settingsConfig: JSON.stringify(next),
     });
   };
@@ -430,12 +435,13 @@ export function WorkBuddyProviderForm({
           onSubmittingChange?.(true);
           setError("");
           try {
+            const meta = withProviderLogo(initialData?.meta, identity.iconUrl);
             if (isOfficial) {
               await onSubmit({
                 ...identity,
                 name: identity.name.trim(),
                 meta: {
-                  ...initialData?.meta,
+                  ...meta,
                   authBinding: {
                     source: "managed_account",
                     authProvider: WORKBUDDY_ACCOUNT_AUTH_PROVIDER,
@@ -463,7 +469,7 @@ export function WorkBuddyProviderForm({
             await onSubmit({
               ...identity,
               name: identity.name.trim(),
-              meta: initialData?.meta,
+              meta,
               providerKey: isEdit ? providerId : providerKey,
               presetCategory: category,
               settingsConfig: JSON.stringify(cleaned),

@@ -28,8 +28,7 @@
 
 </div>
 
-Custom source version `4.0.3801` is based on official `v4.0.38`. See [custom release notes](docs/release-notes/v4.0.3801-zh.md) for changes and database upgrade guidance. Use [this repository’s Releases](https://github.com/asd260531078/cc-switch-custom/releases/latest) for Windows x64 and macOS Universal installers. The Homebrew and Linux instructions below refer to the official distribution.
-
+Версия исходного кода этой сборки — `4.0.5001`, на базе официального выпуска `v4.0.50`. Изменения и порядок обновления базы данных описаны в [примечаниях к выпуску](docs/release-notes/v4.0.5001-zh.md). Установщики для Windows x64 и macOS Universal доступны в [разделе Releases этого репозитория](https://github.com/asd260531078/cc-switch-custom/releases/latest). Приведённые ниже инструкции для Homebrew и Linux относятся к официальной сборке.
 
 ## Зачем нужен CC Switch?
 
@@ -159,6 +158,8 @@ paru -S cc-switch-bin
 | Kimi Code | Сосуществование | – | – | – | ✓ | ✓ | AGENTS.md | ✓ | ✓ |
 | Oh My Pi | Сосуществование | – | – | – | ✓ | ✓ | AGENTS.md | ✓ | – |
 | CodeBuddy | Сосуществование | – | – | – | ✓ | ✓ | CODEBUDDY.md | ✓ | ✓ |
+| ZCode | Сосуществование | – | – | – | ✓ | ✓ | AGENTS.md | ✓ | ✓ |
+| Qoder CLI | Сосуществование | – | – | – | ✓ | ✓ | AGENTS.md | ✓ | ✓ |
 
 - **Переключение**: одновременно активен только один провайдер; **Сосуществование**: несколько провайдеров одновременно записываются в собственный конфиг инструмента, а выбираете вы уже внутри инструмента.
 - **Локальная маршрутизация**: CC Switch пересылает запросы на вашем компьютере и преобразует форматы API; см. [Локальная маршрутизация и резервное переключение](#локальная-маршрутизация-и-резервное-переключение) ниже. Провайдеры Claude Desktop могут работать в режиме «Напрямую» или «Сопоставление моделей»; при «Сопоставлении моделей» запросы идут через локальную маршрутизацию.
@@ -372,6 +373,17 @@ CC_SWITCH_GDK_BACKEND=wayland ./CC-Switch-*.AppImage
 ```
 
 Если вы запускаете из значка на рабочем столе, добавьте её в строку `Exec=` файла `.desktop` (например, `env CC_SWITCH_GDK_BACKEND=wayland /path/to/AppImage`) или задайте в окружении сессии. Переменная универсальна: в тайловых композиторах Wayland (sway/Hyprland), где клики не срабатывают, попробуйте вместо этого `CC_SWITCH_GDK_BACKEND=x11`. Если оставить её незаданной, сохраняется поведение по умолчанию.
+
+</details>
+
+<details>
+<summary><strong>Linux: переключить WebView на программную отрисовку</strong></summary>
+
+В WebKitGTK 2.54.4 и новее при доступном GPU-устройстве отрисовки CC Switch включает ускорение WebView и передаёт кадры через общую память. Если окно остаётся пустым, появляются артефакты отрисовки или приложение падает при изменении размера окна, закройте CC Switch и запустите его снова с `CC_SWITCH_DISABLE_GPU=1`.
+
+```bash
+CC_SWITCH_DISABLE_GPU=1 ./CC-Switch-*.AppImage
+```
 
 </details>
 

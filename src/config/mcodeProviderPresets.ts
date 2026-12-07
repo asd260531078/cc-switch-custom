@@ -1,5 +1,6 @@
 import {
   piProviderPresets,
+  withoutPiKeyPrefix,
   type PiPresetModel,
   type PiProviderPreset,
 } from "./piProviderPresets";
@@ -124,7 +125,14 @@ export const mcodeOnlyPiPresets: PiProviderPreset[] = [
   },
 ];
 
-const mcodeSourcePresets = [...piProviderPresets, ...mcodeOnlyPiPresets];
+// The MCode-only entries followed the first 128 Pi presets in v4.0.4301.
+// Keep their numeric picker IDs when more entries are appended to Pi.
+const legacyPiCount = 128;
+const mcodeSourcePresets = [
+  ...piProviderPresets.slice(0, legacyPiCount),
+  ...mcodeOnlyPiPresets,
+  ...piProviderPresets.slice(legacyPiCount),
+];
 
 export const mcodeProviderPresets: McodeProviderPreset[] =
   mcodeSourcePresets.flatMap((preset) => {
@@ -136,6 +144,9 @@ export const mcodeProviderPresets: McodeProviderPreset[] =
     return [
       {
         ...preset,
+        // MCode 的 custom_provider 和内置的 provider 分开，重名在添加时就被拦下，
+        // 选择器里显示 `custom_provider:deep-seek/<模型>`。
+        providerKey: withoutPiKeyPrefix(preset.providerKey),
         settingsConfig: {
           name: preset.name,
           kind: "custom",

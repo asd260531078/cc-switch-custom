@@ -50,6 +50,7 @@ import {
   kimiConfigToToml,
   type KimiTomlError,
 } from "./helpers/kimiToml";
+import { withProviderLogo } from "./helpers/providerLogoMeta";
 import { BasicFormFields, REQUIRED_LABEL } from "./BasicFormFields";
 import {
   ApiKeySection,
@@ -67,6 +68,7 @@ import { RequestHeadersEditor } from "./RequestHeadersEditor";
 import { ProviderPresetSelector } from "./ProviderPresetSelector";
 import type { ProviderFormProps } from "./ProviderForm";
 import { usePresetStep } from "./presetStep";
+import { normalizeProviderKey } from "./helpers/providerKey";
 
 // 新加的行先用这个窗口占位（max_context_size 必填），选中模型后换成查到的值。
 const PLACEHOLDER_CONTEXT_SIZE = 262144;
@@ -104,9 +106,6 @@ const PRESETS = [
     preset,
   })),
 ];
-
-const normalizeProviderKey = (value: string) =>
-  value.toLowerCase().replace(/[^a-z0-9-]/g, "");
 
 export function KimiProviderForm({
   providerId,
@@ -162,6 +161,7 @@ export function KimiProviderForm({
       websiteUrl: initialData?.websiteUrl ?? "",
       icon: initialData?.icon ?? "",
       iconColor: initialData?.iconColor ?? "",
+      iconUrl: initialData?.meta?.iconUrl ?? "",
       settingsConfig: text,
     },
   });
@@ -431,6 +431,7 @@ export function KimiProviderForm({
           websiteUrl: preset?.websiteUrl ?? "",
           icon: preset?.icon ?? "",
           iconColor: preset?.iconColor ?? "",
+          iconUrl: "",
           settingsConfig: "",
         });
       }}
@@ -485,7 +486,7 @@ export function KimiProviderForm({
               ...identity,
               name: identity.name.trim(),
               providerKey: key,
-              meta: initialData?.meta,
+              meta: withProviderLogo(initialData?.meta, identity.iconUrl),
               presetCategory: category,
               settingsConfig: JSON.stringify({
                 ...config,

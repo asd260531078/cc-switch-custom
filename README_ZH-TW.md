@@ -28,8 +28,7 @@
 
 </div>
 
-本儲存庫客製原始碼版本為 `4.0.3801`，以官方 `v4.0.38` 正式版為基礎。[版本說明](docs/release-notes/v4.0.3801-zh.md)包含資料庫升級和回退步驟。Windows x64 與 macOS Universal 安裝包請見[本儲存庫 Releases](https://github.com/asd260531078/cc-switch-custom/releases/latest)。下方 Homebrew 與 Linux 安裝方式適用於官方發行版。
-
+本儲存庫客製原始碼版本為 `4.0.5001`，以官方 `v4.0.50` 正式版為基礎。[版本說明](docs/release-notes/v4.0.5001-zh.md)包含資料庫升級和回退步驟。Windows x64 與 macOS Universal 安裝包請見[本儲存庫 Releases](https://github.com/asd260531078/cc-switch-custom/releases/latest)。下方 Homebrew 與 Linux 安裝方式適用於官方發行版。
 
 ## 為什麼選擇 CC Switch？
 
@@ -159,6 +158,8 @@ paru -S cc-switch-bin
 | Kimi Code | 共存 | – | – | – | ✓ | ✓ | AGENTS.md | ✓ | ✓ |
 | Oh My Pi | 共存 | – | – | – | ✓ | ✓ | AGENTS.md | ✓ | – |
 | CodeBuddy | 共存 | – | – | – | ✓ | ✓ | CODEBUDDY.md | ✓ | ✓ |
+| ZCode | 共存 | – | – | – | ✓ | ✓ | AGENTS.md | ✓ | ✓ |
+| Qoder CLI | 共存 | – | – | – | ✓ | ✓ | AGENTS.md | ✓ | ✓ |
 
 - **切換**：同一時間只有一個供應商生效；**共存**：多個供應商會同時寫入該工具自己的設定，由你在工具內挑選其中一個。
 - **本地路由**：CC Switch 在你的電腦上轉發請求並轉換 API 格式；詳見下方的[本地路由與故障轉移](#本地路由與故障轉移)。Claude Desktop 的供應商可使用「直連」或「模型映射」；使用「模型映射」時，請求會經過本地路由。
@@ -372,6 +373,17 @@ CC_SWITCH_GDK_BACKEND=wayland ./CC-Switch-*.AppImage
 ```
 
 如果你是從桌面圖示啟動，請把它加到 `.desktop` 檔的 `Exec=` 行（例如 `env CC_SWITCH_GDK_BACKEND=wayland /path/to/AppImage`），或設定在你的工作階段環境中。這個變數是通用的：在點擊沒有反應的平鋪式 Wayland 合成器（sway/Hyprland）上，請改試 `CC_SWITCH_GDK_BACKEND=x11`。不設定則維持預設行為。
+
+</details>
+
+<details>
+<summary><strong>Linux：將 WebView 切換為軟體算繪</strong></summary>
+
+WebKitGTK 2.54.4 及以上版本在 GPU 算繪裝置可用時會啟用 WebView 加速，並透過共享記憶體傳輸畫面。若遇到白畫面、繪製異常或調整視窗大小時當機，請結束 CC Switch 後以 `CC_SWITCH_DISABLE_GPU=1` 重新啟動。
+
+```bash
+CC_SWITCH_DISABLE_GPU=1 ./CC-Switch-*.AppImage
+```
 
 </details>
 
