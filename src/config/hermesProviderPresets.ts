@@ -2,7 +2,7 @@
  * Hermes Agent provider presets configuration
  * Hermes uses custom_providers array in config.yaml
  */
-import { featuredProviderSites } from "./featuredProviderSites";
+import { mapFeaturedPresets } from "./featuredProviderSites";
 import type { ProviderCategory } from "../types";
 import type { PresetTheme, TemplateValueConfig } from "./claudeProviderPresets";
 import type { PresetFamilyFields } from "./presetFamilies";
@@ -250,6 +250,20 @@ const miniMaxModels = (): HermesModel[] => [
     supports_vision: true,
   },
 ];
+
+const featured = mapFeaturedPresets<HermesProviderPreset>((site) => ({
+  ...site.preset,
+  settingsConfig: {
+    name: site.key,
+    base_url: site.apiBaseUrl + "/v1",
+    api_key: "",
+    api_mode: "codex_responses",
+    models: [{ id: "gpt-5.6-sol", name: "GPT-5.6 Sol" }],
+  },
+  suggestedDefaults: {
+    model: { default: "gpt-5.6-sol", provider: site.key },
+  },
+}));
 
 export const hermesProviderPresets: HermesProviderPreset[] = [
   // ===== 赞助商预设：文件顺序与 README 赞助商表对齐（仅维护约定；应用内一律按显示名排序，不置顶）=====
@@ -2408,19 +2422,7 @@ export const hermesProviderPresets: HermesProviderPreset[] = [
       model: { default: "gpt-6.2-sol", provider: "aicodewith" },
     },
   },
-  ...featuredProviderSites.map<HermesProviderPreset>((site) => ({
-    ...site.preset,
-    settingsConfig: {
-      name: site.key,
-      base_url: site.apiBaseUrl + "/v1",
-      api_key: "",
-      api_mode: "codex_responses",
-      models: [{ id: "gpt-5.6-sol", name: "GPT-5.6 Sol" }],
-    },
-    suggestedDefaults: {
-      model: { default: "gpt-5.6-sol", provider: site.key },
-    },
-  })),
+  ...featured.original,
   {
     name: "OpenAI",
     websiteUrl: "https://openai.com",
@@ -3805,4 +3807,5 @@ export const hermesProviderPresets: HermesProviderPreset[] = [
       model: { default: "Xing4.1-Preview", provider: "xingchenagi" },
     },
   },
+  ...featured.appended,
 ];

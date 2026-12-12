@@ -63,6 +63,7 @@ const catalogs: Array<{
       "APIONE",
       "FastAIToken",
       "XingChenAGI",
+      "MyToken API",
     ],
   },
   {
@@ -106,6 +107,7 @@ const catalogs: Array<{
       "FastAIToken",
       "XingChenAGI",
       "Command Code",
+      "MyToken API",
     ],
   },
   {
@@ -150,6 +152,7 @@ const catalogs: Array<{
       "APIONE",
       "FastAIToken",
       "XingChenAGI",
+      "MyToken API",
     ],
   },
   {
@@ -189,6 +192,7 @@ const catalogs: Array<{
       "StringAI",
       "APIONE",
       "FastAIToken",
+      "MyToken API",
     ],
   },
   {
@@ -212,7 +216,14 @@ const catalogs: Array<{
       [54, "Modelflare"],
       [55, "AllTokens"],
     ],
-    appended: ["hao.ai", "DIT.ai", "BuyToken", "V-API", "AllTokens SI"],
+    appended: [
+      "hao.ai",
+      "DIT.ai",
+      "BuyToken",
+      "V-API",
+      "AllTokens SI",
+      "MyToken API",
+    ],
   },
   {
     app: "hermes",
@@ -252,6 +263,7 @@ const catalogs: Array<{
       "APIONE",
       "FastAIToken",
       "XingChenAGI",
+      "MyToken API",
     ],
   },
   {
@@ -294,6 +306,7 @@ const catalogs: Array<{
       "APIONE",
       "FastAIToken",
       "XingChenAGI",
+      "MyToken API",
     ],
   },
   {
@@ -336,6 +349,7 @@ const catalogs: Array<{
       "APIONE",
       "FastAIToken",
       "XingChenAGI",
+      "MyToken API",
     ],
   },
   {
@@ -379,6 +393,7 @@ const catalogs: Array<{
       "APIONE",
       "FastAIToken",
       "XingChenAGI",
+      "MyToken API",
     ],
   },
 ];
@@ -391,7 +406,7 @@ describe("provider preset selection IDs across upstream syncs", () => {
   });
 
   it.each(catalogs)(
-    "$app retains old selection IDs and appends official additions",
+    "$app retains old selection IDs and appends new presets",
     ({ presets, oldCount, stableIds, appended }) => {
       for (const [index, name] of stableIds) {
         expect(presets[index]?.name, name).toBe(name);

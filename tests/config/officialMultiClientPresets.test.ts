@@ -6,7 +6,7 @@ import { isVisibleProviderPreset } from "@/config/providerPresetVisibility";
 import type { ProviderCategory } from "@/types";
 
 const officialNames = ["OpenAI", "Claude", "Gemini", "Grok"] as const;
-const featuredNames = ["Token-AI", "MX-AI"] as const;
+const featuredNames = ["Token-AI", "MX-AI", "MyToken API"] as const;
 const visibleCatalogs: Array<
   Array<{
     name: string;
@@ -127,7 +127,7 @@ describe("official API-key presets for OpenCode, OpenClaw, and Hermes", () => {
     expect(hermes.settingsConfig.models?.[0]?.id).toBe("gpt-5.6-sol");
   });
 
-  it("defaults Token-AI and MX-AI to Responses in all three clients", () => {
+  it("defaults all featured sites to Responses in all three clients", () => {
     for (const name of featuredNames) {
       const opencode = findPreset(opencodeProviderPresets, name);
       expect(opencode.settingsConfig.npm, name).toBe("@ai-sdk/openai");

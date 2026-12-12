@@ -397,6 +397,7 @@ describe("ClaudeDesktopProviderForm", () => {
   it.each([
     ["Token-AI", "https://tken.lol"],
     ["MX-AI", "https://mxzzz.xyz"],
+    ["MyToken API", "https://mytk.lol"],
   ])("选择 %s 后默认使用 Responses 并可保存", async (name, baseUrl) => {
     const user = userEvent.setup();
     const { container, onSubmit } = renderForm(undefined);
@@ -1363,26 +1364,31 @@ describe("ClaudeDesktopProviderForm", () => {
       expect(screen.queryByRole("button", advancedToggle)).toBeNull();
     });
 
-    it.each(["Token-AI", "MX-AI"])("切换到 %s 时清空已填的值", async (name) => {
-      const user = userEvent.setup();
-      const { onSubmit } = renderForm(undefined);
+    it.each(["Token-AI", "MX-AI", "MyToken API"])(
+      "切换到 %s 时清空已填的值",
+      async (name) => {
+        const user = userEvent.setup();
+        const { onSubmit } = renderForm(undefined);
 
-      await user.click(screen.getByRole("button", advancedToggle));
-      type(userAgent(), "agent/1.0");
-      type(headers(), '{"X-Test":"1"}');
-      type(body(), '{"temperature":1}');
-      await user.click(screen.getByRole("button", { name: new RegExp(name) }));
+        await user.click(screen.getByRole("button", advancedToggle));
+        type(userAgent(), "agent/1.0");
+        type(headers(), '{"X-Test":"1"}');
+        type(body(), '{"temperature":1}');
+        await user.click(
+          screen.getByRole("button", { name: new RegExp(name) }),
+        );
 
-      for (const field of [userAgent(), headers(), body()]) {
-        expect(field).toHaveValue("");
-      }
-      await user.type(screen.getByLabelText("API Key"), "sk-test");
-      save();
-      await waitFor(() => expect(onSubmit).toHaveBeenCalledOnce());
-      const submitted = onSubmit.mock.calls[0][0];
-      expect(submitted.name).toBe(name);
-      expect(submitted.meta.customUserAgent).toBeUndefined();
-      expect(submitted.meta.localProxyRequestOverrides).toBeUndefined();
-    });
+        for (const field of [userAgent(), headers(), body()]) {
+          expect(field).toHaveValue("");
+        }
+        await user.type(screen.getByLabelText("API Key"), "sk-test");
+        save();
+        await waitFor(() => expect(onSubmit).toHaveBeenCalledOnce());
+        const submitted = onSubmit.mock.calls[0][0];
+        expect(submitted.name).toBe(name);
+        expect(submitted.meta.customUserAgent).toBeUndefined();
+        expect(submitted.meta.localProxyRequestOverrides).toBeUndefined();
+      },
+    );
   });
 });

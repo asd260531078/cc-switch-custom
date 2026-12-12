@@ -25,7 +25,7 @@
  * base_url / model / wire_api 三个字段（extractCodex* 工具），再重建
  * Grok CLI 自己的 config.toml。
  */
-import { featuredProviderSites } from "./featuredProviderSites";
+import { mapFeaturedPresets } from "./featuredProviderSites";
 import type { ProviderCategory } from "../types";
 import type { ClaudeApiKeyField, CodexApiFormat } from "../types";
 import { GROK_BUILD_DEFAULT_MODEL } from "../utils/grokBuildConfig";
@@ -84,6 +84,14 @@ base_url = ${tomlString(baseUrl)}
 wire_api = "responses"
 requires_openai_auth = true`;
 }
+
+const featured = mapFeaturedPresets<GrokBuildProviderPreset>((site) => ({
+  ...site.preset,
+  apiFormat: "openai_responses",
+  auth: grokAuth(),
+  config: grokPresetConfig(site.preset.name, site.apiBaseUrl + "/v1"),
+  endpointCandidates: [site.apiBaseUrl + "/v1"],
+}));
 
 export const grokBuildProviderPresets: GrokBuildProviderPreset[] = [
   {
@@ -636,13 +644,7 @@ export const grokBuildProviderPresets: GrokBuildProviderPreset[] = [
     category: "aggregator",
     icon: "therouter",
   },
-  ...featuredProviderSites.map<GrokBuildProviderPreset>((site) => ({
-    ...site.preset,
-    apiFormat: "openai_responses",
-    auth: grokAuth(),
-    config: grokPresetConfig(site.preset.name, site.apiBaseUrl + "/v1"),
-    endpointCandidates: [site.apiBaseUrl + "/v1"],
-  })),
+  ...featured.original,
   {
     name: "OpenAI",
     websiteUrl: "https://openai.com",
@@ -919,4 +921,5 @@ export const grokBuildProviderPresets: GrokBuildProviderPreset[] = [
     partnerPromotionKey: "alltokens_si",
     icon: "alltokens-si",
   },
+  ...featured.appended,
 ];

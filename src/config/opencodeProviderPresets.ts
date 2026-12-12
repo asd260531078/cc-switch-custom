@@ -1,4 +1,4 @@
-import { featuredProviderSites } from "./featuredProviderSites";
+import { mapFeaturedPresets } from "./featuredProviderSites";
 import type { ProviderCategory, OpenCodeProviderConfig } from "../types";
 import type { PresetTheme, TemplateValueConfig } from "./claudeProviderPresets";
 import type { PresetFamilyFields } from "./presetFamilies";
@@ -650,6 +650,16 @@ const miniMaxModels = (): OpenCodeProviderConfig["models"] => ({
     variants: MINIMAX_M31_VARIANTS,
   },
 });
+
+const featured = mapFeaturedPresets<OpenCodeProviderPreset>((site) => ({
+  ...site.preset,
+  settingsConfig: {
+    npm: "@ai-sdk/openai",
+    name: site.preset.name,
+    options: { baseURL: site.apiBaseUrl + "/v1", apiKey: "" },
+    models: zetaApiModels(),
+  },
+}));
 
 export const opencodeProviderPresets: OpenCodeProviderPreset[] = [
   // ===== 赞助商预设：文件顺序与 README 赞助商表对齐（仅维护约定；应用内一律按显示名排序，不置顶）=====
@@ -3484,15 +3494,7 @@ export const opencodeProviderPresets: OpenCodeProviderPreset[] = [
       },
     },
   },
-  ...featuredProviderSites.map<OpenCodeProviderPreset>((site) => ({
-    ...site.preset,
-    settingsConfig: {
-      npm: "@ai-sdk/openai",
-      name: site.preset.name,
-      options: { baseURL: site.apiBaseUrl + "/v1", apiKey: "" },
-      models: zetaApiModels(),
-    },
-  })),
+  ...featured.original,
   {
     name: "OpenAI",
     websiteUrl: "https://openai.com",
@@ -4815,4 +4817,5 @@ export const opencodeProviderPresets: OpenCodeProviderPreset[] = [
       },
     },
   },
+  ...featured.appended,
 ];

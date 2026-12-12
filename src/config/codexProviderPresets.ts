@@ -1,7 +1,7 @@
 /**
  * Codex 预设供应商配置模板
  */
-import { featuredProviderSites } from "./featuredProviderSites";
+import { mapFeaturedPresets } from "./featuredProviderSites";
 import { ProviderCategory } from "../types";
 import type {
   ClaudeApiKeyField,
@@ -210,6 +210,19 @@ const miniMaxModels = (): CodexCatalogModel[] =>
         "You are Codex, a coding agent based on MiniMax-M3.1-Flash. You and the user share the same workspace and collaborate to achieve the user's goals.",
     },
   ]);
+
+const featured = mapFeaturedPresets<CodexProviderPreset>((site) => ({
+  ...site.preset,
+  apiFormat: "openai_responses",
+  auth: generateThirdPartyAuth(""),
+  config: generateThirdPartyConfig(
+    site.preset.name,
+    site.apiBaseUrl + "/v1",
+    "gpt-5.6-sol",
+    { requiresOpenAiAuth: false },
+  ),
+  endpointCandidates: [site.apiBaseUrl + "/v1"],
+}));
 
 export const codexProviderPresets: CodexProviderPreset[] = [
   {
@@ -3373,18 +3386,7 @@ base_url = "https://cc-api.pipellm.ai/v1"`,
     icon: "aicodewith",
     iconColor: "#3A3B40",
   },
-  ...featuredProviderSites.map<CodexProviderPreset>((site) => ({
-    ...site.preset,
-    apiFormat: "openai_responses",
-    auth: generateThirdPartyAuth(""),
-    config: generateThirdPartyConfig(
-      site.preset.name,
-      site.apiBaseUrl + "/v1",
-      "gpt-5.6-sol",
-      { requiresOpenAiAuth: false },
-    ),
-    endpointCandidates: [site.apiBaseUrl + "/v1"],
-  })),
+  ...featured.original,
   {
     name: "OpenAI",
     websiteUrl: "https://openai.com",
@@ -5337,4 +5339,5 @@ requires_openai_auth = true`,
     category: "cn_official",
     icon: "xingchenagi",
   },
+  ...featured.appended,
 ];

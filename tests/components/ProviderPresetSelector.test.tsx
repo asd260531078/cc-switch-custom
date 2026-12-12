@@ -593,47 +593,55 @@ function TwoSteps({
 }
 
 describe("ProviderPresetSelector", () => {
-  it("keeps custom first, followed by the two featured sites, while preserving upstream groups and search", async () => {
-    const user = userEvent.setup();
-    const onPresetChange = vi.fn();
-    const featuredEntries = featuredProviderSites.map((site) => ({
-      id: site.key,
-      preset: { ...site.preset, settingsConfig: {} },
-    }));
-    render(
-      <TwoSteps
-        onPresetChange={onPresetChange}
-        presetEntries={[...entries, ...featuredEntries]}
-      />,
-    );
-    const host = await screen.findByTestId("host");
-    const rows = () =>
-      within(host)
-        .getAllByRole("button")
-        .filter(
-          (button) =>
-            !button.hasAttribute("aria-pressed") &&
-            button.querySelector("span.truncate"),
-        )
-        .map((button) => button.getAttribute("aria-label"));
-    expect(rows().slice(0, 3)).toEqual([
-      "providerPreset.custom",
-      "Token-AI",
-      "MX-AI",
-    ]);
-    expect(
-      within(host).getByRole("region", {
-        name: "providerPreset.group.login",
-      }),
-    ).toBeInTheDocument();
-    const search = within(host).getByRole("textbox", {
-      name: "providerPreset.searchAriaLabel",
-    });
-    await user.type(search, "MX-AI");
-    expect(rows()).toEqual(["providerPreset.custom", "MX-AI"]);
-    await user.click(within(host).getByRole("button", { name: "MX-AI" }));
-    expect(onPresetChange).toHaveBeenLastCalledWith("mx-ai");
-  });
+  it.each([
+    ["Token-AI", "Token-AI", "token-ai"],
+    ["MX-AI", "MX-AI", "mx-ai"],
+    ["十方", "MyToken API", "mytoken"],
+  ])(
+    "keeps custom first and finds the pinned preset for %s",
+    async (query, name, id) => {
+      const user = userEvent.setup();
+      const onPresetChange = vi.fn();
+      const featuredEntries = featuredProviderSites.map((site) => ({
+        id: site.key,
+        preset: { ...site.preset, settingsConfig: {} },
+      }));
+      render(
+        <TwoSteps
+          onPresetChange={onPresetChange}
+          presetEntries={[...entries, ...featuredEntries]}
+        />,
+      );
+      const host = await screen.findByTestId("host");
+      const rows = () =>
+        within(host)
+          .getAllByRole("button")
+          .filter(
+            (button) =>
+              !button.hasAttribute("aria-pressed") &&
+              button.querySelector("span.truncate"),
+          )
+          .map((button) => button.getAttribute("aria-label"));
+      expect(rows().slice(0, 4)).toEqual([
+        "providerPreset.custom",
+        "Token-AI",
+        "MX-AI",
+        "MyToken API",
+      ]);
+      expect(
+        within(host).getByRole("region", {
+          name: "providerPreset.group.login",
+        }),
+      ).toBeInTheDocument();
+      const search = within(host).getByRole("textbox", {
+        name: "providerPreset.searchAriaLabel",
+      });
+      await user.type(search, query);
+      expect(rows()).toEqual(["providerPreset.custom", name]);
+      await user.click(within(host).getByRole("button", { name }));
+      expect(onPresetChange).toHaveBeenLastCalledWith(id);
+    },
+  );
 
   it("excludes relay families from both visible helper paths without changing source IDs", () => {
     const relay: PresetEntry = {

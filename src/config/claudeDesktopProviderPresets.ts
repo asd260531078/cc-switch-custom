@@ -8,7 +8,7 @@
  *
  * 翻译来源：src/config/claudeProviderPresets.ts（排除 OAuth 与不兼容预设）
  */
-import { featuredProviderSites } from "./featuredProviderSites";
+import { mapFeaturedPresets } from "./featuredProviderSites";
 import { ProviderCategory } from "../types";
 import type { PresetTheme } from "./claudeProviderPresets";
 import type { PresetFamilyFields } from "./presetFamilies";
@@ -147,6 +147,15 @@ const brandedRoutes = (
       return true;
     });
 };
+
+const featured = mapFeaturedPresets<ClaudeDesktopProviderPreset>((site) => ({
+  ...site.preset,
+  baseUrl: site.apiBaseUrl + "/v1",
+  mode: "proxy",
+  apiFormat: "openai_responses",
+  modelRoutes: brandedRoutes("gpt-5.6-sol", "gpt-5.6-sol", "gpt-5.6-luna"),
+  endpointCandidates: [site.apiBaseUrl + "/v1"],
+}));
 
 export const claudeDesktopProviderPresets: ClaudeDesktopProviderPreset[] = [
   {
@@ -1792,14 +1801,7 @@ export const claudeDesktopProviderPresets: ClaudeDesktopProviderPreset[] = [
     icon: "aicodewith",
     iconColor: "#3A3B40",
   },
-  ...featuredProviderSites.map<ClaudeDesktopProviderPreset>((site) => ({
-    ...site.preset,
-    baseUrl: site.apiBaseUrl + "/v1",
-    mode: "proxy",
-    apiFormat: "openai_responses",
-    modelRoutes: brandedRoutes("gpt-5.6-sol", "gpt-5.6-sol", "gpt-5.6-luna"),
-    endpointCandidates: [site.apiBaseUrl + "/v1"],
-  })),
+  ...featured.original,
   {
     name: "OpenAI",
     websiteUrl: "https://openai.com",
@@ -2775,4 +2777,5 @@ export const claudeDesktopProviderPresets: ClaudeDesktopProviderPreset[] = [
     endpointCandidates: ["https://api.commandcode.ai/provider"],
     icon: "commandcode",
   },
+  ...featured.appended,
 ];

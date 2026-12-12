@@ -606,6 +606,7 @@ describe("PiProviderForm", () => {
   it.each([
     ["Token-AI", "cc-switch-token-ai", "https://tken.lol"],
     ["MX-AI", "cc-switch-mx-ai", "https://mxzzz.xyz"],
+    ["MyToken API", "cc-switch-mytoken", "https://mytk.lol"],
   ])(
     "defaults %s to OpenAI Responses and saves matching fields",
     async (name, providerKey, origin) => {

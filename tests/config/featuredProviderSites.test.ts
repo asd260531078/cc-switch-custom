@@ -62,7 +62,7 @@ function findPreset<T extends { name: string }>(presets: T[], name: string): T {
 
 describe("featured provider sites", () => {
   it.each(catalogs)(
-    "%s pins Token-AI and MX-AI in that order without changing preset IDs",
+    "%s pins Token-AI, MX-AI and MyToken API in that order without changing preset IDs",
     (_, presets) => {
       const entries = presets.map((preset, index) => ({
         id: String(index),
@@ -74,11 +74,12 @@ describe("featured provider sites", () => {
           query: "",
           t: (key) => key,
         });
-        expect(visible.slice(0, 2).map((entry) => entry.preset.name)).toEqual([
+        expect(visible.slice(0, 3).map((entry) => entry.preset.name)).toEqual([
           "Token-AI",
           "MX-AI",
+          "MyToken API",
         ]);
-        for (const entry of visible.slice(0, 2)) {
+        for (const entry of visible.slice(0, 3)) {
           expect(entry).toBe(entries[Number(entry.id)]);
           expect(entry.preset.category).toBe("third_party");
           expect(entry.preset.isPartner).not.toBe(true);
@@ -86,6 +87,16 @@ describe("featured provider sites", () => {
         expect(visible.some((entry) => entry.preset.name === "PackyCode")).toBe(
           false,
         );
+        expect(
+          entries.filter(
+            ({ preset }) => preset.websiteUrl === "https://mytk.lol",
+          ),
+        ).toHaveLength(1);
+        for (const query of ["十方", "shifang", "MyToken", "mytk.lol"]) {
+          expect(
+            getVisiblePresetEntries(entries, { query, t: (key) => key }),
+          ).toEqual([visible[2]]);
+        }
         const searched = getVisiblePresetEntries(entries, {
           query: "MX-AI",
           t: (key) => key,
@@ -99,6 +110,7 @@ describe("featured provider sites", () => {
   it.each([
     ["Token-AI", "https://tken.lol"],
     ["MX-AI", "https://mxzzz.xyz"],
+    ["MyToken API", "https://mytk.lol"],
   ])(
     "%s uses the requested website origin for every app, with the appropriate API path",
     (name, origin) => {
@@ -135,6 +147,8 @@ describe("featured provider sites", () => {
       expect(gemini.baseURL).toBe(origin);
       expect((gemini.settingsConfig as any).env).toMatchObject({
         GOOGLE_GEMINI_BASE_URL: origin,
+        GEMINI_MODEL:
+          name === "MyToken API" ? "gemini-3.8-flash" : "gemini-3.6-flash",
         GEMINI_API_KEY: "",
       });
       expect(

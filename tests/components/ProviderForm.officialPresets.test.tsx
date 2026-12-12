@@ -190,6 +190,7 @@ const cases: Case[] = [
       [
         ["Token-AI", "https://tken.lol"],
         ["MX-AI", "https://mxzzz.xyz"],
+        ["MyToken API", "https://mytk.lol"],
       ] as const
     ).map(([name, origin]) => ({
       appId,
@@ -261,7 +262,8 @@ describe("official and featured presets in the shared provider form", () => {
         expect(config.env).toMatchObject({
           GOOGLE_GEMINI_BASE_URL: baseUrl,
           GEMINI_API_KEY: "sk-official-test",
-          GEMINI_MODEL: "gemini-3.6-flash",
+          GEMINI_MODEL:
+            name === "MyToken API" ? "gemini-3.8-flash" : "gemini-3.6-flash",
         });
       } else if (appId === "opencode") {
         expect(config).toMatchObject({

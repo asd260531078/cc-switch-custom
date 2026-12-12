@@ -1,4 +1,4 @@
-import { featuredProviderSites } from "./featuredProviderSites";
+import { mapFeaturedPresets } from "./featuredProviderSites";
 import type { ProviderCategory } from "@/types";
 import type { PresetTheme } from "./claudeProviderPresets";
 import {
@@ -304,6 +304,18 @@ const gpt6Models = (): PiPresetModel[] => [
   piModel("openai/gpt-6-sol", { id: "gpt-6-sol" }),
   piModel("openai/gpt-6-astra", { id: "gpt-6-astra" }),
 ];
+
+const featured = mapFeaturedPresets<PiProviderPreset>((site) => ({
+  ...site.preset,
+  providerKey: "cc-switch-" + site.key,
+  settingsConfig: {
+    name: site.preset.name,
+    baseUrl: `${site.apiBaseUrl}/v1`,
+    api: "openai-responses",
+    apiKey: "",
+    models: [piModel("openai/gpt-5.6-sol", { id: "gpt-5.6-sol" })],
+  },
+}));
 
 /**
  * Pi-native provider catalog.
@@ -2196,17 +2208,7 @@ const piProviderPresetDefinitions: PiProviderPreset[] = [
     icon: "tencent",
     iconColor: "#00A4FF",
   },
-  ...featuredProviderSites.map<PiProviderPreset>((site) => ({
-    ...site.preset,
-    providerKey: "cc-switch-" + site.key,
-    settingsConfig: {
-      name: site.preset.name,
-      baseUrl: `${site.apiBaseUrl}/v1`,
-      api: "openai-responses",
-      apiKey: "",
-      models: [piModel("openai/gpt-5.6-sol", { id: "gpt-5.6-sol" })],
-    },
-  })),
+  ...featured.original,
   {
     name: "OpenAI",
     providerKey: "cc-switch-openai",
@@ -3465,6 +3467,7 @@ const piProviderPresetDefinitions: PiProviderPreset[] = [
     category: "cn_official",
     icon: "xingchenagi",
   },
+  ...featured.appended,
 ];
 
 function materializeVerifiedThinkingProfiles(

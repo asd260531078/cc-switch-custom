@@ -16,6 +16,13 @@ export const iconMetadata: Record<string, IconMetadata> = {
     keywords: ["mx-ai", "mxzzz.xyz", "relay", "gateway"],
     defaultColor: "currentColor",
   },
+  mytoken: {
+    name: "mytoken",
+    displayName: "MyToken API",
+    category: "ai-provider",
+    keywords: ["十方", "shifang", "mytoken", "mytk.lol", "relay", "gateway"],
+    defaultColor: "currentColor",
+  },
   tokenplus: {
     name: "tokenplus",
     displayName: "TokenPlus",

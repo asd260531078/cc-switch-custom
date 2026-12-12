@@ -49,6 +49,7 @@ describe("Antigravity preset models", () => {
       "Compshare",
       "SSSAiCode",
       "DMXAPI",
+      "MyToken API",
     ]) {
       expect(modelsFor(name), name).toEqual(standard);
     }

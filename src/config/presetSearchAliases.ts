@@ -32,6 +32,7 @@ export const PRESET_SEARCH_ALIASES: Record<string, string> = {
   "MiniMax en": "海螺",
   "Mistral AI": "codestral la plateforme le chat vibe 法国",
   ModelScope: "魔搭",
+  "MyToken API": "十方 shifang",
   "Nebius Token Factory": "ai studio nbis",
   "OpenAI API": "chatgpt gpt platform",
   QwenCloud: "通义 阿里 qwen",

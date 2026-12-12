@@ -221,11 +221,13 @@ Desktop 弹窗的“只导入”总是提交 `enabled=false`，即使链接写�
 
 ## PROVIDER-PRESET-1：各应用官方 API 预设与默认顺序
 
-所有应用的预设选择器固定以“自定义配置、Token-AI、MX-AI”开头；搜索仍过滤供应商，自定义配置始终保留第一位。普通预设沿用原有排序与选择 ID。
+应用的预设选择器依次显示自定义配置、Token-AI、MX-AI、MyToken API。搜索“十方”、`shifang`、`MyToken` 或 `mytk.lol` 都能找到 MyToken API。置顶顺序与存储位置分开，新增站点在各目录末尾追加，保留所有旧预设的选择编号。
+
+MyToken API 的官网为 `https://mytk.lol`，使用站点公布的 CC Switch 地址 `https://mytk.lol/v1` 和内置站点图标。CodeBuddy 和 WorkBuddy 使用完整的聊天接口地址。Gemini CLI 使用站点根地址和 `gemini-3.8-flash`，Antigravity 共享该目录，并提供站点在同一分组列出的 Gemini 4 Hydrogen、Neon 和 Carbon。
 
 Claude Code、Claude Desktop、Codex、Grok Build、OpenCode、OpenClaw、Hermes、Pi 补齐 OpenAI、Claude、Gemini、Grok 官方 API Key 模板，保留已有官方账号登录入口。Gemini CLI 仅支持 Gemini 原生协议，因此补充 Gemini 官方 API Key 模板。新增条目追加到预设数组，保留旧条目的选择 ID；内部沿用 `third_party` 分类，以保留 API Key、连通检测等操作，不触发 `official` 浏览器登录限制。
 
-各支持 Responses 的应用中，Token-AI、MX-AI 默认采用 Responses，请求根地址为各自官网域名加 `/v1`；官网链接保持原域名。Claude Desktop 同时使用模型映射模式，OpenCode 使用 `@ai-sdk/openai`，Hermes 使用 `codex_responses`。Gemini CLI 保持其支持的 Gemini 原生协议。修改只影响选择预设时填入的新配置，不迁移已保存供应商。
+各支持 Responses 的应用中，Token-AI、MX-AI 和 MyToken API 默认采用 Responses，请求根地址为各自官网域名加 `/v1`；官网链接保持原域名。Claude Desktop 同时使用模型映射模式，OpenCode 使用 `@ai-sdk/openai`，Hermes 使用 `codex_responses`。Gemini CLI 保持其支持的 Gemini 原生协议。修改只影响选择预设时填入的新配置，不迁移已保存供应商。
 
 各应用使用已有的协议适配：Codex/Grok Build 的 Claude 预设使用 Anthropic Messages 和 `x-api-key`；Gemini 预设走 Google 官方 OpenAI 兼容入口。Claude Code/Desktop 的 Gemini 预设沿用 Gemini Native。Pi 使用独立的 `cc-switch-*` 标识，并复用现有模型能力与思考档位；OpenClaw 的默认模型引用在提交时绑定实际 Provider Key，Hermes 在切换时由最终供应商 ID 与首个模型生成默认值。
 
