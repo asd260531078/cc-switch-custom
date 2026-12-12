@@ -2,6 +2,13 @@
   "version": "4.0.5201",
   "items": [
     {
+      "type": "new",
+      "zh": "新增 MyToken API 预设，添加供应商时搜索「十方」即可找到",
+      "zh-TW": "新增 MyToken API 預設，新增供應商時搜尋「十方」即可找到",
+      "en": "Find the new MyToken API preset by searching for “MyToken” or “十方” when adding a provider",
+      "ja": "プロバイダー追加時に「十方」で検索できる MyToken API プリセットを追加"
+    },
+    {
       "type": "fix",
       "zh": "修复 Codex 转换请求时后台命令打断缓存、额度保护提前解除的问题",
       "zh-TW": "修正 Codex 轉換請求時背景指令導致快取失效、額度保護提前解除的問題",
@@ -14,13 +21,6 @@
       "zh-TW": "Codex 可逐一設定模型的工具模式，聚合時可將子任務交給官方模型",
       "en": "Choose tool modes per Codex model and delegate subtasks to official models in aggregation",
       "ja": "Codex のモデル別ツール設定と、集約時の公式モデルへのサブタスク委任に対応"
-    },
-    {
-      "type": "improve",
-      "zh": "额度条标出了当前时间进度，方便判断用量是否偏快",
-      "zh-TW": "額度條標示目前的時間進度，方便判斷用量是否偏快",
-      "en": "Quota bars show elapsed time so you can tell when usage is ahead of pace",
-      "ja": "利用枠のバーに時間の目安を表示し、消費ペースを確認しやすくしました"
     },
     {
       "type": "new",
