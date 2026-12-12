@@ -36,6 +36,30 @@ describe("Antigravity preset models", () => {
     expect(packy.settingsConfig).not.toHaveProperty("gateway");
   });
 
+  it("keeps each gateway model list attached to its provider across preset reordering", () => {
+    const modelsFor = (name: string) =>
+      geminiProviderPresets.find((preset) => preset.name === name)?.agyModels;
+    const standard = ["gemini-4-hydrogen", "gemini-4-neon", "gemini-4-carbon"];
+    for (const name of [
+      "AICodeMirror",
+      "PatewayAI",
+      "hao.ai",
+      "StringAI",
+      "FennoAI",
+      "Compshare",
+      "SSSAiCode",
+      "DMXAPI",
+    ]) {
+      expect(modelsFor(name), name).toEqual(standard);
+    }
+    expect(modelsFor("Qiniu")).toEqual([
+      "gemini-4-hydrogen",
+      "gemini-4-carbon",
+      "gemini-4-argon",
+    ]);
+    expect(modelsFor("SudoCode.us")).toEqual([...standard, "gemini-4-argon"]);
+  });
+
   // agyGemini4Models.json 由后端测试 gemini_4_options_match_shared_fixture 生成
   it("uses the same options the backend fills in for deep links", () => {
     const { gateway } = agyPresetSettings({

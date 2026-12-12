@@ -20,7 +20,7 @@ vi.mock("@/lib/query", () => ({
   useSettingsQuery: () => ({ data: mocks.settings }),
 }));
 vi.mock("@tauri-apps/api/app", () => ({
-  getVersion: async () => "4.0.5001",
+  getVersion: async () => "4.0.5201",
 }));
 
 import { NewLayoutDialog } from "@/components/shell/NewLayoutDialog";
@@ -65,7 +65,7 @@ describe("NewLayoutDialog", () => {
     expect(mocks.save).toHaveBeenCalledWith(
       expect.objectContaining({
         newLayoutNoticeConfirmed: true,
-        whatsNewSeenVersion: "4.0.5001",
+        whatsNewSeenVersion: "4.0.5201",
       }),
     );
   });
@@ -79,7 +79,7 @@ describe("NewLayoutDialog", () => {
     );
     await waitFor(() =>
       expect(mocks.openExternal).toHaveBeenCalledWith(
-        "https://github.com/asd260531078/cc-switch-custom/releases/tag/v4.0.5001",
+        "https://github.com/asd260531078/cc-switch-custom/releases/tag/v4.0.5201",
       ),
     );
     await waitFor(() =>

@@ -1,0 +1,33 @@
+{
+  "version": "4.0.5201",
+  "items": [
+    {
+      "type": "fix",
+      "zh": "修复 Codex 转换请求时后台命令打断缓存、额度保护提前解除的问题",
+      "zh-TW": "修正 Codex 轉換請求時背景指令導致快取失效、額度保護提前解除的問題",
+      "en": "Fixed Codex cache misses during request conversion and premature quota protection resets",
+      "ja": "Codex の形式変換時のキャッシュ失効と、利用枠の保護が早く解除される問題を修正"
+    },
+    {
+      "type": "new",
+      "zh": "Codex 可按模型选择工具模式，聚合时可把子任务交给官方模型",
+      "zh-TW": "Codex 可逐一設定模型的工具模式，聚合時可將子任務交給官方模型",
+      "en": "Choose tool modes per Codex model and delegate subtasks to official models in aggregation",
+      "ja": "Codex のモデル別ツール設定と、集約時の公式モデルへのサブタスク委任に対応"
+    },
+    {
+      "type": "improve",
+      "zh": "额度条标出了当前时间进度，方便判断用量是否偏快",
+      "zh-TW": "額度條標示目前的時間進度，方便判斷用量是否偏快",
+      "en": "Quota bars show elapsed time so you can tell when usage is ahead of pace",
+      "ja": "利用枠のバーに時間の目安を表示し、消費ペースを確認しやすくしました"
+    },
+    {
+      "type": "new",
+      "zh": "支持国际版 WorkBuddy AI，可在「应用」页切换版本",
+      "zh-TW": "支援國際版 WorkBuddy AI，可在「應用程式」頁切換版本",
+      "en": "Switch between WorkBuddy and the international WorkBuddy AI on the Apps page",
+      "ja": "「アプリ」ページで WorkBuddy と国際版 WorkBuddy AI の切り替えが可能に"
+    }
+  ]
+}

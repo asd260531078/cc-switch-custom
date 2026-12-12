@@ -101,6 +101,7 @@ describe("DeepLinkImportDialog", () => {
     haikuModel: "claude-haiku-4-5",
     sonnetModel: "claude-sonnet-4-5",
     opusModel: "claude-opus-4-5",
+    fableModel: "claude-fable-5-2[1m]",
   };
 
   const piRequest = {
@@ -181,6 +182,7 @@ describe("DeepLinkImportDialog", () => {
     expect(screen.getByText("claude-haiku-4-5")).toBeInTheDocument();
     expect(screen.getAllByText("claude-sonnet-4-5")).toHaveLength(2);
     expect(screen.getByText("claude-opus-4-5")).toBeInTheDocument();
+    expect(screen.getByText(desktopRequest.fableModel)).toBeInTheDocument();
     expect(screen.getByText("desk************")).toBeInTheDocument();
     expect(screen.queryByText("desktop-config-secret")).not.toBeInTheDocument();
     expect(screen.getByText(/NODE_OPTIONS/)).toBeInTheDocument();

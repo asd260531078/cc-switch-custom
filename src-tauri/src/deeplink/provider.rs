@@ -832,7 +832,7 @@ fn build_claude_settings(request: &DeepLinkImportRequest) -> serde_json::Value {
     // Now overwrite / fill in the standard fields from URL params. URL params
     // are authoritative because they're what the deeplink builder put on the
     // wire — for Claude these are: ANTHROPIC_AUTH_TOKEN, ANTHROPIC_BASE_URL,
-    // ANTHROPIC_MODEL, and the haiku/sonnet/opus model aliases.
+    // ANTHROPIC_MODEL, and the haiku/sonnet/opus/fable model aliases.
     env.insert(
         "ANTHROPIC_AUTH_TOKEN".to_string(),
         json!(request.api_key.clone().unwrap_or_default()),
@@ -866,6 +866,12 @@ fn build_claude_settings(request: &DeepLinkImportRequest) -> serde_json::Value {
             json!(opus_model),
         );
     }
+    if let Some(fable_model) = &request.fable_model {
+        env.insert(
+            "ANTHROPIC_DEFAULT_FABLE_MODEL".to_string(),
+            json!(fable_model),
+        );
+    }
 
     json!({ "env": env })
 }
@@ -897,6 +903,7 @@ fn fill_claude_desktop_card(
         request.sonnet_model.as_deref(),
         request.opus_model.as_deref(),
         request.haiku_model.as_deref(),
+        request.fable_model.as_deref(),
     ]
     .into_iter()
     .flatten()
@@ -945,6 +952,7 @@ fn fill_claude_desktop_card(
                 }
                 "ANTHROPIC_DEFAULT_OPUS_MODEL" => request.opus_model.as_deref().and_then(parsed),
                 "ANTHROPIC_DEFAULT_HAIKU_MODEL" => request.haiku_model.as_deref().and_then(parsed),
+                "ANTHROPIC_DEFAULT_FABLE_MODEL" => request.fable_model.as_deref().and_then(parsed),
                 _ => None,
             };
             let (upstream, has_1m) = tier.unwrap_or_else(|| primary.clone());
@@ -1832,6 +1840,12 @@ fn merge_claude_config(
     if request.opus_model.is_none() {
         request.opus_model = env
             .get("ANTHROPIC_DEFAULT_OPUS_MODEL")
+            .and_then(|v| v.as_str())
+            .map(|s| s.to_string());
+    }
+    if request.fable_model.is_none() {
+        request.fable_model = env
+            .get("ANTHROPIC_DEFAULT_FABLE_MODEL")
             .and_then(|v| v.as_str())
             .map(|s| s.to_string());
     }

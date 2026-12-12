@@ -28,7 +28,7 @@
 
 </div>
 
-이 저장소의 맞춤 버전 `4.0.5001`은 공식 안정 버전 `v4.0.50`을 기반으로 합니다. 변경 사항과 데이터베이스 업그레이드 방법은 [릴리스 노트](docs/release-notes/v4.0.5001-zh.md)를 참고하세요. Windows x64 및 macOS Universal 설치 파일은 [이 저장소의 릴리스](https://github.com/asd260531078/cc-switch-custom/releases/latest)에서 받을 수 있습니다. 아래의 Homebrew 및 Linux 설치 방법은 공식 배포판에 해당합니다.
+이 저장소의 맞춤 버전 `4.0.5201`은 공식 안정 버전 `v4.0.52`을 기반으로 합니다. 변경 사항과 데이터베이스 업그레이드 방법은 [릴리스 노트](docs/release-notes/v4.0.5201-zh.md)를 참고하세요. Windows x64 및 macOS Universal 설치 파일은 [이 저장소의 릴리스](https://github.com/asd260531078/cc-switch-custom/releases/latest)에서 받을 수 있습니다. 아래의 Homebrew 및 Linux 설치 방법은 공식 배포판에 해당합니다.
 
 ## CC Switch를 써야 하는 이유
 

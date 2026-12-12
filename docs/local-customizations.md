@@ -5,11 +5,17 @@
 - 本项目仓库：[asd260531078/cc-switch-custom](https://github.com/asd260531078/cc-switch-custom)。`origin` 用于本项目上传；官方仓库为 `farion1231/cc-switch`，同步时按官方标签抓取并核实，不将其作为推送目标。
 - 仓库初始化时仅有 Apache 2.0 许可证，其[原始记录](https://github.com/asd260531078/cc-switch-custom/blob/186fdb999d30a77aa95106bd05f7e5758004299c/LICENSE)保留在 Git 历史中；合入官方源码后，根目录 `LICENSE` 沿用官方 MIT 及原版权声明。
 - 上游唯一基线：[farion1231/cc-switch](https://github.com/farion1231/cc-switch)。本地起点为官方 `v3.20.2` / `f3b18df12007d0fd79fd8ad8d310880664015197`，分支 `codex/fix-claude-desktop-deeplink`。
-- 当前源码合入官方正式版 `v4.0.50` / `b0950d3d7aec1bdc25b23ec89fb401349e533609`，定制版本为 `4.0.5001`。[本版更新说明](release-notes/v4.0.5001-zh.md) · [当前公开的定制安装包](https://github.com/asd260531078/cc-switch-custom/releases/latest)
+- 当前源码合入官方正式版 `v4.0.52` / `74136b06f997d59f3f5847bb4529596e30b52ba9`，定制版本为 `4.0.5201`。[本版更新说明](release-notes/v4.0.5201-zh.md) · [当前公开的定制安装包](https://github.com/asd260531078/cc-switch-custom/releases/latest)
 - 官方优先、定制最小化：保留目录、接口、配置与业务行为；优先复用官方能力，不做无关重构、格式化或依赖升级。按功能维护可独立撤销的差异。
 - 每次修复或同步前重新检查最新稳定版、相关提交和 PR 状态，区分已发布、已合并、未合并。先验证需求、配置和数据兼容，再让官方接管；部分覆盖时只保留未覆盖部分。不能因名称相同或发生冲突就删掉必要行为。
 - 冲突逐项按功能解决，不整文件覆盖。涉及实际用户数据时先备份并明确迁移、回滚。同步后更新本表、删除失效兼容代码，再执行对应回归；不保证未经验证的未来版本兼容。
 - 历史版本的上传与构建发布授权只适用于对应发布任务；本次官方同步不自动授权推送、发布、安装或改动真实用户配置。
+
+## UPSTREAM-4.0.52 模型工具、额度保护与 WorkBuddy 国际版
+
+从定制仓库 `2ebad2dd` 合入官方 v4.0.51、v4.0.52 的 59 个提交。采用 Codex 缓存、额度保护、工具模式与官方子任务支持，Claude Desktop 请求覆盖与 Fable 深链，WorkBuddy 版本选择、额度进度和 Antigravity 修复。数据库结构保持 31。[本版更新与回退说明](release-notes/v4.0.5201-zh.md)
+
+Desktop 深链将 Fable 档加入原有多模型解析，继续处理 `[1m]` 和只保存的选择。自定义用量脚本仍需显式启用。定价先按原始模型名和大小写查找，现有匹配都未命中时才尝试 Claude 点号版本别名。保留原有预设顺序、Token-AI 和 MX-AI、网站 Logo、Pi 导入、Codex 认证和独立签名更新通道。
 
 ## UPSTREAM-4.0.50 新客户端、路由与云同步
 

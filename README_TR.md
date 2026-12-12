@@ -28,7 +28,7 @@
 
 </div>
 
-Bu deponun `4.0.5001` sürümü, resmî `v4.0.50` kararlı sürümünü temel alır. Değişiklikler ve veritabanı yükseltme adımları için [sürüm notlarına](docs/release-notes/v4.0.5001-zh.md) bakın. Windows x64 ve macOS Universal kurulum paketlerini [bu deponun sürümler sayfasından](https://github.com/asd260531078/cc-switch-custom/releases/latest) indirebilirsiniz. Aşağıdaki Homebrew ve Linux kurulum adımları resmî dağıtım içindir.
+Bu deponun `4.0.5201` sürümü, resmî `v4.0.52` kararlı sürümünü temel alır. Değişiklikler ve veritabanı yükseltme adımları için [sürüm notlarına](docs/release-notes/v4.0.5201-zh.md) bakın. Windows x64 ve macOS Universal kurulum paketlerini [bu deponun sürümler sayfasından](https://github.com/asd260531078/cc-switch-custom/releases/latest) indirebilirsiniz. Aşağıdaki Homebrew ve Linux kurulum adımları resmî dağıtım içindir.
 
 ## Neden CC Switch?
 

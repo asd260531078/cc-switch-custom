@@ -578,7 +578,7 @@ export function DeepLinkImportDialog() {
                   {request.app === "claude" ||
                   request.app === "claude-desktop" ? (
                     <>
-                      {/* Claude 四种模型字段 */}
+                      {/* Claude 五种模型字段 */}
                       {request.haikuModel && (
                         <div className="grid grid-cols-3 items-center gap-4">
                           <div className="font-medium text-sm text-fg-2">
@@ -606,6 +606,16 @@ export function DeepLinkImportDialog() {
                           </div>
                           <div className="col-span-2 min-w-0 break-all text-sm font-mono">
                             {request.opusModel}
+                          </div>
+                        </div>
+                      )}
+                      {request.fableModel && (
+                        <div className="grid grid-cols-3 items-center gap-4">
+                          <div className="font-medium text-sm text-fg-2">
+                            {t("deeplink.fableModel")}
+                          </div>
+                          <div className="col-span-2 min-w-0 break-all text-sm font-mono">
+                            {request.fableModel}
                           </div>
                         </div>
                       )}
@@ -854,11 +864,7 @@ export function DeepLinkImportDialog() {
                             })}
                           </div>
                           <div className="col-span-2 text-sm">
-                            {/*
-                            与后端 `build_provider_meta` 严格对齐：链接写了就照办，
-                            没写时带脚本或是套餐地址即启用。徽章必须显示实际会发生
-                            的事，不能比后端更乐观，也不能更保守。
-                          */}
+                            {/* 自定义脚本须显式启用，无脚本时遵循已识别套餐的默认规则。 */}
                             <span
                               className={`inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium ${
                                 usageWillBeEnabled
