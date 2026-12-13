@@ -5,7 +5,7 @@
 - 本项目仓库：[asd260531078/cc-switch-custom](https://github.com/asd260531078/cc-switch-custom)。`origin` 用于本项目上传；官方仓库为 `farion1231/cc-switch`，同步时按官方标签抓取并核实，不将其作为推送目标。
 - 仓库初始化时仅有 Apache 2.0 许可证，其[原始记录](https://github.com/asd260531078/cc-switch-custom/blob/186fdb999d30a77aa95106bd05f7e5758004299c/LICENSE)保留在 Git 历史中；合入官方源码后，根目录 `LICENSE` 沿用官方 MIT 及原版权声明。
 - 上游唯一基线：[farion1231/cc-switch](https://github.com/farion1231/cc-switch)。本地起点为官方 `v3.20.2` / `f3b18df12007d0fd79fd8ad8d310880664015197`，分支 `codex/fix-claude-desktop-deeplink`。
-- 当前源码合入官方正式版 `v4.0.53` / `8f0a0e4d067040fb55416babf117e2ee35e5d48c`，定制版本为 `4.0.5301`。[本版更新说明](release-notes/v4.0.5301-zh.md) · [当前公开的定制安装包](https://github.com/asd260531078/cc-switch-custom/releases/latest)
+- 当前源码合入官方正式版 `v4.0.53` / `8f0a0e4d067040fb55416babf117e2ee35e5d48c`，定制版本为 `4.0.5302`。[本版更新说明](release-notes/v4.0.5302-zh.md) · [当前公开的定制安装包](https://github.com/asd260531078/cc-switch-custom/releases/latest)
 - 官方优先、定制最小化：保留目录、接口、配置与业务行为；优先复用官方能力，不做无关重构、格式化或依赖升级。按功能维护可独立撤销的差异。
 - 每次修复或同步前重新检查最新稳定版、相关提交和 PR 状态，区分已发布、已合并、未合并。先验证需求、配置和数据兼容，再让官方接管；部分覆盖时只保留未覆盖部分。不能因名称相同或发生冲突就删掉必要行为。
 - 冲突逐项按功能解决，不整文件覆盖。涉及实际用户数据时先备份并明确迁移、回滚。同步后更新本表、删除失效兼容代码，再执行对应回归；不保证未经验证的未来版本兼容。
@@ -17,7 +17,7 @@
 
 逐项对照 2,043 个应用预设及 2 个通用模板，已有选择编号不变。跟进官方对 79 项预设的更新。WorkBuddy 的 AICodeMirror 和 AWS Bedrock 追加到原列表尾部，沿用现有可见性规则。保留 Token-AI、MX-AI、MyToken API（十方）、自定义配置、网站 Logo 和导入模型列表。更新官方卡片绑定时可同时保存或清除 Logo。
 
-保留 Desktop/Pi 仅导入、Codex 深链认证、用量脚本显式启用、独立更新通道和签名公钥。Windows 延续原 MSI 安装路径记录，新安装包的主页指向本仓库。数据库结构保持 31，价格按原始名称优先匹配，新增价格只补缺。升级对历史用量估算的影响见[本版更新与回退说明](release-notes/v4.0.5301-zh.md)。
+保留 Desktop/Pi 仅导入、Codex 深链认证、用量脚本显式启用、独立更新通道和签名公钥。Windows 延续原 MSI 安装路径记录，新安装包的主页指向本仓库。数据库结构保持 31，价格按原始名称优先匹配，新增价格只补缺。升级对历史用量估算的影响见[本版更新与回退说明](release-notes/v4.0.5302-zh.md)。
 
 ## UPSTREAM-4.0.52 模型工具、额度保护与 WorkBuddy 国际版
 

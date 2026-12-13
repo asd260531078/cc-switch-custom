@@ -1,9 +1,11 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { renderWithQueryClient as render } from "../utils/testQueryClient";
 import userEvent from "@testing-library/user-event";
+import { http, HttpResponse } from "msw";
 import { parse as parseToml } from "smol-toml";
 import { describe, expect, it, vi } from "vitest";
 import { GrokBuildProviderForm } from "@/components/providers/forms/GrokBuildProviderForm";
+import { server } from "../msw/server";
 
 vi.mock("@/components/JsonEditor", () => ({
   default: ({
@@ -250,6 +252,15 @@ context_window = 500000
   it("loads edit-mode values and does not resubmit stale custom endpoints", async () => {
     const user = userEvent.setup();
     const onSubmit = vi.fn();
+    const iconUrl = "https://existing.example.com/logo.png";
+    const preview =
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aEn0AAAAASUVORK5CYII=";
+    server.use(
+      http.post("http://tauri.local/get_provider_logo", async ({ request }) => {
+        const body = (await request.json()) as { iconUrl: string };
+        return HttpResponse.json(body.iconUrl === iconUrl ? preview : null);
+      }),
+    );
     const config = `[models]
 default = "existing-profile"
 
@@ -272,7 +283,7 @@ context_window = 250000
           settingsConfig: { config },
           meta: {
             importedModelIds: ["grok-upstream", "alternate"],
-            iconUrl: "https://existing.example.com/logo.png",
+            iconUrl,
             upstreamStreamMode: "stream",
             custom_endpoints: {
               "https://deleted.example.com/v1": {
@@ -286,6 +297,10 @@ context_window = 250000
     );
 
     expect(container.querySelector("#grokbuild-profile")).toBeNull();
+    expect(await screen.findByAltText("Existing Relay")).toHaveAttribute(
+      "src",
+      preview,
+    );
     expect(
       container.querySelector<HTMLInputElement>("#codexDefaultModel")?.value,
     ).toBe("grok-upstream");
@@ -315,7 +330,7 @@ context_window = 250000
     expect(onSubmit.mock.calls[0][0].meta.custom_endpoints).toBeUndefined();
     expect(onSubmit.mock.calls[0][0].meta).toMatchObject({
       upstreamStreamMode: "nonStream",
-      iconUrl: "https://existing.example.com/logo.png",
+      iconUrl,
     });
   });
 

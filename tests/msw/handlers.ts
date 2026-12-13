@@ -59,6 +59,8 @@ export const handlers = [
     const { app } = await withJson<{ app: AppId }>(request);
     return success(getProviders(app));
   }),
+  // 表单预览会延迟读取网站图标。默认模拟无可用图片，避免测试结果依赖运行速度。
+  http.post(`${TAURI_ENDPOINT}/get_provider_logo`, () => success(null)),
 
   http.post(`${TAURI_ENDPOINT}/get_unreadable_providers`, () => success([])),
   http.post(`${TAURI_ENDPOINT}/get_unreadable_mcp_servers`, () => success([])),
