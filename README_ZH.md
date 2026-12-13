@@ -28,7 +28,7 @@
 
 </div>
 
-本仓库定制源码版本为 `4.0.5201`，基于官方 `v4.0.52` 正式版，保留 Claude Desktop/Pi 导入、Codex 深链认证、网站 Logo 和本仓库更新通道。变更和数据库升级说明见[二开更新说明](docs/release-notes/v4.0.5201-zh.md)。Windows x64 与 macOS Universal 安装包见[本仓库 Releases](https://github.com/asd260531078/cc-switch-custom/releases/latest)。下文 Homebrew、Linux 安装方式属于官方发行版。
+本仓库定制源码版本为 `4.0.5301`，基于官方 `v4.0.53` 正式版，保留 Claude Desktop/Pi 导入、Codex 深链认证、网站 Logo 和本仓库更新通道。变更和数据库升级说明见[二开更新说明](docs/release-notes/v4.0.5301-zh.md)。Windows x64 与 macOS Universal 安装包见[本仓库 Releases](https://github.com/asd260531078/cc-switch-custom/releases/latest)。下文 Homebrew、Linux 安装方式属于官方发行版。
 
 ## 为什么选择 CC Switch？
 
@@ -158,7 +158,7 @@ paru -S cc-switch-bin
 | [Kimi Code](docs/kimi-code-integration-zh.md)            | 共存     |     –      |  –   |    –     |  ✓  |   ✓    | AGENTS.md                        |  ✓   |     ✓      |
 | Oh My Pi                                                 | 共存     |     –      |  –   |    –     |  ✓  |   ✓    | AGENTS.md                        |  ✓   |     –      |
 | [GitHub Copilot CLI](docs/copilot-cli-integration-zh.md) | 打开终端 |     –      |  –   |    –     |  ✓  |   ✓    | copilot-instructions.md          |  ✓   |     ✓      |
-| CodeBuddy                                                | 共存     |     –      |  –   |    –     |  ✓  |   ✓    | CODEBUDDY.md                     |  ✓   |     ✓      |
+| CodeBuddy CLI                                            | 共存     |     –      |  –   |    –     |  ✓  |   ✓    | CODEBUDDY.md                     |  ✓   |     ✓      |
 | ZCode                                                    | 共存     |     –      |  –   |    –     |  ✓  |   ✓    | AGENTS.md                        |  ✓   |     ✓      |
 | Qoder CLI                                                | 共存     |     –      |  –   |    –     |  ✓  |   ✓    | AGENTS.md                        |  ✓   |     ✓      |
 
@@ -199,7 +199,7 @@ paru -S cc-switch-bin
 
 ### MCP、提示词与 Skills
 
-- **统一 MCP 面板** — 一处管理所有 MCP 服务器，按工具勾选同步（Claude Code、Codex、Gemini CLI、Grok Build、OpenCode、Hermes、Pi、MiniMax Code、Kimi Code、Oh My Pi、CodeBuddy），支持从各工具导入现有配置，支持 Deep Link 导入
+- **统一 MCP 面板** — 一处管理所有 MCP 服务器，按工具勾选同步（Claude Code、Codex、Gemini CLI、Grok Build、OpenCode、Hermes、Pi、MiniMax Code、Kimi Code、Oh My Pi、CodeBuddy CLI），支持从各工具导入现有配置，支持 Deep Link 导入
 - **提示词** — 按工具分别管理的提示词库，使用 Markdown 编辑器；启用后写入该工具的提示词文件（CLAUDE.md / AGENTS.md / GEMINI.md），启用前会先把文件里原有的内容存回提示词库，不会丢失。Pi 还可以编辑 SYSTEM.md、APPEND_SYSTEM.md 和提示词模板
 - **Skills** — 搜索 skills.sh，或从 GitHub 仓库、ZIP 文件一键安装；检查更新并一键全部更新；同步到各工具的方式可选自动、只用软链接或只用复制，存储位置可选 `~/.agents/skills`
 - 三个面板都支持搜索，MCP 和 Skills 还可以按工具一键全部启用或停用；供应商、MCP 和提示词都在内容区整页编辑，有未保存的修改时离开会先提醒

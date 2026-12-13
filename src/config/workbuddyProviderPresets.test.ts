@@ -72,11 +72,35 @@ describe("workbuddyProviderPresets", () => {
     }
   });
 
+  it("appends new Chat providers without shifting existing selection IDs", () => {
+    const names = workbuddyProviderPresets.map((preset) => preset.name);
+    expect(names.slice(73, 75)).toEqual(["9527CODE", "AICodeWith"]);
+    expect(names.slice(126, 128)).toEqual([
+      "Cloudflare AI Gateway",
+      "OpenAI API",
+    ]);
+    expect(names.slice(144, 149)).toEqual([
+      "Token-AI",
+      "MX-AI",
+      "MyToken API",
+      "AICodeMirror",
+      "AWS Bedrock (API Key)",
+    ]);
+    expect(byName("AICodeMirror").settingsConfig).toMatchObject({
+      url: "https://api.aicodemirror.net/v1/chat/completions",
+      models: [{ id: "gpt-6.2-sol" }],
+    });
+    expect(byName("AWS Bedrock (API Key)").settingsConfig).toMatchObject({
+      url: "https://bedrock-mantle.us-east-1.api.aws/v1/chat/completions",
+      models: [{ id: "openai.gpt-oss-120b" }],
+    });
+  });
+
   it("takes links and sponsor marks from the existing presets", () => {
     const packy = byName("PackyCode");
     const pi = piProviderPresets.find((p) => p.name === "PackyCode")!;
     expect(packy.settingsConfig.url).toBe(
-      "https://www.packyapi.ai/v1/chat/completions",
+      "https://www.packyapi.net/v1/chat/completions",
     );
     expect(packy.apiKeyUrl).toBe(pi.apiKeyUrl);
     expect(packy.partnerPromotionKey).toBe(pi.partnerPromotionKey);

@@ -67,28 +67,6 @@ exports[`ProviderForm 预设新增行金标 > claude > Claude 1`] = `
 }
 `;
 
-exports[`ProviderForm 预设新增行金标 > claude > Claude Official 1`] = `
-{
-  "apiKeyLocations": [],
-  "row": {
-    "icon": "anthropic",
-    "iconColor": "#D4915D",
-    "iconUrl": "",
-    "meta": {
-      "endpointAutoSelect": true,
-    },
-    "name": "Claude Official",
-    "notes": "",
-    "presetCategory": "official",
-    "presetId": "claude-<index>",
-    "settingsConfig": {
-      "env": {},
-    },
-    "websiteUrl": "https://www.anthropic.com/claude-code",
-  },
-}
-`;
-
 exports[`ProviderForm 预设新增行金标 > claude > Kimi 1`] = `
 {
   "apiKeyLocations": [

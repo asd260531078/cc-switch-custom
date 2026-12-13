@@ -28,7 +28,7 @@
 
 </div>
 
-Bu deponun `4.0.5201` sürümü, resmî `v4.0.52` kararlı sürümünü temel alır. Değişiklikler ve veritabanı yükseltme adımları için [sürüm notlarına](docs/release-notes/v4.0.5201-zh.md) bakın. Windows x64 ve macOS Universal kurulum paketlerini [bu deponun sürümler sayfasından](https://github.com/asd260531078/cc-switch-custom/releases/latest) indirebilirsiniz. Aşağıdaki Homebrew ve Linux kurulum adımları resmî dağıtım içindir.
+Bu deponun `4.0.5301` sürümü, resmî `v4.0.53` kararlı sürümünü temel alır. Değişiklikler ve veritabanı yükseltme adımları için [sürüm notlarına](docs/release-notes/v4.0.5301-zh.md) bakın. Windows x64 ve macOS Universal kurulum paketlerini [bu deponun sürümler sayfasından](https://github.com/asd260531078/cc-switch-custom/releases/latest) indirebilirsiniz. Aşağıdaki Homebrew ve Linux kurulum adımları resmî dağıtım içindir.
 
 ## Neden CC Switch?
 
@@ -157,7 +157,7 @@ Sağlayıcı yönetimi, MCP/İstemler/Skills, yerel yönlendirme ve yük devri v
 | MiniMax Code | Birlikte | – | – | – | ✓ | ✓ | AGENTS.md | ✓ | ✓ |
 | Kimi Code | Birlikte | – | – | – | ✓ | ✓ | AGENTS.md | ✓ | ✓ |
 | Oh My Pi | Birlikte | – | – | – | ✓ | ✓ | AGENTS.md | ✓ | – |
-| CodeBuddy | Birlikte | – | – | – | ✓ | ✓ | CODEBUDDY.md | ✓ | ✓ |
+| CodeBuddy CLI | Birlikte | – | – | – | ✓ | ✓ | CODEBUDDY.md | ✓ | ✓ |
 | ZCode | Birlikte | – | – | – | ✓ | ✓ | AGENTS.md | ✓ | ✓ |
 | Qoder CLI | Birlikte | – | – | – | ✓ | ✓ | AGENTS.md | ✓ | ✓ |
 
@@ -198,7 +198,7 @@ Sağlayıcı yönetimi, MCP/İstemler/Skills, yerel yönlendirme ve yük devri v
 
 ### MCP, İstemler ve Skills
 
-- **Birleşik MCP paneli** — Tüm MCP sunucularını tek yerden yönetin, her birinin hangi araçlarla eşitleneceğini seçin (Claude Code, Codex, Gemini CLI, Grok Build, OpenCode, Hermes, Pi, MiniMax Code, Kimi Code, Oh My Pi, CodeBuddy), her aracın mevcut yapılandırmalarını içe aktarın ve Deep Link ile içe aktarın
+- **Birleşik MCP paneli** — Tüm MCP sunucularını tek yerden yönetin, her birinin hangi araçlarla eşitleneceğini seçin (Claude Code, Codex, Gemini CLI, Grok Build, OpenCode, Hermes, Pi, MiniMax Code, Kimi Code, Oh My Pi, CodeBuddy CLI), her aracın mevcut yapılandırmalarını içe aktarın ve Deep Link ile içe aktarın
 - **İstemler** — Markdown düzenleyicili, araç başına bir istem kitaplığı; bir istemi etkinleştirmek onu aracın istem dosyasına (CLAUDE.md / AGENTS.md / GEMINI.md) yazar ve dosyanın mevcut içeriği önce kitaplığa kaydedilir, böylece hiçbir şey kaybolmaz. Pi ayrıca SYSTEM.md, APPEND_SYSTEM.md ve istem şablonlarını düzenleyebilir
 - **Skills** — skills.sh'de arayın veya GitHub depolarından ya da ZIP dosyalarından tek tıkla kurun; güncellemeleri denetleyin ve tümünü tek tıkla güncelleyin; her araca otomatik olarak, yalnızca sembolik bağlarla veya yalnızca kopyalarla eşitleyin; isteğe bağlı olarak `~/.agents/skills` içinde saklayabilirsiniz
 - Her üç panel de aramayı destekler; MCP ve Skills ayrıca araç başına tek seferde etkinleştirilip devre dışı bırakılabilir; sağlayıcılar, MCP sunucuları ve istemler içerik alanında tam sayfa düzenlenir ve kaydedilmemiş değişikliklerle ayrılmadan önce uyarılırsınız

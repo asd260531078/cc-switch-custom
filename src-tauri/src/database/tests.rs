@@ -1307,6 +1307,8 @@ fn model_pricing_seed_includes_new_official_models_without_overwriting_custom_pr
             ("gpt-6-sol", ("2", "10", "0.20", "2.50")),
             ("gpt-6.2-sol", ("2", "10", "0.10", "2.50")),
             ("gpt-6.2-astra", ("8", "40", "0.40", "10")),
+            ("gpt-6.3-astra", ("8", "40", "0.40", "10")),
+            ("qwen4-35b-a3b", ("0.06", "0.36", "0.003", "0.075")),
             ("gpt-6-luna", ("0.10", "0.50", "0.01", "0.125")),
             ("claude-opus-5-5", ("4", "20", "0.20", "5")),
         ] {
@@ -1332,7 +1334,7 @@ fn model_pricing_seed_includes_new_official_models_without_overwriting_custom_pr
         }
         conn.execute(
             "UPDATE model_pricing SET input_cost_per_million = '1.23'
-             WHERE model_id IN ('gpt-6-sol', 'gpt-6.2-astra')",
+             WHERE model_id IN ('gpt-6-sol', 'gpt-6.2-astra', 'gpt-6.3-astra', 'qwen4-35b-a3b')",
             [],
         )
         .expect("set custom price");
@@ -1340,7 +1342,12 @@ fn model_pricing_seed_includes_new_official_models_without_overwriting_custom_pr
 
     db.ensure_model_pricing_seeded().expect("reseed prices");
     let conn = db.conn.lock().expect("lock conn");
-    for model_id in ["gpt-6-sol", "gpt-6.2-astra"] {
+    for model_id in [
+        "gpt-6-sol",
+        "gpt-6.2-astra",
+        "gpt-6.3-astra",
+        "qwen4-35b-a3b",
+    ] {
         let input: String = conn
             .query_row(
                 "SELECT input_cost_per_million FROM model_pricing WHERE model_id = ?1",

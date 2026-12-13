@@ -26,9 +26,7 @@ use crate::codex_config::{
 use crate::database::Database;
 use crate::error::AppError;
 use crate::live::floor::{CODEX_EXCLUSIVE_TOP, CODEX_FLOOR_NESTED, CODEX_FLOOR_TOP};
-use crate::live::project::codex::{
-    requires_openai_auth, row_catalog_pointer, Route, RouteAuth, ROUTE_ID,
-};
+use crate::live::project::codex::{requires_openai_auth, row_catalog_pointer, Route, RouteAuth};
 use crate::mode::current::{self, Purpose};
 use crate::provider::Provider;
 
@@ -125,7 +123,7 @@ fn build(provider: &Provider, live_text: &str) -> Result<CodexTerminalLaunch, Ap
     let mut uncovered = Vec::new();
 
     match &projection.route {
-        Route::Custom { table, auth } => {
+        Route::Custom { id, table, auth } => {
             let mut table = table.clone();
             if *auth == RouteAuth::Bearer {
                 let key = table
@@ -134,7 +132,7 @@ fn build(provider: &Provider, live_text: &str) -> Result<CodexTerminalLaunch, Ap
                 table.insert("env_key", toml_edit::value(API_KEY_ENV));
                 launch.env.push((API_KEY_ENV, key));
             }
-            let base = provider_table(&live, ROUTE_ID);
+            let base = provider_table(&live, id);
             // 盘上有没有登录，live 的表在写入时已经按它算好了。
             let login = base
                 .and_then(|base| base.get("requires_openai_auth"))
@@ -154,17 +152,27 @@ fn build(provider: &Provider, live_text: &str) -> Result<CodexTerminalLaunch, Ap
                 uncovered_keys(
                     base,
                     &table,
-                    &format!("model_providers.{ROUTE_ID}"),
+                    &format!("model_providers.{id}"),
                     true,
                     &mut uncovered,
                 );
             }
-            set(&mut launch, "model_provider", toml_string(ROUTE_ID));
-            set(
-                &mut launch,
-                &format!("model_providers.{ROUTE_ID}"),
-                render_table(&table),
-            );
+            set(&mut launch, "model_provider", toml_string(id));
+            // Codex 用第一个等号分隔参数，再按点拆分左边的路径。
+            // 把含分隔符的用户自定义 ID 放在右边的 TOML 表里，按原名传入。
+            if id.contains(['.', '=']) {
+                set(
+                    &mut launch,
+                    "model_providers",
+                    format!("{{{}={}}}", toml_key(id), render_table(&table)),
+                );
+            } else {
+                set(
+                    &mut launch,
+                    &format!("model_providers.{id}"),
+                    render_table(&table),
+                );
+            }
         }
         Route::BuiltIn { id, table } => {
             set(&mut launch, "model_provider", toml_string(id));
@@ -561,6 +569,37 @@ experimental_bearer_token = "PROXY_MANAGED"
     }
 
     #[test]
+    fn terminal_preserves_user_provider_ids_with_cli_separators() {
+        for id in ["relay.example", "relay=dev", "relay.example=dev"] {
+            let config = format!(
+                "model_provider = '{id}'\n[model_providers.'{id}']\nname = 'Relay'\nbase_url = 'https://relay.example/v1'\n"
+            );
+            let launch = build(&provider(&config, "test-only-key"), "").unwrap();
+            assert!(launch.overrides.contains(&format!("model_provider='{id}'")));
+            let route = launch
+                .overrides
+                .iter()
+                .find(|value| value.starts_with("model_providers="))
+                .expect("single top-level override")
+                .parse::<DocumentMut>()
+                .unwrap();
+            let table = provider_table(&route, id).expect("literal provider id");
+            assert_eq!(
+                table.get("base_url").and_then(Item::as_str),
+                Some("https://relay.example/v1")
+            );
+            assert_eq!(
+                table.get("env_key").and_then(Item::as_str),
+                Some(API_KEY_ENV)
+            );
+            assert!(launch
+                .overrides
+                .iter()
+                .all(|s| !s.contains("test-only-key")));
+        }
+    }
+
+    #[test]
     fn leftover_headers_in_the_live_table_refuse_to_open() {
         let live = r#"model_provider = "custom"
 
@@ -578,9 +617,9 @@ http_headers = { "X-Api-Key" = "other-secret" }
     #[test]
     fn keyless_card_cannot_mask_a_leftover_bearer() {
         let config = r#"model = "llama"
-model_provider = "local"
+model_provider = "custom"
 
-[model_providers.local]
+[model_providers.custom]
 name = "Local"
 base_url = "http://localhost:8080/v1"
 "#;

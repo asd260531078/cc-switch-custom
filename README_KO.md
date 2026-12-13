@@ -28,7 +28,7 @@
 
 </div>
 
-이 저장소의 맞춤 버전 `4.0.5201`은 공식 안정 버전 `v4.0.52`을 기반으로 합니다. 변경 사항과 데이터베이스 업그레이드 방법은 [릴리스 노트](docs/release-notes/v4.0.5201-zh.md)를 참고하세요. Windows x64 및 macOS Universal 설치 파일은 [이 저장소의 릴리스](https://github.com/asd260531078/cc-switch-custom/releases/latest)에서 받을 수 있습니다. 아래의 Homebrew 및 Linux 설치 방법은 공식 배포판에 해당합니다.
+이 저장소의 맞춤 버전 `4.0.5301`은 공식 안정 버전 `v4.0.53`을 기반으로 합니다. 변경 사항과 데이터베이스 업그레이드 방법은 [릴리스 노트](docs/release-notes/v4.0.5301-zh.md)를 참고하세요. Windows x64 및 macOS Universal 설치 파일은 [이 저장소의 릴리스](https://github.com/asd260531078/cc-switch-custom/releases/latest)에서 받을 수 있습니다. 아래의 Homebrew 및 Linux 설치 방법은 공식 배포판에 해당합니다.
 
 ## CC Switch를 써야 하는 이유
 
@@ -157,7 +157,7 @@ paru -S cc-switch-bin
 | MiniMax Code | 공존 | – | – | – | ✓ | ✓ | AGENTS.md | ✓ | ✓ |
 | Kimi Code | 공존 | – | – | – | ✓ | ✓ | AGENTS.md | ✓ | ✓ |
 | Oh My Pi | 공존 | – | – | – | ✓ | ✓ | AGENTS.md | ✓ | – |
-| CodeBuddy | 공존 | – | – | – | ✓ | ✓ | CODEBUDDY.md | ✓ | ✓ |
+| CodeBuddy CLI | 공존 | – | – | – | ✓ | ✓ | CODEBUDDY.md | ✓ | ✓ |
 | ZCode | 공존 | – | – | – | ✓ | ✓ | AGENTS.md | ✓ | ✓ |
 | Qoder CLI | 공존 | – | – | – | ✓ | ✓ | AGENTS.md | ✓ | ✓ |
 
@@ -198,7 +198,7 @@ paru -S cc-switch-bin
 
 ### MCP, 프롬프트, Skills
 
-- **통합 MCP 패널** — 모든 MCP 서버를 한곳에서 관리하고, 각각을 어떤 도구에 동기화할지 선택하며(Claude Code, Codex, Gemini CLI, Grok Build, OpenCode, Hermes, Pi, MiniMax Code, Kimi Code, Oh My Pi, CodeBuddy), 각 도구의 기존 설정을 가져오고, Deep Link로 가져올 수 있습니다
+- **통합 MCP 패널** — 모든 MCP 서버를 한곳에서 관리하고, 각각을 어떤 도구에 동기화할지 선택하며(Claude Code, Codex, Gemini CLI, Grok Build, OpenCode, Hermes, Pi, MiniMax Code, Kimi Code, Oh My Pi, CodeBuddy CLI), 각 도구의 기존 설정을 가져오고, Deep Link로 가져올 수 있습니다
 - **프롬프트** — Markdown 편집기를 갖춘 도구별 프롬프트 라이브러리입니다. 프롬프트를 활성화하면 해당 도구의 프롬프트 파일(CLAUDE.md / AGENTS.md / GEMINI.md)에 기록되며, 파일의 기존 내용은 먼저 라이브러리에 저장되므로 아무것도 사라지지 않습니다. Pi는 SYSTEM.md, APPEND_SYSTEM.md, 프롬프트 템플릿도 편집할 수 있습니다
 - **Skills** — skills.sh를 검색하거나 GitHub 저장소 또는 ZIP 파일에서 원클릭으로 설치하고, 업데이트를 확인해 한 번에 모두 업데이트하세요. 각 도구에 자동으로, 심볼릭 링크로만, 또는 복사로만 동기화할 수 있으며, 원하면 `~/.agents/skills`에 저장할 수도 있습니다
 - 세 패널 모두 검색을 지원하고, MCP와 Skills는 도구별로 한 번에 모두 켜거나 끌 수도 있습니다. 공급자, MCP 서버, 프롬프트는 콘텐츠 영역에서 전체 페이지로 편집하며, 저장하지 않은 변경 사항이 있으면 나가기 전에 경고합니다
