@@ -31,8 +31,8 @@
 ## 先看结论
 
 1. **链接要按用户生成**。导入供应商时 API Key 是必填的，没有 Key 的链接会导入失败。所以「一键导入」按钮应该放在用户登录后的控制台里，由你的后端用这个用户自己的 Key 拼出链接，不要放在公开页面上。按钮怎么做见「把链接放到按钮上」。
-2. **用 `apiFormat` 声明你的接口格式**。取值 `anthropic`、`openai_chat`、`openai_responses`、`gemini_native`，各应用支持哪几种见下文。不写时按应用的默认格式：Claude Code 是 Anthropic Messages，Codex 和 Grok Build 是 OpenAI Responses，OpenCode / OpenClaw / Hermes / Pi 是 OpenAI Chat Completions。
-3. **模型名按需写**。中转站提供的是原版 Claude 模型时，Claude Code 的模型全部留空，Claude Code 会用自带的模型列表；只有 DeepSeek、Kimi 这类非原生模型才需要把 `model`、`haikuModel`、`sonnetModel`、`opusModel`、`fableModel` 写上。OpenCode、OpenClaw、Hermes 的模型列表来自 `model`，不写就没有可选的模型；Pi 必须写。
+2. **用 `apiFormat` 声明你的接口格式**。取值 `anthropic`、`openai_chat`、`openai_responses`、`gemini_native`，各应用支持哪几种见下文。不写时按应用的默认格式：Claude Code 是 Anthropic Messages，Codex 和 Grok Build 是 OpenAI Responses，Claude Desktop 也是 Anthropic Messages，Gemini CLI 和 Antigravity CLI 是 Gemini 原生接口，其余应用（OpenCode、Pi 等）是 OpenAI Chat Completions。
+3. **模型名按需写**。中转站提供的是原版 Claude 模型时，Claude Code 的模型全部留空，Claude Code 会用自带的模型列表；只有 DeepSeek、Kimi 这类非原生模型才需要把 `model`、`haikuModel`、`sonnetModel`、`opusModel`、`fableModel` 写上。OpenCode、OpenClaw、Hermes 的模型列表来自 `model`，不写就没有可选的模型；Pi、MiniMax Code、Kimi Code、DeepSeek Harness、Oh My Pi、GitHub Copilot CLI、WorkBuddy、ZCode 必须写。
 4. **想让用户看到余额，就带上用量查询脚本**。定制版默认只保存 `usageScript`。如需导入时启用，请同时写上 `usageEnabled=true`。脚本只能请求与供应商地址同源的 HTTPS 接口，详见下文。
 5. **「导入后立即切换」由用户决定**。确认框里有这个开关，链接里的 `enabled` 只是开关的初始值。一般不用写。
 6. **Base64 参数要再做 URL 转义**。用 `URLSearchParams` 或等价函数拼链接，不要手工拼字符串。
@@ -65,7 +65,8 @@ ccswitch://v1/import?resource=<类型>&<参数>...
 3. 用户点「导入」后：
    - **供应商**：加进对应应用的供应商列表。确认框底部有一个开关，初始值取链接里的 `enabled`，用户可以改：
      - Claude Code、Codex、Gemini CLI、Antigravity CLI、Grok Build：开关是「导入后立即切换到这个供应商」，默认关闭。打开时确认框会提示「客户端请求会改发到上面的地址」。
-     - OpenCode、OpenClaw、Hermes、Pi：这些应用可以同时放多个供应商，开关是「导入后立即添加到应用配置」（Pi 叫「启用」），默认打开；关掉则只保存在 CC Switch 的列表里。
+     - OpenCode、OpenClaw、Hermes、MiniMax Code、Kimi Code、DeepSeek Harness、Oh My Pi、GitHub Copilot CLI、WorkBuddy、ZCode：这些应用可以同时放多个供应商，开关是「导入后立即添加到应用配置」，默认打开；关掉则只保存在 CC Switch 的列表里。
+     - Claude Desktop 和 Pi 提供「仅导入」与「导入并立即启用」两个按钮。仅导入只保存卡片，不改客户端配置、当前选择或设备设置。
    - **MCP**：立即写进 `apps` 里列出的每个应用的配置文件。
    - **提示词**：加进提示词列表。确认框里有「导入后立即启用」开关，初始值取链接里的 `enabled`；打开时会替换这个应用当前的提示词文件，原来启用的提示词被停用。
    - **Skill**：添加的是 Skill 仓库，用户还要到「Skills」页选择安装哪些。
@@ -74,7 +75,7 @@ ccswitch://v1/import?resource=<类型>&<参数>...
 
 - 链接只能由用户点击触发。页面加载时自动跳转 `ccswitch://` 会被大多数浏览器拦下。
 - CC Switch 一次只处理一条链接；用户还没处理完上一条时又点了新的，只保留最新那条。不要设计成「一个按钮连续触发多条链接」，供应商、MCP、提示词各给一个按钮，让用户依次点。
-- 同一条供应商链接点两次会导入两份。供应商 ID 由名称加时间戳生成，不做去重。
+- 重复导入可能产生多张卡片。Pi 每次生成独立 UUID，模型 ID 按原文保存。
 - 网页无法可靠地判断用户是否装了 CC Switch。按钮旁边写一句提示并附上下载地址，写法见「把链接放到按钮上」。
 
 ## 供应商链接
@@ -85,7 +86,7 @@ ccswitch://v1/import?resource=<类型>&<参数>...
 ccswitch://v1/import?resource=provider&app=claude&name=Example%20AI&endpoint=https%3A%2F%2Fapi.example.com&apiKey=sk-xxxx
 ```
 
-必填的只有 `app`、`name`，以及地址和 Key（可以写在 URL 参数里，也可以写在附带的 `config` 里）。Pi 另外必须写 `model`。
+必填的只有 `app`、`name`，以及地址和 Key（可以写在 URL 参数里，也可以写在附带的 `config` 里）。Pi、MiniMax Code、Kimi Code、DeepSeek Harness、Oh My Pi、GitHub Copilot CLI、WorkBuddy、ZCode 另外必须写 `model`；GitHub Copilot CLI 的 Key 也可以用 `config` 里的 `bearerToken` 代替。 Pi 只接受 URL 参数，需单个地址、名称、Key 和模型，不接受内嵌配置。
 
 ### 支持哪些应用
 
@@ -93,14 +94,21 @@ ccswitch://v1/import?resource=provider&app=claude&name=Example%20AI&endpoint=htt
 |-------|------|---------|--------------------|-------------------|
 | `claude` | Claude Code | `anthropic` | 四种都可以 | `{"env": {...}}`，`env` 里的变量全部保留 |
 | `claude-desktop` | Claude Desktop | `anthropic` | 四种都可以 | 同 Claude Code |
-| `codex` | Codex | `openai_responses` | `openai_responses`、`openai_chat`、`anthropic` | 整份或部分 `config.toml`，见下文 |
+| `codex` | Codex | `openai_responses` | `openai_responses`、`openai_chat`、`anthropic`、`gemini_native` | 整份或部分 `config.toml`，见下文 |
 | `gemini` | Gemini CLI | `gemini_native` | 只有 `gemini_native` | `GEMINI_API_KEY`、`GOOGLE_GEMINI_BASE_URL`、`GEMINI_MODEL` 三个键，其他忽略 |
 | `agy` | Antigravity CLI | `gemini_native` | `gemini_native`、`openai_chat`（必须带地址） | 扁平 Gemini 环境键或 `{env, config:{model:{name}}}`；URL 参数优先，模型优先取 `config.model.name`；另收 `gateway` 里的模型表（见下面「Antigravity：附带模型表和思考等级」）；其他原生选项忽略 |
-| `grokbuild` | Grok Build | `openai_responses` | `openai_responses`、`openai_chat`、`anthropic` | 一张 `[model."<名称>"]` 表，见下文 |
+| `grokbuild` | Grok Build | `openai_responses` | `openai_responses`、`openai_chat`、`anthropic`、`gemini_native` | 一张 `[model."<名称>"]` 表，见下文 |
 | `opencode` | OpenCode | `openai_chat` | 四种都可以 | 只取地址和 Key |
 | `openclaw` | OpenClaw | `openai_chat` | 四种都可以 | 只取地址和 Key |
 | `hermes` | Hermes | `openai_chat` | `openai_chat`、`openai_responses`、`anthropic` | 只取地址和 Key |
-| `pi` | Pi | `openai_chat` | 四种都可以 | 只取地址和 Key |
+| `pi` | Pi | `openai_chat` | 四种都可以 | Pi 只接受 URL 参数，需单个地址、名称、Key 和模型，不接受内嵌配置。 |
+| `mcode` | MiniMax Code | `openai_chat` | `anthropic`、`openai_chat`、`openai_responses` | 只取地址和 Key |
+| `kimi` | Kimi Code | `openai_chat` | 四种都可以 | 只取地址和 Key |
+| `dsh` | DeepSeek Harness | `openai_chat` | `anthropic`、`openai_chat`、`openai_responses` | 只取地址和 Key |
+| `omp` | Oh My Pi | `openai_chat` | 四种都可以 | 只取地址和 Key |
+| `copilot` | GitHub Copilot CLI | `openai_chat` | `anthropic`、`openai_chat`、`openai_responses` | `providers.json` 的写法 `{"provider": {"baseUrl", "apiKey" 或 "bearerToken"}, "models": [{"id"}]}`，`models` 的第一个是默认模型 |
+| `workbuddy` | WorkBuddy | `openai_chat` | 只有 `openai_chat` | 只取地址和 Key |
+| `zcode` | ZCode | `openai_chat` | `anthropic`、`openai_chat`、`openai_responses` | 只取地址和 Key（v4.0.55 起，更早的版本会拒绝带 `config` 的链接） |
 
 其他应用（包括 `mcode`）的支持情况见[深度链接协议](../user-manual/zh/5-faq/5.3-deeplink.md)。
 
@@ -109,7 +117,7 @@ ccswitch://v1/import?resource=provider&app=claude&name=Example%20AI&endpoint=htt
 - **Claude Code、Codex、Grok Build**：这三个客户端只会说自己的原生格式（Claude Code 是 Anthropic，另两个是 Responses）。写了非原生格式，导入的卡片会带「需要路由」标记，用户切过去时要开启本地路由，由 CC Switch 转换请求格式。
 - **Claude Desktop**：Desktop 只认 `claude-sonnet-*`、`claude-opus-*`、`claude-haiku-*`、`claude-fable-*` 这类模型名。Anthropic 格式且模型全是这类名字（或没写模型）时导成直连卡，写了的模型都进 Desktop 的模型菜单；有别的模型名或写了非 Anthropic 格式时导成模型映射卡，经本地路由转发，Sonnet、Opus、Haiku、Fable 四档分别取 `sonnetModel`、`opusModel`、`haikuModel`、`fableModel`，没写的档用 `model`（没写 `model` 时用写了的第一个档位模型）。
   若同时提供 `models` 或 `modelsJson`，省略 `model` 时优先用列表首项。Desktop 会把模型名末尾的 `[1m]` 转换为长上下文标记。
-- **OpenCode、OpenClaw、Hermes、Pi**：这些客户端自己支持多种格式，CC Switch 把 `apiFormat` 换算成它们配置里的协议字段（OpenCode 的 `npm`、OpenClaw / Pi 的 `api`、Hermes 的 `api_mode`），客户端直接用这种格式请求你的接口，不经过本地路由。
+- **OpenCode、OpenClaw、Hermes、Pi**：这些客户端自己支持多种格式，CC Switch 把 `apiFormat` 换算成它们配置里的协议字段（OpenCode 的 `npm`、OpenClaw / Pi 的 `api`、Hermes 的 `api_mode`），客户端直接用这种格式请求你的接口，不经过本地路由。MiniMax Code、Kimi Code、DeepSeek Harness、Oh My Pi、GitHub Copilot CLI、ZCode 也是这样；WorkBuddy 的自定义模型只走 Chat Completions。
 - **Antigravity CLI**：`apiFormat` 决定 Enterprise Gateway 的协议，`gemini_native` 是 Gemini 原生接口，`openai_chat` 是 Chat Completions，agy 直接用这种格式请求你的接口。`model` 写进网关的模型表，是 agy 的默认模型；写 Gemini 4 的型号时，思考等级会自动填好。地址带不带 `/v1`、`/v1beta` 都行，CC Switch 写入时会去掉。
 
 地址按所选格式的惯例写：Anthropic 格式在 Claude Code 里不带 `/v1`（如 `https://api.example.com`），OpenAI 两种格式一般带 `/v1`。OpenCode、OpenClaw、Hermes、Pi 的地址是各自 SDK 的 base URL，拼路径的方式不统一：同样是 Anthropic 格式，CC Switch 内置预设里 OpenCode 的地址带 `/v1`，Hermes 和 Pi 的不带。请为每个应用分别生成链接，地址以你在该应用里实测能通的写法为准。
@@ -122,7 +130,8 @@ ccswitch://v1/import?resource=provider&app=claude&name=Example%20AI&endpoint=htt
 | `endpoint` | 接口地址。可以用英文逗号分隔多个，第一个是主地址，其余加进「端点候选」供用户测速切换 |
 | `apiKey` | API Key。URL 参数和 `config` 里都有时，以 URL 参数为准 |
 | `apiFormat` | 接口格式，见上表。不写用应用的默认格式 |
-| `model` | 默认模型。Claude Code 用原版 Claude 模型时留空；Codex 不写会用 `gpt-5-codex`，Grok Build 不写会用 `grok-4.5`；Pi 必填 |
+| `model` | 默认模型。Claude Code 用原版 Claude 模型时留空；Codex 不写会用 `gpt-5-codex`，Grok Build 不写会用 `grok-4.5`；Pi、MiniMax Code、Kimi Code、DeepSeek Harness、Oh My Pi、GitHub Copilot CLI、WorkBuddy、ZCode 必填 |
+| `models` / `modelsJson` | 逗号分隔的模型 ID 或 JSON 字符串数组。ID 含逗号时用后者。Codex 也可读取内嵌的 `modelCatalog.models`。 |
 | `haikuModel` / `sonnetModel` / `opusModel` / `fableModel` | 仅 Claude Code、Claude Desktop：四档模型别名对应的真实模型名，非原生模型才需要（定制版 v4.0.5201 和官方 v4.0.52 起支持 `fableModel`，更早的版本会忽略它） |
 | `homepage` | 官网。不写时从地址推断（去掉 `api.` 前缀） |
 | `icon` | CC Switch 内置图标的名字，只能是小写字母、数字和 `. _ -`，其他写法会被丢掉；不认识的名字显示名称首字母。你的品牌没有内置图标时不用写 |
@@ -135,25 +144,9 @@ ccswitch://v1/import?resource=provider&app=claude&name=Example%20AI&endpoint=htt
 
 ### 带上你的图标：iconUrl
 
-CC Switch 内置图标里没有你的品牌时，用 `iconUrl` 给一个图片地址。确认框一打开，CC Switch 就下载这张图并显示在顶部，用户导入后它就是卡片图标，不需要用户再点什么。
+定制版把完整地址独立保存在 `meta.iconUrl`，按完整 URL 缓存图片，导入无需等候下载。下载失败时显示 `icon` 或名称首字母。编辑卡片时可修改或清除地址。
 
-图片会被重新画成 96×96 的 PNG 存进 CC Switch，之后不再访问这个地址。你以后换了图标，已经导入的用户不会跟着变。
-
-地址和图片要满足下面的条件，任何一条不满足，确认框不报错，图标退回 `icon` 指定的内置图标，没写 `icon` 就显示名称首字母：
-
-- `https://` 开头，主机是域名（不能是 IP），默认端口，不带账号密码。形状不对的地址在解析链接时就被丢掉，链接其余部分照常导入。
-- 公开可访问：CC Switch 下载时不带 Cookie 和 Referer，也不走用户的系统代理。需要登录、开了防盗链的地址都会失败。
-- 域名解析到的地址必须是公网地址，指向内网、本机的一律不下载。
-- 5 秒内下载完，最多跟 3 次重定向，每次重定向的目标也要满足上面这些条件。
-- 不超过 256 KB。
-- 响应头 `Content-Type` 是 `image/png`、`image/jpeg`、`image/webp` 或 `image/svg+xml` 之一，并且和文件实际格式一致。`application/octet-stream` 之类的通用类型不行。
-- 位图宽高不超过 4096 像素。
-
-图片本身的建议：
-
-- 用方形图。四角不透明的方图会铺满整个图标框；四角透明的 logo 会缩到中间，四周留白，和内置图标的样子一致。
-- SVG 只当图片显示，里面的脚本不执行，引用的外部字体、图片也不加载，文字请转成路径。
-- 每个用户打开确认框时都会请求一次这个地址，放在 CDN 上即可。
+使用最长 2048 字符、不含账号密码的公网 HTTPS 地址。下载不携带凭据、Cookie 或来源信息，最多跟随 3 次重定向，每一跳都检查公网地址。图片最大 2 MiB，宽高各不超过 2048 像素。支持 PNG、JPEG、WebP、GIF 和 ICO，响应类型须与文件一致。图片会转为 PNG 缩略图，最多缓存 128 张，有效期 7 天。
 
 ### Claude Code：附带环境变量
 
@@ -179,6 +172,8 @@ CC Switch 内置图标里没有你的品牌时，用 `iconUrl` 给一个图片�
 </details>
 
 ### Codex：附带 config.toml
+
+定制版 API Key 链接默认使用 `requires_openai_auth=false`。切换时按需注入 `experimental_bearer_token`，兼容「保留官方登录」。
 
 <details>
 <summary>只有要带 <code>wire_api</code>、请求头、推理强度等额外设置时才需要，展开看收哪些键、拒绝哪些写法</summary>
@@ -289,8 +284,9 @@ stream_idle_timeout_ms = 300000
 | `app` 写成了不支持的值 | `Invalid provider app type` |
 | `apiFormat` 取值不对 | `Unsupported apiFormat` |
 | 应用不支持这种 `apiFormat` | `is not supported for app` |
-| Pi 没写模型 | `Pi providers need a model` |
-| OpenCode / OpenClaw / Hermes / Pi 的名称、地址、Key、模型里带了会被客户端展开的写法（见下） | `uses syntax that … would expand` |
+| Pi、MiniMax Code、Kimi Code、DeepSeek Harness、Oh My Pi、GitHub Copilot CLI、WorkBuddy、ZCode 没写模型 | `providers need a model`（前面是小写的应用名，如 `pi providers need a model`） |
+| v4.0.54 及更早版本里 ZCode 的链接带了 `config` | `Invalid app type` |
+| 可以同时放多个供应商的应用（OpenCode、Pi 等）的名称、地址、Key、模型里带了会被客户端展开的写法（见下） | `uses syntax that … would expand` |
 | 带了 `configUrl` | `'configUrl' is not supported yet` |
 | Base64 解不开 | `config 参数 Base64 解码失败` |
 | Codex / Grok 只靠 `env_key` 给 Key | `supplies its API key indirectly` |
@@ -298,7 +294,7 @@ stream_idle_timeout_ms = 300000
 | Codex 目录地址与供应商地址不同源 | `model_catalog_url` |
 | Grok 有多张表但没写 `default` | `several [model.*] tables` |
 
-OpenCode、OpenClaw、Hermes、Pi 读配置时会展开某些写法：Pi 的 Key 以 `!` 开头会被当成命令执行，`$NAME` / `${NAME}` 换成环境变量；OpenCode 的 `{env:…}` 读环境变量、`{file:…}` 读本机文件；OpenClaw、Hermes 的 `${…}` 读环境变量。从链接导入时，这些写法一律拒绝。你的 Key 和地址本来就是字面值，不受影响。
+OpenCode、OpenClaw、Hermes、Pi 读配置时会展开某些写法：Pi 的 Key 以 `!` 开头会被当成命令执行，`$NAME` / `${NAME}` 换成环境变量；OpenCode 的 `{env:…}` 读环境变量、`{file:…}` 读本机文件；OpenClaw、Hermes 的 `${…}` 读环境变量。Oh My Pi 的 Key 以 `!` 开头、或是全大写的标识符（像环境变量名）时也会被当成命令或变量。其余可以同时放多个供应商的应用（MiniMax Code、Kimi Code 等）同样拒绝 `${…}`、`{env:…}`、`{file:…}`。从链接导入时，这些写法一律拒绝。你的 Key 和地址本来就是字面值，不受影响。
 
 </details>
 
@@ -459,14 +455,14 @@ Sub2API 自带给 CC Switch 用的 `GET /v1/usage` 接口，用 API Key 认证�
 
 **MCP**（`resource=mcp`）
 
-- `apps` 必填，逗号分隔：`claude`、`codex`、`gemini`、`agy`、`grokbuild`、`opencode`、`hermes`、`pi`、`mcode`。`openclaw` 会被忽略。
+- `apps` 必填，逗号分隔：`claude`、`codex`、`gemini`、`agy`、`grokbuild`（也可写 `grok`）、`opencode`、`hermes`、`pi`、`mcode`、`kimi`、`dsh`、`omp`、`copilot`、`workbuddy`、`codebuddy`、`zcode`、`qoder`。`openclaw` 会被忽略。
 - `config` 是 Base64 的 `{"mcpServers": {"<ID>": {...}}}`，一条链接可以带多个服务器。
 - 用户已经有同 ID 的服务器时，只会给它勾上新的应用，配置内容不会被链接覆盖。想更新配置请换一个 ID。
 - 导入即写入客户端配置文件。`enabled` 参数目前不起作用。
 
 **提示词**（`resource=prompt`）
 
-- `app` 取 `claude`、`codex`、`gemini`、`agy`、`grokbuild`、`opencode`、`pi`、`mcode`。`openclaw`、`hermes` 在 CC Switch 里由工作区编辑器和记忆管理负责，不建议用深链接分发提示词。
+- `app` 取 `claude`、`codex`、`gemini`、`agy`、`grokbuild`、`opencode`、`pi`、`mcode`、`copilot`。`openclaw`、`hermes` 在 CC Switch 里由工作区编辑器和记忆管理负责，不建议用深链接分发提示词。
 - `name`、`content`（Base64 的 Markdown）必填，`description` 可选。
 - `enabled` 是确认框里「导入后立即启用」开关的初始值。启用会用这段内容替换用户当前的提示词文件（如 `CLAUDE.md`），一般不要写。
 
@@ -655,7 +651,7 @@ app.post("/api/ccswitch-link", requireLogin, (req, res) => {
 2. 确认框直接报错时，错误信息就是原因，对照上面「会被拒绝的链接」排查。
 3. 导入成功但余额不显示：在供应商卡片上打开「配置用量查询」，点「测试脚本」看报什么错。最常见的是请求地址不同源、余额接口返回的不是 JSON、`extractor` 里取错了字段。
 4. 导入成功但切过去后请求失败：多半是接口格式不对（见「支持哪些应用」），或模型名不对。
-5. `iconUrl` 的图标没显示：下载失败不会报错，原因写在 CC Switch 的日志里（`~/.cc-switch/logs/cc-switch.log`，搜 `Skipped deep link icon`）。最常见的是 `Content-Type` 不对、图片超过 256 KB、地址要登录或开了防盗链，用 `curl -I` 看一下响应头。
+5. 若 `iconUrl` 不显示，请检查公网访问、证书、重定向、图片大小和响应类型。
 
 ## 兼容旧版本
 
@@ -669,7 +665,9 @@ app.post("/api/ccswitch-link", requireLogin, (req, res) => {
 | CC Switch 没开着时点链接 | 启动后弹出确认框 | 偶尔丢失，要再点一次 |
 | `apiFormat` | 按应用换算 | 忽略，一律用默认格式 |
 | `app=pi` | 支持 | 拒绝导入 |
-| `iconUrl` | 下载并作为卡片图标 | 忽略，显示 `icon` 或名称首字母 |
+| `iconUrl` | 定制版独立缓存，不替换内置图标 | 忽略，显示 `icon` 或名称首字母 |
 | 「导入后立即切换 / 启用」 | 确认框里的开关，`enabled` 是初始值 | 直接按链接的 `enabled` 执行；OpenCode / OpenClaw / Hermes 总是写进应用配置 |
+
+后来加入的应用在更早的版本上会被拒绝导入：供应商链接里 Claude Desktop、MiniMax Code、Kimi Code、DeepSeek Harness、Oh My Pi 从 v4.0.26 起支持，GitHub Copilot CLI 从 v4.0.29 起，WorkBuddy 从 v4.0.38 起，ZCode 从 v4.0.44 起（带 `config` 从 v4.0.55 起）；MCP 的 `apps` 里 WorkBuddy 从 v4.0.31 起，CodeBuddy 从 v4.0.41 起，Qoder 从 v4.0.48 起。
 
 想让各个版本表现一致：用量查询显式写 `usageEnabled=true`；Codex / Grok Build 的关键信息（地址、Key、模型）同时写进 URL 参数，不要只放在 `config` 里。你的接口不是应用的默认格式时，旧版本导入的卡片格式会不对，可以在按钮旁提示用户升级 CC Switch。

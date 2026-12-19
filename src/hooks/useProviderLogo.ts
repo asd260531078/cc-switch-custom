@@ -1,3 +1,4 @@
+import { isValidProviderLogo } from "@/lib/schemas/providerLogo";
 import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 
@@ -7,28 +8,6 @@ const cache = new Map<
   string,
   { expiresAt: number; promise: Promise<string | undefined> }
 >();
-
-function validLogoUrl(value?: string): value is string {
-  if (
-    !value ||
-    Array.from(value).length > 2048 ||
-    /[\s\u0000-\u001f\u007f\\]/.test(value)
-  ) {
-    return false;
-  }
-  try {
-    const url = new URL(value);
-    return (
-      url.protocol === "https:" &&
-      !!url.hostname &&
-      !url.username &&
-      !url.password &&
-      !value.split("://")[1]?.split(/[/?#]/)[0].includes("@")
-    );
-  } catch {
-    return false;
-  }
-}
 
 function loadLogo(iconUrl: string): Promise<string | undefined> {
   const existing = cache.get(iconUrl);
@@ -67,7 +46,7 @@ export function useProviderLogo(iconUrl?: string): string | undefined {
   const [loaded, setLoaded] = useState<{ url: string; data?: string }>();
 
   useEffect(() => {
-    if (!validLogoUrl(iconUrl)) return;
+    if (!iconUrl || !isValidProviderLogo(iconUrl)) return;
     let active = true;
     // Avoid a network request for every keystroke in the shared provider editor.
     const timer = setTimeout(() => {

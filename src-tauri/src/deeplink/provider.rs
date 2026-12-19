@@ -291,7 +291,10 @@ impl ApiFormat {
                 AppType::Claude | AppType::ClaudeDesktop | AppType::Codex | AppType::GrokBuild,
                 OpenAiResponses,
             ) => Some("openai_responses"),
-            (AppType::Claude | AppType::ClaudeDesktop, GeminiNative) => Some("gemini_native"),
+            (
+                AppType::Claude | AppType::ClaudeDesktop | AppType::Codex | AppType::GrokBuild,
+                GeminiNative,
+            ) => Some("gemini_native"),
             (AppType::Codex | AppType::GrokBuild, Anthropic) => Some("anthropic"),
             (AppType::Gemini, GeminiNative) => Some("gemini_native"),
             (AppType::Agy, GeminiNative) => Some(crate::live::project::agy::WIRE_GENAI),
@@ -765,7 +768,7 @@ fn build_provider_meta(
     // （链接写了 `usageEnabled` 仍照办）。额度走后端固定端点，不执行任何脚本。
     // 火山例外：查额度要账号级 AccessKey，链接里没有，默认启用只会显示「额度查询失败」，
     // 所以只预选套餐不启用（前端 `codingPlanEnabledByDefault` 与此一致）。
-    if let (Some(provider_id), true) = (coding_plan_provider, code.is_empty()) {
+    if let (Some(provider_id), None) = (coding_plan_provider, &request.usage_script) {
         return Ok(Some(ProviderMeta {
             usage_script: Some(UsageScript {
                 enabled: request.usage_enabled.unwrap_or(provider_id != "volcengine"),
@@ -1760,7 +1763,7 @@ pub fn parse_and_merge_config(
         "grokbuild" => merge_grokbuild_config(&mut merged, &config_value)?,
         // Additive mode apps use JSON config directly; pass through as-is
         "openclaw" | "opencode" | "hermes" | "pi" | "mcode" | "kimi" | "dsh" | "omp"
-        | "workbuddy" => {
+        | "workbuddy" | "zcode" => {
             merge_additive_config(&mut merged, &config_value)?;
             // 从 config 里补来的地址和 Key 同样要查，让确认框当场报错
             if let Ok(app_type) = AppType::from_str(request.app.as_deref().unwrap_or("")) {
@@ -2178,8 +2181,8 @@ fn merge_additive_config(
     request: &mut DeepLinkImportRequest,
     config: &serde_json::Value,
 ) -> Result<(), AppError> {
-    // Extract api_key from config if not provided in URL. MCode / DeepSeek Harness nodes keep it
-    // under `options`, Kimi Code under `provider`.
+    // Extract api_key from config if not provided in URL. MCode / DeepSeek Harness / ZCode nodes
+    // keep it under `options`, Kimi Code under `provider`.
     if request.api_key.as_ref().is_none_or(|s| s.is_empty()) {
         if let Some(api_key) = config
             .get("apiKey")

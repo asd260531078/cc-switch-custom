@@ -47,6 +47,14 @@ const catalogs: [string, AnyPreset[], string[]][] = [
 ];
 
 describe("official provider preset visibility", () => {
+  it("keeps the Chat gateway in the catalog without promoting it in the custom picker", () => {
+    const modelGo = geminiProviderPresets.find(
+      (preset) => preset.name === "ModelGo",
+    )!;
+    expect(modelGo.apiFormat).toBe("openai_chat");
+    expect(isVisibleProviderPreset(modelGo)).toBe(false);
+  });
+
   it.each(catalogs)(
     "%s keeps official presets and excludes relay presets without changing IDs or stored templates",
     (_, presets, officialNames) => {

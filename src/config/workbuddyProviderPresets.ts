@@ -197,9 +197,12 @@ const FAMILY_FIELDS: Record<string, PresetFamilyFields> = {
 // 依赖 Pi 供应商级兼容开关的预设 WorkBuddy 表达不了，也跳过。
 // 模型不带 `name`：WorkBuddy 菜单把自定义模型显示成 `name:id`，写入时用厂商标签补上名字，
 // 显示成「Kimi:kimi-k3.1-pro」，而不是「Kimi K3.1 Pro:kimi-k3.1-pro」把同一个模型说两遍。
+// Keep the WorkBuddy-only rows at their v4.0.5302 selection IDs.
+const legacyPiCount = 132;
 export const workbuddyProviderPresets: WorkBuddyProviderPreset[] = [
-  ...piProviderPresets,
+  ...piProviderPresets.slice(0, legacyPiCount),
   ...workbuddyChatPresets,
+  ...piProviderPresets.slice(legacyPiCount),
 ].flatMap((preset) => {
   const config = preset.settingsConfig;
   if (config.compat || config.headers) return [];

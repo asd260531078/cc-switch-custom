@@ -5,11 +5,21 @@
 - 本项目仓库：[asd260531078/cc-switch-custom](https://github.com/asd260531078/cc-switch-custom)。`origin` 用于本项目上传；官方仓库为 `farion1231/cc-switch`，同步时按官方标签抓取并核实，不将其作为推送目标。
 - 仓库初始化时仅有 Apache 2.0 许可证，其[原始记录](https://github.com/asd260531078/cc-switch-custom/blob/186fdb999d30a77aa95106bd05f7e5758004299c/LICENSE)保留在 Git 历史中；合入官方源码后，根目录 `LICENSE` 沿用官方 MIT 及原版权声明。
 - 上游唯一基线：[farion1231/cc-switch](https://github.com/farion1231/cc-switch)。本地起点为官方 `v3.20.2` / `f3b18df12007d0fd79fd8ad8d310880664015197`，分支 `codex/fix-claude-desktop-deeplink`。
-- 当前源码合入官方正式版 `v4.0.53` / `8f0a0e4d067040fb55416babf117e2ee35e5d48c`，定制版本为 `4.0.5302`。[本版更新说明](release-notes/v4.0.5302-zh.md) · [当前公开的定制安装包](https://github.com/asd260531078/cc-switch-custom/releases/latest)
+- 当前源码合入官方正式版 `v4.0.58` / `9c4ed616eda5ae72d5274e5ac3cde224c4b87f6e`，定制版本为 `4.0.5801`。[本版更新说明](release-notes/v4.0.5801-zh.md) · [当前公开的定制安装包](https://github.com/asd260531078/cc-switch-custom/releases/latest)
 - 官方优先、定制最小化：保留目录、接口、配置与业务行为；优先复用官方能力，不做无关重构、格式化或依赖升级。按功能维护可独立撤销的差异。
 - 每次修复或同步前重新检查最新稳定版、相关提交和 PR 状态，区分已发布、已合并、未合并。先验证需求、配置和数据兼容，再让官方接管；部分覆盖时只保留未覆盖部分。不能因名称相同或发生冲突就删掉必要行为。
 - 冲突逐项按功能解决，不整文件覆盖。涉及实际用户数据时先备份并明确迁移、回滚。同步后更新本表、删除失效兼容代码，再执行对应回归；不保证未经验证的未来版本兼容。
 - 历史版本的上传与构建发布授权只适用于对应发布任务；本次官方同步不自动授权推送、发布、安装或改动真实用户配置。
+
+## UPSTREAM-4.0.58 供应商保存、原生接口与请求计价
+
+从定制版 v4.0.5302（`0ed700b8`）合入官方 v4.0.54 至 v4.0.58 的 146 个提交。采用应用安装管理、授权中心排序、Codex 和 Grok Build 的 Gemini 原生上游、DeepSeek 目录、Kimi K3.1 Pro 和 MiniMax 套餐拆分。定制的官方 API Key 模板保留原分类和默认配置。
+
+用一次性 Node 脚本加载合并前后和官方两版的运行时目录，逐项对照名称、数组下标、表单选择编号及配置内容。19 个应用共用 18 套目录（Antigravity 与 Gemini 共用），2,045 个旧条目位置和编号全部不变，其中 105 项内容原位更新，另在末尾追加 63 项，共 2,108 项。2 个通用模板的位置、类型编号和内容均不变，单独计数。新增项包括 ModelGo、OpenKodo 和 MiniMax 按量付费版本。WorkBuddy 在前 132 个 Pi 源条目之后保留自己的旧目录，再接入新增的 Pi 条目，避免挤动 77 个选择编号。19 个应用沿用自定义配置、Token-AI、MX-AI、MyToken API（十方）的置顶顺序和原搜索规则。
+
+供应商表单一次提示所有问题，网站 Logo 的公网 HTTPS 地址检查接入共用保存校验，独立表单和官方账号绑定保留读取、修改、清除及独立缓存。保留 Codex、Gemini、Grok Build 导入模型候选，Desktop 多模型与 Fable、重复档位及 `[1m]` 转换，Desktop/Pi 仅导入和显式启用，Pi 独立 UUID 与原始模型 ID，Codex API Key 和保留官方登录。任意用量脚本仍需显式启用。保留定制关于页、多语言仓库入口、更新源和签名公钥、双平台草稿发布及手动 WSL2 检查，按路径运行的 CI 增补 Codex、DeepSeek Harness 配置路径。
+
+数据库结构版本仍为 31。启动时按需为 `proxy_request_logs` 补思考强度和计价档位，为 `session_log_sync` 补思考强度同步标记，修复旧库 `proxy_config` 空值升级。新增价格用 `INSERT OR IGNORE` 补缺，按原始大小写精确查价后再回退。可选 modelinfo.dev，默认仍用 models.dev。同步前回退标签为 `backup/before-upstream-v4.0.58-20261219`（`0ed700b8`）。[本版更新与回退说明](release-notes/v4.0.5801-zh.md)
 
 ## UPSTREAM-4.0.53 官方账号卡片、上游流式与会话兼容
 

@@ -1,0 +1,33 @@
+{
+  "version": "4.0.5801",
+  "items": [
+    {
+      "type": "improve",
+      "zh": "保存供应商时，一次标出所有需要修改的字段",
+      "zh-TW": "儲存供應商時，一次標出所有需要修改的欄位",
+      "en": "Saving a provider now highlights all fields that need attention at once",
+      "ja": "プロバイダーの保存時に修正が必要な項目をまとめて表示"
+    },
+    {
+      "type": "new",
+      "zh": "Codex 和 Grok Build 支持通过路由接入 Gemini 原生接口",
+      "zh-TW": "Codex 和 Grok Build 支援透過路由接入 Gemini 原生介面",
+      "en": "Codex and Grok Build can now route requests to the native Gemini API",
+      "ja": "Codex と Grok Build のルーティングで Gemini ネイティブ API に対応"
+    },
+    {
+      "type": "improve",
+      "zh": "Kimi 套餐预设改用 K3.1 Pro，旧卡片请手动切换",
+      "zh-TW": "Kimi 方案預設改用 K3.1 Pro，舊卡片請手動切換",
+      "en": "Kimi plan presets now use K3.1 Pro. Switch existing cards manually",
+      "ja": "Kimi プランの標準モデルが K3.1 Pro に変更。既存のカードは手動で切り替えを"
+    },
+    {
+      "type": "new",
+      "zh": "请求日志显示思考强度和 Codex 快速、长上下文计价",
+      "zh-TW": "請求記錄顯示思考強度和 Codex 快速、長上下文計價",
+      "en": "Request logs show reasoning effort and Codex Fast and long-context pricing",
+      "ja": "リクエスト履歴に推論の強度と Codex の高速・長文料金を表示"
+    }
+  ]
+}

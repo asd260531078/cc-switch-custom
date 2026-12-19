@@ -17,6 +17,8 @@ import { IconPicker } from "@/components/IconPicker";
 import { getIconMetadata } from "@/icons/extracted/metadata";
 import { useWatch, type UseFormReturn } from "react-hook-form";
 import type { ProviderFormData } from "@/lib/schemas/provider";
+import { NAME_FIELD } from "./helpers/formIssues";
+import { FieldError, fieldErrorProps } from "./shared/FieldError";
 
 /**
  * 必填标签：红色「*」画在伪元素里（不进标签文字），输入框另带 aria-required 给读屏。
@@ -28,11 +30,16 @@ interface BasicFormFieldsProps {
   form: UseFormReturn<ProviderFormData>;
   /** Slot to render content between icon and name fields */
   beforeNameSlot?: ReactNode;
+  /** 名称框下面的红字 */
+  nameError?: string;
+  logoError?: string;
 }
 
 export function BasicFormFields({
   form,
   beforeNameSlot,
+  nameError,
+  logoError,
 }: BasicFormFieldsProps) {
   const { t } = useTranslation();
   const [iconDialogOpen, setIconDialogOpen] = useState(false);
@@ -127,9 +134,11 @@ export function BasicFormFields({
                     disabled={field.disabled}
                     placeholder={t("provider.namePlaceholder")}
                     aria-required="true"
+                    {...fieldErrorProps(NAME_FIELD, nameError)}
                   />
                 </FormControl>
               </div>
+              <FieldError field={NAME_FIELD} message={nameError} />
               <FormMessage />
             </FormItem>
           )}
@@ -175,7 +184,7 @@ export function BasicFormFields({
                   disabled={field.disabled}
                   type="text"
                   inputMode="url"
-                  maxLength={2048}
+                  {...fieldErrorProps("iconUrl", logoError)}
                   placeholder="https://example.com/logo.png"
                 />
               </FormControl>
@@ -192,7 +201,7 @@ export function BasicFormFields({
             <p className="text-xs text-muted-foreground">
               {t("providerIcon.logoUrlHint")}
             </p>
-            <FormMessage />
+            <FieldError field="iconUrl" message={logoError} />
           </FormItem>
         )}
       />

@@ -562,6 +562,10 @@ fn deeplink_coding_plan_auto_detection_rules() {
     let script = imported_usage_script(AppType::Claude, &with_script).unwrap();
     assert_eq!(script.code, code);
     assert_eq!(script.template_type, None);
+    assert!(!script.enabled);
+    // An explicitly supplied empty script must not activate a fixed plan either.
+    with_script.usage_script = Some(String::new());
+    assert!(build_provider_from_request(&AppType::Claude, &with_script).is_err());
 
     // 火山只预选套餐、默认关闭；显式 usageEnabled=true 时照办
     let script = imported_usage_script(
@@ -1156,7 +1160,9 @@ fn api_format_maps_explicit_and_default_protocols_per_app() {
         ("claude", "gemini_native"),
         ("codex", "openai_chat"),
         ("codex", "anthropic"),
+        ("codex", "gemini_native"),
         ("grokbuild", "openai_chat"),
+        ("grokbuild", "gemini_native"),
     ] {
         let provider = build_from_link(app, Some(format));
         assert_eq!(
@@ -1171,8 +1177,6 @@ fn api_format_maps_explicit_and_default_protocols_per_app() {
 fn test_api_format_rejects_unknown_values_and_unsupported_apps() {
     for (app, format) in [
         ("claude", "openai"),
-        ("codex", "gemini_native"),
-        ("grokbuild", "gemini_native"),
         ("gemini", "openai_chat"),
         ("hermes", "gemini_native"),
         ("mcode", "gemini_native"),
@@ -2684,4 +2688,42 @@ fn codex_inline_config_keeps_opt_in_auth_and_explicit_catalog() {
             ])
         );
     }
+}
+
+/// ZCode 的链接可以带 `config`：卡片形状 `{options: {baseURL, apiKey}}` 和扁平的
+/// `{baseUrl, apiKey}` 都能补出地址和 Key；URL 参数优先。
+#[test]
+fn zcode_link_takes_endpoint_and_key_from_config() {
+    let merge = |config: serde_json::Value, api_key: Option<&str>| {
+        let request = DeepLinkImportRequest {
+            version: "v1".to_string(),
+            resource: "provider".to_string(),
+            app: Some("zcode".to_string()),
+            name: Some("Relay".to_string()),
+            api_key: api_key.map(str::to_string),
+            model: Some("glm-5".to_string()),
+            config: Some(BASE64_STANDARD.encode(config.to_string())),
+            config_format: Some("json".to_string()),
+            ..Default::default()
+        };
+        let merged = parse_and_merge_config(&request).expect("zcode config merges");
+        build_provider_from_request(&AppType::ZCode, &merged)
+            .expect("zcode card builds")
+            .settings_config
+    };
+
+    let native = merge(
+        json!({"options": {"baseURL": "https://relay.example.com/v1", "apiKey": "sk-config"}}),
+        None,
+    );
+    assert_eq!(native["options"]["baseURL"], "https://relay.example.com/v1");
+    assert_eq!(native["options"]["apiKey"], "sk-config");
+    assert_eq!(native["models"]["glm-5"], json!({}));
+
+    let flat = merge(
+        json!({"baseUrl": "https://relay.example.com/v1", "apiKey": "sk-config"}),
+        Some("sk-link"),
+    );
+    assert_eq!(flat["options"]["baseURL"], "https://relay.example.com/v1");
+    assert_eq!(flat["options"]["apiKey"], "sk-link");
 }

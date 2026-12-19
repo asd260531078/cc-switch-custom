@@ -371,7 +371,7 @@ export function DeepLinkImportDialog() {
     request?.endpoint?.split(",")[0]?.trim(),
   );
   const codingPlan =
-    !request?.usageScript &&
+    request?.usageScript == null &&
     detectedCodingPlan &&
     (detectedCodingPlan !== "zenmux" || request?.app === "claude")
       ? CODING_PLAN_PROVIDERS.find((cp) => cp.id === detectedCodingPlan)

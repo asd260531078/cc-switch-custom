@@ -365,7 +365,7 @@
                     <button type="button" data-theme-value="light" aria-pressed="false">浅色</button>
                     <button type="button" data-theme-value="dark" aria-pressed="false">深色</button>
                 </div>
-                <a href="https://github.com/farion1231/cc-switch/blob/main/docs/guides/deeplink-site-integration-guide-zh.md" target="_blank" rel="noopener">站长接入指南<svg class="i sm"><use href="#i-external" /></svg></a>
+                <a href="https://github.com/asd260531078/cc-switch-custom/blob/main/docs/guides/deeplink-site-integration-guide-zh.md" target="_blank" rel="noopener">站长接入指南<svg class="i sm"><use href="#i-external" /></svg></a>
             </div>
         </aside>
 
@@ -378,9 +378,10 @@
                     <svg class="i"><use href="#i-info" /></svg>
                     <div class="grow">
                         <ul>
-                            <li>本页按 <strong>CC Switch v4.0.10</strong> 的规则生成链接。<code>apiFormat</code>、<code>iconUrl</code> 参数和 <code>app=pi</code> 需要 v4.0.10 及以上：更早的版本会忽略 <code>apiFormat</code>（一律用应用的默认格式）和 <code>iconUrl</code>，并拒绝导入 Pi 供应商。</li>
+                            <li>本页按 <strong>CC Switch Custom v4.0.5801</strong> 的规则生成链接。<code>apiFormat</code>、<code>iconUrl</code> 参数和 <code>app=pi</code> 需要 v4.0.10 及以上：更早的版本会忽略 <code>apiFormat</code>（一律用应用的默认格式）和 <code>iconUrl</code>，并拒绝导入 Pi 供应商。</li>
+                            <li>后来加入的应用要更新的版本，更早的版本会拒绝导入：Claude Desktop、MiniMax Code、Kimi Code、DeepSeek Harness、Oh My Pi 需要 v4.0.26，GitHub Copilot CLI 需要 v4.0.29，WorkBuddy 需要 v4.0.38，ZCode 需要 v4.0.44（带配置文件要 v4.0.55）。</li>
                             <li>「导入后立即切换 / 添加 / 启用」由用户在确认框里的开关决定，链接里的 <code>enabled</code> 只是开关的初始值，一般不用写。</li>
-                            <li>完整说明见 <a href="https://github.com/farion1231/cc-switch/blob/main/docs/guides/deeplink-site-integration-guide-zh.md" target="_blank" rel="noopener">站长深链接接入指南</a>。示例里的域名和 Key 都是假的，导入后无法实际使用。</li>
+                            <li>完整说明见 <a href="https://github.com/asd260531078/cc-switch-custom/blob/main/docs/guides/deeplink-site-integration-guide-zh.md" target="_blank" rel="noopener">站长深链接接入指南</a>。示例里的域名和 Key 都是假的，导入后无法实际使用。</li>
                         </ul>
                     </div>
                 </div>
@@ -415,8 +416,16 @@
                                     <option value="openclaw">OpenClaw</option>
                                     <option value="hermes">Hermes</option>
                                     <option value="pi">Pi</option>
+                                    <option value="claude-desktop">Claude Desktop</option>
+                                    <option value="mcode">MiniMax Code</option>
+                                    <option value="kimi">Kimi Code</option>
+                                    <option value="dsh">DeepSeek Harness</option>
+                                    <option value="omp">Oh My Pi</option>
+                                    <option value="copilot">GitHub Copilot CLI</option>
+                                    <option value="workbuddy">WorkBuddy</option>
+                                    <option value="zcode">ZCode</option>
                                 </select>
-                                <span class="hint">Claude Desktop、MiniMax Code 的供应商暂不支持深链接导入</span>
+                                <span class="hint" id="appHint">CodeBuddy CLI、Qoder CLI 的供应商暂不支持深链接导入</span>
                             </div>
                             <div class="field">
                                 <label for="apiFormat">接口格式 <span class="opt">apiFormat</span></label>
@@ -561,7 +570,7 @@
                                 <input class="input" type="url" id="iconUrl" placeholder="https://example.com/logo.png">
                                 <span class="hint">内置图标里没有你的品牌时用。下载失败退回上面的内置图标</span>
                             </div>
-                            <p class="hint full">iconUrl 要求：https、域名（不能是 IP）、默认端口；公开可访问（不带 Cookie 和 Referer）；5 秒内下完、不超过 256 KB；<code>Content-Type</code> 是 PNG、JPEG、WebP 或 SVG 且与文件一致。建议用方形图。</p>
+                            <p class="hint full">请使用公网 HTTPS 地址，不带账号密码。下载不携带凭据，最多重定向 3 次，每次都要通过公网检查。图片最大 2 MiB，宽高各不超过 2048 像素，响应类型须与 PNG、JPEG、WebP、GIF 或 ICO 文件一致。建议用方形图。</p>
                             <div class="field">
                                 <label for="enabled">确认框开关的初始值 <span class="opt">enabled</span></label>
                                 <select class="input" id="enabled">
@@ -570,7 +579,7 @@
                                     <option value="false">关闭</option>
                                 </select>
                             </div>
-                            <p class="hint full">确认框里有「导入后立即切换 / 添加到应用配置」开关，用户可以改。Claude Code、Codex、Gemini CLI、Antigravity CLI、Grok Build 默认关闭；OpenCode、OpenClaw、Hermes、Pi 默认打开。</p>
+                            <p class="hint full">Claude Desktop 和 Pi 在确认框里选择仅导入或立即启用，默认只保存。Claude Code、Codex、Gemini CLI、Antigravity CLI、Grok Build 的切换开关默认关闭。其余应用（OpenCode、OpenClaw、Hermes、MiniMax Code、Kimi Code、DeepSeek Harness、Oh My Pi、GitHub Copilot CLI、WorkBuddy、ZCode）默认打开。</p>
                             <div class="field full">
                                 <label for="notes">备注 <span class="opt">可选</span></label>
                                 <textarea class="input" id="notes" rows="2" placeholder="例如：公司专用账号"></textarea>
@@ -595,7 +604,7 @@
                             <div class="field">
                                 <label for="usageEnabled">启用用量查询</label>
                                 <select class="input" id="usageEnabled">
-                                    <option value="">不指定（带脚本即启用）</option>
+                                    <option value="">不指定（脚本默认禁用）</option>
                                     <option value="true">启用</option>
                                     <option value="false">禁用</option>
                                 </select>
@@ -645,7 +654,7 @@
                             <div class="field full">
                                 <label for="mcpApps">目标应用</label>
                                 <input class="input" type="text" id="mcpApps" placeholder="例如：claude,codex">
-                                <span class="hint">多个应用用逗号分隔。可选值：claude、codex、gemini、agy、grokbuild、opencode、hermes、pi、mcode（openclaw 会被忽略）</span>
+                                <span class="hint">多个应用用逗号分隔。可选值：claude、codex、gemini、agy、grokbuild（也可写 grok）、opencode、hermes、pi、mcode、kimi、dsh、omp、copilot、workbuddy、codebuddy、zcode、qoder（openclaw 会被忽略）</span>
                             </div>
                             <div class="field full">
                                 <label for="mcpConfig">MCP 配置（JSON）</label>
@@ -690,6 +699,7 @@
                                     <option value="opencode">OpenCode</option>
                                     <option value="pi">Pi</option>
                                     <option value="mcode">MiniMax Code</option>
+                                    <option value="copilot">GitHub Copilot CLI</option>
                                 </select>
                                 <span class="hint">OpenClaw、Hermes 的提示词由工作区编辑器和记忆管理负责，不建议用深链接分发</span>
                             </div>
@@ -991,7 +1001,7 @@ model=example-chat</pre>
 
                     <article class="ex">
                         <div class="ex-head"><span class="chip app" style="--dot: var(--agent-pi)"><i class="d"></i>Pi</span><h3>Pi 供应商（必须写模型）</h3></div>
-                        <p class="ex-desc">Pi 的供应商节点必须带模型，链接里没写 <code>model</code> 会被拒绝。<code>apiFormat</code> 换算成 Pi 的 <code>api</code> 字段。</p>
+                        <p class="ex-desc">Pi 必须提供模型，可以用 <code>model</code> 或模型列表，不接受内嵌配置。每次导入都会生成独立 UUID，模型 ID 原样保留。<code>apiFormat</code> 换算成 Pi 的 <code>api</code> 字段。</p>
                         <dl class="params">
                             <dt>必需</dt><dd><code>name</code> <code>endpoint</code> <code>apiKey</code> <code>model</code></dd>
                             <dt>可选</dt><dd><code>apiFormat</code></dd>
@@ -1011,7 +1021,7 @@ model=example-chat</pre>
                     </article>
                     <article class="ex">
                         <div class="ex-head"><span class="chip app" style="--dot: var(--agent-claude)"><i class="d"></i>Claude Code</span><h3>带上自己的图标</h3></div>
-                        <p class="ex-desc">内置图标里没有你的品牌时，用 <code>iconUrl</code> 给一个图片地址。确认框一打开就下载，导入后作为卡片图标；下载失败时退回 <code>icon</code>，没写 <code>icon</code> 就显示名称首字母。这条示例借用 CC Switch 自己的图标。</p>
+                        <p class="ex-desc">内置图标里没有你的品牌时，用 <code>iconUrl</code> 给一个图片地址。图标独立缓存，导入不等待下载；下载失败时退回 <code>icon</code>，没写 <code>icon</code> 就显示名称首字母。这条示例借用 CC Switch 自己的图标。</p>
                         <dl class="params">
                             <dt>必需</dt><dd><code>name</code> <code>endpoint</code> <code>apiKey</code></dd>
                             <dt>可选</dt><dd><code>iconUrl</code> <code>icon</code>（下载失败时的退路）</dd>
@@ -1020,7 +1030,7 @@ model=example-chat</pre>
                             <figcaption>链接参数</figcaption>
                             <pre>iconUrl=https://raw.githubusercontent.com/farion1231/cc-switch/main/src-tauri/icons/128x128.png</pre>
                         </figure>
-                        <p class="ex-note"><svg class="i sm"><use href="#i-alert" /></svg><span>需要 v4.0.10 及以上，更早的版本会忽略 iconUrl。图片会被重新画成 96×96 的 PNG 存进 CC Switch，之后不再访问这个地址。</span></p>
+                        <p class="ex-note"><svg class="i sm"><use href="#i-alert" /></svg><span>需要 v4.0.10 及以上，更早的版本会忽略 iconUrl。定制版按完整 URL 缓存 PNG 缩略图，有效期 7 天，可在供应商卡片中修改或清除地址。</span></p>
                         <div class="actions">
                             <a class="btn solid compact" href="ccswitch://v1/import?resource=provider&amp;app=claude&amp;name=Example%20AI&amp;endpoint=https%3A%2F%2Fapi.example.com&amp;apiKey=sk-test-key123&amp;iconUrl=https%3A%2F%2Fraw.githubusercontent.com%2Ffarion1231%2Fcc-switch%2Fmain%2Fsrc-tauri%2Ficons%2F128x128.png"><svg class="i sm"><use href="#i-import" /></svg>在 CC Switch 中打开</a>
                             <button type="button" class="btn neutral compact" data-link="ccswitch://v1/import?resource=provider&amp;app=claude&amp;name=Example%20AI&amp;endpoint=https%3A%2F%2Fapi.example.com&amp;apiKey=sk-test-key123&amp;iconUrl=https%3A%2F%2Fraw.githubusercontent.com%2Ffarion1231%2Fcc-switch%2Fmain%2Fsrc-tauri%2Ficons%2F128x128.png" onclick="copyDeepLink(this.dataset.link, this)"><svg class="i sm"><use href="#i-copy" /></svg><span>复制链接</span></button>
@@ -1038,7 +1048,7 @@ model=example-chat</pre>
                     <li>占位符：<code>{{apiKey}}</code>（<code>usageApiKey</code>，没给时用供应商 Key）、<code>{{baseUrl}}</code>（<code>usageBaseUrl</code>，没给时用供应商地址）、<code>{{accessToken}}</code>、<code>{{userId}}</code>。</li>
                     <li><strong>每次只发一个请求，必须是 HTTPS，且与 <code>{{baseUrl}}</code> 同源</strong>；响应必须是 JSON。余额接口在另一个域名时，用 <code>usageBaseUrl</code> 指过去。</li>
                     <li><code>extractor</code> 返回对象或对象数组，字段都可选：<code>remaining</code>、<code>used</code>、<code>total</code>（数字）、<code>unit</code>、<code>planName</code>、<code>extra</code>（字符串）、<code>isValid</code>（布尔）、<code>invalidMessage</code>（字符串）。<strong>数字字段如果接口返回的是字符串，要先用 <code>Number()</code> 转。</strong></li>
-                    <li>带了 <code>usageScript</code> 就默认启用（v4.0.10 起）；要兼容更早的版本，同时写上 <code>usageEnabled=true</code>。<code>usageAutoInterval</code> 是自动查询间隔（分钟），别设得太短。</li>
+                    <li>定制版默认只保存 <code>usageScript</code>，只有明确写上 <code>usageEnabled=true</code> 才启用。<code>usageAutoInterval</code> 是自动查询间隔（分钟），别设得太短。</li>
                 </ul>
                 <div class="ex-list" style="margin-top: 20px;">
                     <article class="ex">
@@ -1173,7 +1183,7 @@ model=example-chat</pre>
                             <p class="ex-desc">导入 Context7 和 Sequential-thinking 两个服务器，并在 Claude Code 和 Codex 里启用。</p>
                             <dl class="params">
                                 <dt>必需</dt><dd><code>resource=mcp</code> <code>apps</code> <code>config</code>（Base64）</dd>
-                                <dt>apps</dt><dd>claude、codex、gemini、agy、grokbuild、opencode、hermes、pi、mcode（openclaw 会被忽略）</dd>
+                                <dt>apps</dt><dd>claude、codex、gemini、agy、grokbuild（也可写 grok）、opencode、hermes、pi、mcode、kimi、dsh、omp、copilot、workbuddy、codebuddy、zcode、qoder（openclaw 会被忽略）</dd>
                             </dl>
                             <figure class="code">
                                 <figcaption>解码后的 config</figcaption>
@@ -1260,7 +1270,7 @@ model=example-chat</pre>
                 <h2>常见问题</h2>
                 <dl class="faq">
                     <dt>怎么做成我网站上的按钮</dt>
-                    <dd>链接里有用户的 Key，不要直接写进按钮的 <code>href</code>。用户点击时，前端向你的后端要这个用户的链接，拿到后用 <code>location.href = link</code> 跳转；按钮旁写一句「点了没反应？先安装 CC Switch」并附上下载地址。一条链接只导入到一个应用，同时支持 Claude Code、Codex 等几个应用时，每个应用放一个按钮。后端接口和前端按钮的完整代码见 <a href="https://github.com/farion1231/cc-switch/blob/main/docs/guides/deeplink-site-integration-guide-zh.md#把链接放到按钮上" target="_blank" rel="noopener">站长接入指南</a>。</dd>
+                    <dd>链接里有用户的 Key，不要直接写进按钮的 <code>href</code>。用户点击时，前端向你的后端要这个用户的链接，拿到后用 <code>location.href = link</code> 跳转；按钮旁写一句「点了没反应？先安装 CC Switch」并附上下载地址。一条链接只导入到一个应用，同时支持 Claude Code、Codex 等几个应用时，每个应用放一个按钮。后端接口和前端按钮的完整代码见 <a href="https://github.com/asd260531078/cc-switch-custom/blob/main/docs/guides/deeplink-site-integration-guide-zh.md#把链接放到按钮上" target="_blank" rel="noopener">站长接入指南</a>。</dd>
                     <dt>点了没反应</dt>
                     <dd>第一次点击时浏览器会询问是否打开 CC Switch，选「允许」或「打开」。macOS 上如果仍然打不开，到「系统设置 → 隐私与安全性」里允许 CC Switch。</dd>
                     <dt>导入时会发生什么</dt>
@@ -1268,7 +1278,7 @@ model=example-chat</pre>
                     <dt>导入之后</dt>
                     <dd>可以在 CC Switch 里随时编辑或删除导入的内容。</dd>
                     <dt>iconUrl 的图标没显示</dt>
-                    <dd>CC Switch 下载失败时不报错，直接退回内置图标或名称首字母。常见原因：地址要登录或开了防盗链、响应头 <code>Content-Type</code> 写成了 <code>application/octet-stream</code>、图片超过 256 KB、域名解析到内网地址。用 <code>curl -I</code> 看一下响应头，或者在 CC Switch 的日志里搜 <code>Skipped deep link icon</code>。</dd>
+                    <dd>CC Switch 下载失败时不报错，直接退回内置图标或名称首字母。常见原因：地址要登录或开了防盗链、响应头 <code>Content-Type</code> 写成了 <code>application/octet-stream</code>、图片超过 2 MiB、域名解析到内网地址。用 <code>curl -I</code> 看一下响应头。</dd>
                     <dt>示例能直接用吗</dt>
                     <dd>不能。示例里的域名和 Key 都是假的，只用来演示格式。</dd>
                 </dl>
@@ -1311,36 +1321,56 @@ model=example-chat</pre>
             gemini_native: 'Gemini Native'
         };
         const ALL_FORMATS = ['anthropic', 'openai_chat', 'openai_responses', 'gemini_native'];
+        const THREE_FORMATS = ['anthropic', 'openai_chat', 'openai_responses'];
         const APP_FORMATS = {
             claude: { default: 'anthropic', allowed: ALL_FORMATS },
-            codex: { default: 'openai_responses', allowed: ['openai_responses', 'openai_chat', 'anthropic'] },
+            codex: { default: 'openai_responses', allowed: ['openai_responses', 'openai_chat', 'anthropic', 'gemini_native'] },
             gemini: { default: 'gemini_native', allowed: ['gemini_native'] },
             agy: { default: 'gemini_native', allowed: ['gemini_native', 'openai_chat'] },
-            grokbuild: { default: 'openai_responses', allowed: ['openai_responses', 'openai_chat', 'anthropic'] },
+            grokbuild: { default: 'openai_responses', allowed: ['openai_responses', 'openai_chat', 'anthropic', 'gemini_native'] },
             opencode: { default: 'openai_chat', allowed: ALL_FORMATS },
             openclaw: { default: 'openai_chat', allowed: ALL_FORMATS },
             hermes: { default: 'openai_chat', allowed: ['openai_chat', 'openai_responses', 'anthropic'] },
-            pi: { default: 'openai_chat', allowed: ALL_FORMATS }
+            pi: { default: 'openai_chat', allowed: ALL_FORMATS },
+            'claude-desktop': { default: 'anthropic', allowed: ALL_FORMATS },
+            mcode: { default: 'openai_chat', allowed: THREE_FORMATS },
+            kimi: { default: 'openai_chat', allowed: ALL_FORMATS },
+            dsh: { default: 'openai_chat', allowed: THREE_FORMATS },
+            omp: { default: 'openai_chat', allowed: ALL_FORMATS },
+            copilot: { default: 'openai_chat', allowed: THREE_FORMATS },
+            workbuddy: { default: 'openai_chat', allowed: ['openai_chat'] },
+            zcode: { default: 'openai_chat', allowed: THREE_FORMATS }
         };
         // 与 src-tauri/src/deeplink/parser.rs 的 icon 白名单一致，其他写法会被丢掉
         const ICON_NAME_PATTERN = /^[a-z0-9._-]{1,64}$/;
 
-        // 与 src-tauri/src/deeplink/icon_fetch.rs 的 parse_icon_url 一致：形状不对的地址在解析时就被丢掉。
+        // 定制版按 provider_logo.rs 的规则在后端校验并缓存。
         // 返回问题描述，合格时返回空字符串。下载阶段的检查（公网地址、大小、类型）这里做不了
         function iconUrlProblem(raw) {
-            if (raw.length > 2048) return '超过 2048 个字符';
+            if ([...raw].length > 2048) return '超过 2048 个字符';
             let url;
             try {
                 url = new URL(raw);
             } catch (e) {
                 return '不是有效的网址';
             }
-            if (url.protocol !== 'https:') return '必须以 https:// 开头';
-            if (url.username || url.password) return '不能带账号密码';
-            if (url.port) return '不能带端口号';
-            const host = url.hostname.replace(/\.$/, '');
-            if (host.startsWith('[') || /^\d+\.\d+\.\d+\.\d+$/.test(host)) return '的主机必须是域名，不能是 IP';
-            if (!host.includes('.') || host === 'localhost' || host.endsWith('.localhost')) return '的主机必须是公开域名';
+            if (!/^https:\/\/[^/?#@]+(?:[/?#]|$)/i.test(raw) || /[\s\p{Cc}\\]/u.test(raw) ||
+                url.username || url.password || url.port === '0') return '必须是无账号密码的有效 HTTPS 地址';
+            const host = url.hostname.replace(/\.+$/, '');
+            if (host.startsWith('[')) {
+                const [a, b] = host.slice(1, -1).split(':').map(x => parseInt(x || '0', 16));
+                if (a < 0x2000 || a >= 0x4000 || a === 0x2002 || (a === 0x2001 && (b < 0x200 || b === 0xdb8)) ||
+                    (a === 0x3fff && b < 0x1000)) return '必须是公网地址';
+            } else if (/^\d+\.\d+\.\d+\.\d+$/.test(host)) {
+                const [a, b, c] = host.split('.').map(Number);
+                if (a === 0 || a === 10 || a === 127 || a >= 224 || (a === 100 && b >= 64 && b <= 127) ||
+                    (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) ||
+                    (a === 192 && (b === 168 || (b === 0 && (c === 0 || c === 2)) || (b === 88 && c === 99))) ||
+                    (a === 198 && (b === 18 || b === 19 || (b === 51 && c === 100))) ||
+                    (a === 203 && b === 0 && c === 113)) return '必须是公网地址';
+            } else if (!host.includes('.') || /\.(localhost|local|internal|home|lan|invalid)$/i.test(host)) {
+                return '的主机必须是公开域名';
+            }
             return '';
         }
 
@@ -1360,8 +1390,19 @@ model=example-chat</pre>
             }
         }
 
-        const ADDITIVE_APPS = ['opencode', 'openclaw', 'hermes', 'pi'];
+        // 与 src-tauri/src/app_config.rs 的 AppType::spec().additive 一致
+        const ADDITIVE_APPS = ['opencode', 'openclaw', 'hermes', 'pi', 'mcode', 'kimi', 'dsh', 'omp', 'copilot', 'workbuddy', 'zcode'];
         const ROUTED_APPS = ['claude', 'codex', 'grokbuild'];
+        // 与 src-tauri/src/deeplink/parser.rs 的必填名单一致；Copilot CLI 在建卡时也要求
+        const MODEL_REQUIRED_APPS = ['pi', 'mcode', 'kimi', 'dsh', 'omp', 'workbuddy', 'zcode', 'copilot'];
+        // 带 config 的链接从这个版本起才收，更早的版本会拒绝
+        const CONFIG_SINCE = { zcode: 'v4.0.55' };
+        const APP_NAMES = {
+            claude: 'Claude Code', 'claude-desktop': 'Claude Desktop', codex: 'Codex', gemini: 'Gemini CLI',
+            agy: 'Antigravity CLI', grokbuild: 'Grok Build', opencode: 'OpenCode', openclaw: 'OpenClaw',
+            hermes: 'Hermes', pi: 'Pi', mcode: 'MiniMax Code', kimi: 'Kimi Code', dsh: 'DeepSeek Harness',
+            omp: 'Oh My Pi', copilot: 'GitHub Copilot CLI', workbuddy: 'WorkBuddy', zcode: 'ZCode'
+        };
 
         // 累加式应用读配置时会展开的写法：链接里带了会被 CC Switch 拒绝，这里提前提示
         function findExpansionSyntax(app, values) {
@@ -1374,6 +1415,9 @@ model=example-chat</pre>
                     if (field === 'API Key' && value.trimStart().startsWith('!')) return field;
                     if (/\$[A-Za-z_]/.test(value)) return field;
                 }
+                // Oh My Pi 把全大写的 Key 当环境变量名（与 provider.rs 的 is_omp_key_reference 一致）
+                if (app === 'omp' && field === 'API Key' &&
+                    (value.trimStart().startsWith('!') || /^[A-Z_][A-Z0-9_]*$/.test(value))) return field;
             }
             return null;
         }
@@ -1414,7 +1458,7 @@ model=example-chat</pre>
 
             let template = '';
 
-            if (app === 'claude') {
+            if (app === 'claude' || app === 'claude-desktop') {
                 template = `{
   "env": {
     "ANTHROPIC_AUTH_TOKEN": "sk-your-api-key-here",
@@ -1471,8 +1515,18 @@ api_backend = "responses"`;
   "GOOGLE_GEMINI_BASE_URL": "https://api.example.com"
 }`;
                 configTextarea.value = template;
+            } else if (app === 'copilot') {
+                // Copilot CLI：认 providers.json 的写法，或 apiKey / bearerToken 二选一；models 的第一个是默认模型
+                template = `{
+  "provider": {
+    "baseUrl": "https://api.example.com/v1",
+    "apiKey": "sk-your-api-key-here"
+  },
+  "models": [{ "id": "example-chat" }]
+}`;
+                configTextarea.value = template;
             } else {
-                // OpenCode / OpenClaw / Hermes / Pi：config 只取地址和 Key
+                // 其余累加式应用：config 只取地址和 Key
                 template = `{
   "baseUrl": "https://api.example.com/v1",
   "apiKey": "sk-your-api-key-here"
@@ -1489,8 +1543,8 @@ api_backend = "responses"`;
             const codexConfigGroup = document.getElementById('codexConfigGroup');
             const mode = document.getElementById('importMode').value;
 
-            // Claude 字段显示控制
-            if (app === 'claude') {
+            // Claude 字段显示控制（Claude Desktop 也认这四档）
+            if (app === 'claude' || app === 'claude-desktop') {
                 claudeFields.style.display = 'block';
             } else {
                 claudeFields.style.display = 'none';
@@ -1505,9 +1559,12 @@ api_backend = "responses"`;
             formatSelect.value = formats.allowed.includes(previous) ? previous : '';
             let formatHint = '需要 v4.0.10 及以上，更早的版本会忽略这个参数。';
             if (ROUTED_APPS.includes(app)) {
+                if (app === 'codex' || app === 'grokbuild') formatHint = 'Gemini Native 需要官方 v4.0.58 或定制版 v4.0.5801 及以上。';
                 formatHint += '选了非原生格式，导入的卡片会带「需要路由」标记，用户要开启本地路由才能用。';
             } else if (ADDITIVE_APPS.includes(app)) {
                 formatHint += '会换算成该应用配置里的协议字段，客户端直接用这种格式请求接口。';
+            } else if (app === 'claude-desktop') {
+                formatHint = '需要 v4.0.26 及以上。anthropic 且模型名都是 claude-* 时导成直连卡；选了别的格式或写了非 Claude 模型名，导成模型映射卡，要开本地路由才能用，这时必须写默认模型。';
             } else if (app === 'agy') {
                 formatHint = '决定 Antigravity 网关的协议，agy 直接用这种格式请求接口。openai_chat 必须写 API 地址，需要 v4.0.49 及以上，更早的版本会拒绝这条链接。';
             }
@@ -1523,10 +1580,23 @@ api_backend = "responses"`;
                 opencode: '不写就没有可选的模型',
                 openclaw: '不写就没有可选的模型',
                 hermes: '不写就没有可选的模型',
-                pi: '必填（v4.0.10 起支持 Pi），没写会被拒绝'
+                pi: '必填（v4.0.10 起支持 Pi），没写会被拒绝',
+                'claude-desktop': '原版 Claude 模型留空；非原生模型写上，并填下面的四档（导成模型映射卡）',
+                mcode: '必填，没写会被拒绝',
+                kimi: '必填，没写会被拒绝',
+                dsh: '必填，没写会被拒绝',
+                omp: '必填，没写会被拒绝',
+                copilot: '必填，没写会被拒绝。用配置文件时可以写在 models 里',
+                workbuddy: '必填，没写会被拒绝',
+                zcode: '必填，没写会被拒绝'
             };
-            document.getElementById('modelLabel').textContent = app === 'pi' ? '默认模型 *' : '默认模型（可选）';
+            document.getElementById('modelLabel').textContent = MODEL_REQUIRED_APPS.includes(app) ? '默认模型 *' : '默认模型（可选）';
             document.getElementById('modelHint').textContent = modelHints[app];
+
+            if (CONFIG_SINCE[app] && mode === 'config') {
+                document.getElementById('modelHint').textContent +=
+                    `。带配置文件的 ${APP_NAMES[app]} 链接需要 ${CONFIG_SINCE[app]} 及以上，更早的版本会拒绝`;
+            }
 
             // 配置文件输入框控制
             if (mode === 'config') {
@@ -1552,7 +1622,11 @@ api_backend = "responses"`;
             const app = document.getElementById('app').value;
             const name = document.getElementById('name').value.trim();
 
-            // 验证必填字段（只有名称是必填的）
+            if (app === 'pi' && mode !== 'url') {
+                notify('Pi 请用 URL 参数填写名称、单个 API 地址、API Key 和模型，不支持内嵌配置');
+                return;
+            }
+
             if (!name) {
                 notify('请填写供应商名称');
                 return;
@@ -1615,6 +1689,10 @@ api_backend = "responses"`;
                         fullEndpoint = endpoint + ',' + extras.join(',');
                     }
                 }
+                if (app === 'pi' && fullEndpoint.includes(',')) {
+                    notify('Pi 只接受一个 API 地址，请移除备用端点');
+                    return;
+                }
                 params.append('endpoint', fullEndpoint);
 
                 params.append('apiKey', apiKey);
@@ -1623,7 +1701,7 @@ api_backend = "responses"`;
                 if (notes) params.append('notes', notes);
 
                 // 添加 Claude 专用模型字段
-                if (app === 'claude') {
+                if (app === 'claude' || app === 'claude-desktop') {
                     if (haikuModel) params.append('haikuModel', haikuModel);
                     if (sonnetModel) params.append('sonnetModel', sonnetModel);
                     if (opusModel) params.append('opusModel', opusModel);
@@ -1717,7 +1795,7 @@ api_backend = "responses"`;
                 if (notes) params.append('notes', notes);
 
                 // 添加 Claude 专用模型字段
-                if (app === 'claude') {
+                if (app === 'claude' || app === 'claude-desktop') {
                     if (haikuModel) params.append('haikuModel', haikuModel);
                     if (sonnetModel) params.append('sonnetModel', sonnetModel);
                     if (opusModel) params.append('opusModel', opusModel);
@@ -1764,10 +1842,19 @@ api_backend = "responses"`;
                 }
             }
 
-            // Pi 的供应商节点必须带模型
-            if (app === 'pi' && !params.get('model')) {
-                notify('Pi 供应商必须填写默认模型');
-                return;
+            // 这几家的供应商节点必须带模型（Copilot CLI 可以写在配置文件的 models 里）
+            if (MODEL_REQUIRED_APPS.includes(app) && !params.get('model')) {
+                let configModel = '';
+                if (app === 'copilot' && mode === 'config') {
+                    try {
+                        const cfg = JSON.parse(document.getElementById('configJson').value);
+                        configModel = (cfg.models && cfg.models[0] && cfg.models[0].id) || (cfg.env || {}).COPILOT_MODEL || '';
+                    } catch (e) { /* 上面已校验过 JSON */ }
+                }
+                if (!configModel) {
+                    notify(`${APP_NAMES[app]} 供应商必须填写默认模型`);
+                    return;
+                }
             }
 
             // 累加式应用：拒绝客户端会展开的写法（命令、环境变量、本机文件）
@@ -1781,13 +1868,14 @@ api_backend = "responses"`;
                 if (mode === 'config') {
                     try {
                         const cfg = JSON.parse(document.getElementById('configJson').value);
-                        values['配置文件里的地址'] = cfg.baseUrl || cfg.base_url || (cfg.options && cfg.options.baseURL);
-                        if (!values['API Key']) values['API Key'] = cfg.apiKey || cfg.api_key;
+                        const node = cfg.provider || cfg;
+                        values['配置文件里的地址'] = node.baseUrl || node.base_url || (cfg.options && cfg.options.baseURL);
+                        if (!values['API Key']) values['API Key'] = node.apiKey || node.api_key;
                     } catch (e) { /* 上面已校验过 JSON */ }
                 }
                 const field = findExpansionSyntax(app, values);
                 if (field) {
-                    notify(`「${field}」里有会被 ${app} 展开成命令、环境变量或本机文件的写法（如 \${…}、{env:…}、{file:…}${app === 'pi' ? '、$NAME、以 ! 开头的 Key' : ''}），CC Switch 会拒绝导入这条链接。`);
+                    notify(`「${field}」里有会被 ${APP_NAMES[app]} 展开成命令、环境变量或本机文件的写法（如 \${…}、{env:…}、{file:…}${app === 'pi' ? '、$NAME、以 ! 开头的 Key' : ''}${app === 'omp' ? '、以 ! 开头或全大写的 Key' : ''}），CC Switch 会拒绝导入这条链接。`);
                     return;
                 }
             }
@@ -2114,7 +2202,7 @@ api_backend = "responses"`;
 
                 // URL 参数
                 let paramRows = '';
-                const regularParams = ['homepage', 'apiKey', 'apiFormat', 'model', 'icon', 'iconUrl', 'notes', 'enabled', 'description', 'repo', 'branch'];
+                const regularParams = ['homepage', 'apiKey', 'apiFormat', 'model', 'models', 'modelsJson', 'icon', 'iconUrl', 'notes', 'enabled', 'description', 'repo', 'branch'];
                 regularParams.forEach(key => {
                     if (!paramsObj[key]) return;
                     const value = paramsObj[key];
@@ -2129,7 +2217,7 @@ api_backend = "responses"`;
                             shown += flag(`${paramsObj.app} 不支持这种格式，会被拒绝`, 'danger');
                             cls = 'danger';
                         } else {
-                            shown += flag(`${API_FORMAT_LABELS[value]}，v4.0.10 起生效`);
+                            shown += flag(API_FORMAT_LABELS[value]);
                         }
                     }
                     if (key === 'enabled') {
@@ -2145,13 +2233,24 @@ api_backend = "responses"`;
                             shown += flag('地址' + problem + '，会被丢掉', 'warn');
                             cls = 'warn';
                         } else {
-                            shown += flag('打开确认框时下载，v4.0.10 起生效');
+                            shown += flag('独立缓存，下载时检查公网地址、重定向和图片大小');
                         }
                     }
                     paramRows += row(key, shown, cls);
                 });
-                if (paramsObj.resource === 'provider' && paramsObj.app === 'pi' && !paramsObj.model) {
-                    paramRows += row('model', `<span class="plain">Pi 供应商没写模型，会被拒绝</span>`, 'danger');
+                if (paramsObj.resource === 'provider' && paramsObj.app === 'pi' && paramsObj.config) {
+                    paramRows += row('config', 'Pi 不支持内嵌配置，请使用 URL 参数', 'danger');
+                }
+                if (paramsObj.resource === 'provider' && MODEL_REQUIRED_APPS.includes(paramsObj.app) && !paramsObj.model
+                    && !paramsObj.models && !paramsObj.modelsJson
+                    && !(paramsObj.app === 'copilot' && paramsObj.config)) {
+                    paramRows += row('model', `<span class="plain">${esc(APP_NAMES[paramsObj.app])} 供应商没写模型，会被拒绝</span>`, 'danger');
+                }
+                if (paramsObj.resource === 'provider' && CONFIG_SINCE[paramsObj.app] && paramsObj.config) {
+                    paramRows += row('config', `<span class="plain">${esc(APP_NAMES[paramsObj.app])} 带配置文件需要 ${CONFIG_SINCE[paramsObj.app]} 及以上，更早的版本会拒绝</span>`, 'warn');
+                }
+                if (paramsObj.resource === 'provider' && ['codebuddy', 'qoder'].includes(paramsObj.app)) {
+                    paramRows += row('app', `<span class="plain">${esc(paramsObj.app)} 的供应商不支持深链接导入，会被拒绝</span>`, 'danger');
                 }
                 ['skills_path', 'directory'].forEach(key => {
                     if (paramsObj[key]) {
@@ -2201,7 +2300,7 @@ api_backend = "responses"`;
                             body = codeBlock('config.toml', decoded);
                         } else if (paramsObj.resource === 'mcp') {
                             body = codeBlock('mcpServers', JSON.stringify(configObj.mcpServers || configObj, null, 2));
-                        } else if (paramsObj.app === 'claude') {
+                        } else if (paramsObj.app === 'claude' || paramsObj.app === 'claude-desktop') {
                             body = `<dl class="kv">${kvRows(configObj.env || {}) || row('env', '<span class="plain">（空）</span>')}</dl>`;
                         } else if (paramsObj.app === 'codex' || paramsObj.app === 'grokbuild') {
                             if (configObj.auth) body += `<dl class="kv">${kvRows(configObj.auth)}</dl>`;
@@ -2237,7 +2336,7 @@ api_backend = "responses"`;
                     } else if (paramsObj.usageEnabled === 'false') {
                         usageState = flag('不启用');
                     } else if (paramsObj.usageScript) {
-                        usageState = flag('启用', 'ok') + flag('没写 usageEnabled，带脚本默认启用（v4.0.10 起；更早的版本不启用）');
+                        usageState = flag('仅保存，明确指定 usageEnabled=true 才启用脚本');
                     } else {
                         usageState = flag('不启用（没带脚本）');
                     }

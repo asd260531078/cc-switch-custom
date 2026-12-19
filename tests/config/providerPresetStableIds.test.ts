@@ -64,6 +64,10 @@ const catalogs: Array<{
       "FastAIToken",
       "XingChenAGI",
       "MyToken API",
+      "ModelGo",
+      "MiniMax Pay-as-you-go",
+      "MiniMax Pay-as-you-go en",
+      "OpenKodo",
     ],
   },
   {
@@ -108,6 +112,10 @@ const catalogs: Array<{
       "XingChenAGI",
       "Command Code",
       "MyToken API",
+      "ModelGo",
+      "MiniMax Pay-as-you-go",
+      "MiniMax Pay-as-you-go en",
+      "OpenKodo",
     ],
   },
   {
@@ -153,6 +161,10 @@ const catalogs: Array<{
       "FastAIToken",
       "XingChenAGI",
       "MyToken API",
+      "ModelGo",
+      "MiniMax Pay-as-you-go",
+      "MiniMax Pay-as-you-go en",
+      "OpenKodo",
     ],
   },
   {
@@ -193,6 +205,7 @@ const catalogs: Array<{
       "APIONE",
       "FastAIToken",
       "MyToken API",
+      "ModelGo",
     ],
   },
   {
@@ -223,6 +236,7 @@ const catalogs: Array<{
       "V-API",
       "AllTokens SI",
       "MyToken API",
+      "ModelGo",
     ],
   },
   {
@@ -264,6 +278,10 @@ const catalogs: Array<{
       "FastAIToken",
       "XingChenAGI",
       "MyToken API",
+      "ModelGo",
+      "MiniMax Pay-as-you-go",
+      "MiniMax Pay-as-you-go en",
+      "OpenKodo",
     ],
   },
   {
@@ -307,6 +325,10 @@ const catalogs: Array<{
       "FastAIToken",
       "XingChenAGI",
       "MyToken API",
+      "ModelGo",
+      "MiniMax Pay-as-you-go",
+      "MiniMax Pay-as-you-go en",
+      "OpenKodo",
     ],
   },
   {
@@ -350,6 +372,10 @@ const catalogs: Array<{
       "FastAIToken",
       "XingChenAGI",
       "MyToken API",
+      "ModelGo",
+      "MiniMax Pay-as-you-go",
+      "MiniMax Pay-as-you-go en",
+      "OpenKodo",
     ],
   },
   {
@@ -394,6 +420,10 @@ const catalogs: Array<{
       "FastAIToken",
       "XingChenAGI",
       "MyToken API",
+      "ModelGo",
+      "MiniMax Pay-as-you-go",
+      "MiniMax Pay-as-you-go en",
+      "OpenKodo",
     ],
   },
 ];

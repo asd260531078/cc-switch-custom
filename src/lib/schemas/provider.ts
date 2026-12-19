@@ -1,3 +1,4 @@
+import { isValidProviderLogo } from "./providerLogo";
 import { z } from "zod";
 
 /**
@@ -36,7 +37,7 @@ function parseJsonError(error: unknown): string {
 }
 
 export const providerSchema = z.object({
-  name: z.string(), // 必填校验移至 handleSubmit 中用 toast 提示
+  name: z.string(), // 必填由各表单的 nameIssues 校验，红字和其他字段一起出现
   websiteUrl: z.string().url("请输入有效的网址").optional().or(z.literal("")),
   notes: z.string().optional(),
   settingsConfig: z
@@ -55,8 +56,10 @@ export const providerSchema = z.object({
   // 图标配置
   icon: z.string().optional(),
   iconColor: z.string().optional(),
-  // Keep this free-form: the backend is responsible for safely fetching optional logos.
-  iconUrl: z.string().optional(),
+  iconUrl: z
+    .string()
+    .optional()
+    .refine(isValidProviderLogo, "providerIcon.logoUrlInvalid"),
 });
 
 export type ProviderFormData = z.infer<typeof providerSchema>;
