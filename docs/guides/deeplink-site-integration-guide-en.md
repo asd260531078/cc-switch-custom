@@ -130,7 +130,7 @@ Write the endpoint following the convention of the chosen format: for the Anthro
 | `endpoint` | API endpoint. Several can be separated by commas: the first is the primary endpoint, and the rest are added to the provider's endpoint list ("API Endpoint Management") for the user to speed-test and switch between |
 | `apiKey` | API key. When it is both a URL parameter and in `config`, the URL parameter wins |
 | `apiFormat` | API format, see the table above. Without it, the app's default format is used |
-| `model` | Default model. Leave it empty for Claude Code with genuine Claude models; Codex uses `gpt-5-codex` and Grok Build uses `grok-4.5` when it is missing; required for Pi, MiniMax Code, Kimi Code, DeepSeek Harness, Oh My Pi, GitHub Copilot CLI, WorkBuddy and ZCode |
+| `model` | Default model. Leave it empty for Claude Code with genuine Claude models; Codex uses `gpt-5-codex` and Grok Build uses `grok-4.7` when it is missing; required for Pi, MiniMax Code, Kimi Code, DeepSeek Harness, Oh My Pi, GitHub Copilot CLI, WorkBuddy and ZCode |
 | `models` / `modelsJson` | Comma-separated model IDs or a JSON string array. Use the latter for IDs containing commas. Codex also reads embedded `modelCatalog.models`. |
 | `haikuModel` / `sonnetModel` / `opusModel` / `fableModel` | Claude Code and Claude Desktop only: the real model names behind the four model aliases, needed only for non-native models (support for `fableModel` starts with custom v4.0.5201 and upstream v4.0.52. Earlier versions ignore it) |
 | `homepage` | Website. Inferred from the endpoint when missing (with the `api.` prefix removed) |

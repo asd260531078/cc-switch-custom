@@ -130,7 +130,7 @@ ccswitch://v1/import?resource=provider&app=claude&name=Example%20AI&endpoint=htt
 | `endpoint` | API エンドポイント。半角カンマ区切りで複数指定でき、最初が主エンドポイント、残りはエンドポイント候補に追加され、ユーザーが速度テストして切り替えられます |
 | `apiKey` | API Key。URL パラメーターと `config` の両方にある場合は URL パラメーターが優先 |
 | `apiFormat` | API の形式。上の表を参照。省略時はアプリのデフォルト形式 |
-| `model` | デフォルトモデル。Claude Code で純正の Claude モデルを使う場合は空欄。Codex は省略すると `gpt-5-codex`、Grok Build は省略すると `grok-4.5` を使用。Pi、MiniMax Code、Kimi Code、DeepSeek Harness、Oh My Pi、GitHub Copilot CLI、WorkBuddy、ZCode は必須 |
+| `model` | デフォルトモデル。Claude Code で純正の Claude モデルを使う場合は空欄。Codex は省略すると `gpt-5-codex`、Grok Build は省略すると `grok-4.7` を使用。Pi、MiniMax Code、Kimi Code、DeepSeek Harness、Oh My Pi、GitHub Copilot CLI、WorkBuddy、ZCode は必須 |
 | `models` / `modelsJson` | カンマ区切りのモデル ID または JSON 文字列配列。ID にカンマが入る場合は後者を使います。Codex は埋め込みの `modelCatalog.models` も読み取ります。 |
 | `haikuModel` / `sonnetModel` / `opusModel` / `fableModel` | Claude Code と Claude Desktop のみ：4 段階のモデルエイリアスに対応する実際のモデル名。ネイティブでないモデルの場合にだけ必要（`fableModel` は独自版 v4.0.5201、公式版 v4.0.52 以降。旧バージョンでは無視されます） |
 | `homepage` | 公式サイト。省略時はエンドポイントから推定（`api.` の接頭辞を除く） |

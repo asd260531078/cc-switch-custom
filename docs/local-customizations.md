@@ -5,11 +5,21 @@
 - 本项目仓库：[asd260531078/cc-switch-custom](https://github.com/asd260531078/cc-switch-custom)。`origin` 用于本项目上传；官方仓库为 `farion1231/cc-switch`，同步时按官方标签抓取并核实，不将其作为推送目标。
 - 仓库初始化时仅有 Apache 2.0 许可证，其[原始记录](https://github.com/asd260531078/cc-switch-custom/blob/186fdb999d30a77aa95106bd05f7e5758004299c/LICENSE)保留在 Git 历史中；合入官方源码后，根目录 `LICENSE` 沿用官方 MIT 及原版权声明。
 - 上游唯一基线：[farion1231/cc-switch](https://github.com/farion1231/cc-switch)。本地起点为官方 `v3.20.2` / `f3b18df12007d0fd79fd8ad8d310880664015197`，分支 `codex/fix-claude-desktop-deeplink`。
-- 当前源码合入官方正式版 `v4.0.58` / `9c4ed616eda5ae72d5274e5ac3cde224c4b87f6e`，定制版本为 `4.0.5801`。[本版更新说明](release-notes/v4.0.5801-zh.md) · [当前公开的定制安装包](https://github.com/asd260531078/cc-switch-custom/releases/latest)
+- 当前源码合入官方正式版 `v4.0.61` / `2773c2fee01245384f3eafdd8cf0339f2baf7248`，定制版本为 `4.0.6101`。[本版更新说明](release-notes/v4.0.6101-zh.md) · [当前公开的定制安装包](https://github.com/asd260531078/cc-switch-custom/releases/latest)
 - 官方优先、定制最小化：保留目录、接口、配置与业务行为；优先复用官方能力，不做无关重构、格式化或依赖升级。按功能维护可独立撤销的差异。
 - 每次修复或同步前重新检查最新稳定版、相关提交和 PR 状态，区分已发布、已合并、未合并。先验证需求、配置和数据兼容，再让官方接管；部分覆盖时只保留未覆盖部分。不能因名称相同或发生冲突就删掉必要行为。
 - 冲突逐项按功能解决，不整文件覆盖。涉及实际用户数据时先备份并明确迁移、回滚。同步后更新本表、删除失效兼容代码，再执行对应回归；不保证未经验证的未来版本兼容。
 - 历史版本的上传与构建发布授权只适用于对应发布任务；本次官方同步不自动授权推送、发布、安装或改动真实用户配置。
+
+## UPSTREAM-4.0.61 聚合档位绑定、桌面重启与峰谷计价
+
+从定制版 v4.0.5801（`3a8ee84d`）合入官方 v4.0.59 至 v4.0.61 的 80 个提交，四处源码版本统一为 `4.0.6101`。采用 Claude Code 聚合四档独立模型绑定、Codex/Claude Desktop/Antigravity 切换后一键重启、DeepSeek 峰谷计价与请求日志「思考强度」列、OpenCode 桌面版检测、OpenClaw SQLite 会话读取、打包版会话图片 `blob:` CSP、Skills 缺失记录清理与 skills.sh 200 条搜索、SOCKS5 远端 DNS 解析、macOS 全屏/多屏托盘交互，以及 Codex 工具/压缩、DeepSeek 思考保留与 Antigravity 切号修复。
+
+用一次性 Node 脚本加载合并前后与官方 `v4.0.61` 的运行时目录，逐项对照名称、数组下标、表单选择编号及配置内容。19 个应用共用 18 套目录（Antigravity 与 Gemini 共用），2,108 个旧条目位置和编号全部不变，其中 177 项原位更新，另在末尾追加 31 项，共 2,139 项；2 个通用模板的位置与类型编号不变并同步默认模型更新。新增项包括官方 `Anthropic API`、`Gemini API` 及 `Vercel Token Pass`、`OpenDesign`，与既有定制官方 API Key 模板并存；19 个应用沿用自定义配置、Token-AI、MX-AI、MyToken API（十方）的置顶顺序与既有可见性规则。
+
+保留网站 Logo 的独立 `iconUrl` 缓存与公网 HTTPS 校验、Desktop/Pi 仅导入与显式启用、Pi 独立编号与原始模型 ID、Codex API Key 认证与官方登录兼容、多模型导入候选、任意用量脚本显式启用、`api.anthropic.com` 直连校验、关于页去除官方 Star/官网推广入口、更新按钮后台自动下载禁用保护、多语言 README 无赞助约定，以及本仓库更新源、签名公钥、打包主页与 CI 按路径触发策略（同步补齐 `opencode_config.rs` 与 `services/desktop_app/**` 路径）。
+
+SQLite schema 仍为 31，无新增表结构或补列迁移。模型价格表通过 `INSERT OR IGNORE` 补入 Claude Opus 5.6、Claude Sonnet 5.6、Gemini Helium 与 Mistral 5 Flash/Nano 标准价，不覆盖自定义价格；查价继续沿用原始大小写精确匹配优先再规范化回退。同步前回退标签为 `backup/before-upstream-v4.0.61-20261224`（`3a8ee84d`）。[本版更新与回退说明](release-notes/v4.0.6101-zh.md)
 
 ## UPSTREAM-4.0.58 供应商保存、原生接口与请求计价
 

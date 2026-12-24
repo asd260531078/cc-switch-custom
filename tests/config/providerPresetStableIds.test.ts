@@ -68,6 +68,9 @@ const catalogs: Array<{
       "MiniMax Pay-as-you-go",
       "MiniMax Pay-as-you-go en",
       "OpenKodo",
+      "Vercel Token Pass",
+      "OpenDesign",
+      "Anthropic API",
     ],
   },
   {
@@ -116,6 +119,8 @@ const catalogs: Array<{
       "MiniMax Pay-as-you-go",
       "MiniMax Pay-as-you-go en",
       "OpenKodo",
+      "Vercel Token Pass",
+      "OpenDesign",
     ],
   },
   {
@@ -165,6 +170,8 @@ const catalogs: Array<{
       "MiniMax Pay-as-you-go",
       "MiniMax Pay-as-you-go en",
       "OpenKodo",
+      "Vercel Token Pass",
+      "OpenDesign",
     ],
   },
   {
@@ -206,6 +213,7 @@ const catalogs: Array<{
       "FastAIToken",
       "MyToken API",
       "ModelGo",
+      "Gemini API",
     ],
   },
   {
@@ -282,6 +290,8 @@ const catalogs: Array<{
       "MiniMax Pay-as-you-go",
       "MiniMax Pay-as-you-go en",
       "OpenKodo",
+      "Vercel Token Pass",
+      "OpenDesign",
     ],
   },
   {
@@ -329,6 +339,8 @@ const catalogs: Array<{
       "MiniMax Pay-as-you-go",
       "MiniMax Pay-as-you-go en",
       "OpenKodo",
+      "Vercel Token Pass",
+      "OpenDesign",
     ],
   },
   {
@@ -376,6 +388,7 @@ const catalogs: Array<{
       "MiniMax Pay-as-you-go",
       "MiniMax Pay-as-you-go en",
       "OpenKodo",
+      "OpenDesign",
     ],
   },
   {
@@ -424,6 +437,8 @@ const catalogs: Array<{
       "MiniMax Pay-as-you-go",
       "MiniMax Pay-as-you-go en",
       "OpenKodo",
+      "Vercel Token Pass",
+      "OpenDesign",
     ],
   },
 ];

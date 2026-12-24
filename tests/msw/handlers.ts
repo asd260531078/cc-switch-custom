@@ -161,7 +161,7 @@ export const handlers = [
 
     const newId = provider.id ?? `mock-${Date.now()}`;
     addProvider(app, { ...provider, id: newId });
-    return success(true);
+    return success({ clientConfigChanged: false });
   }),
 
   // 编辑器显示：测试里没有真实的 live 文件，关键字段直接取这一行（等于切到它之后的
@@ -182,13 +182,13 @@ export const handlers = [
       app: AppId;
     }>(request);
     updateProvider(app, provider);
-    return success(true);
+    return success({ clientConfigChanged: false });
   }),
 
   http.post(`${TAURI_ENDPOINT}/delete_provider`, async ({ request }) => {
     const { id, app } = await withJson<{ id: string; app: AppId }>(request);
     deleteProvider(app, id);
-    return success(true);
+    return success({ clientConfigChanged: false });
   }),
 
   http.post(`${TAURI_ENDPOINT}/add_provider_to_live_config`, () =>
@@ -289,6 +289,8 @@ export const handlers = [
 
   // Skills / 用量：新加的只读或重投影命令，测试里默认都成功
   http.post(`${TAURI_ENDPOINT}/resync_skills_to_apps`, () => success([])),
+  http.post(`${TAURI_ENDPOINT}/get_missing_skills`, () => success([])),
+  http.post(`${TAURI_ENDPOINT}/remove_missing_skills`, () => success([])),
   http.post(`${TAURI_ENDPOINT}/get_cc_switch_skills_dir`, () =>
     success("/home/test/.cc-switch/skills"),
   ),
@@ -441,6 +443,10 @@ export const handlers = [
   ),
 
   http.post(`${TAURI_ENDPOINT}/set_proxy_stack_member`, () => success(null)),
+
+  http.post(`${TAURI_ENDPOINT}/set_proxy_stack_role_bindings`, () =>
+    success(null),
+  ),
 
   http.post(`${TAURI_ENDPOINT}/codex_forces_multi_agent_v2`, () =>
     success(false),
@@ -602,6 +608,14 @@ export const handlers = [
       installPath: null,
     }),
   ),
+  http.post(`${TAURI_ENDPOINT}/get_opencode_desktop_status`, () =>
+    success({
+      supported: true,
+      installed: false,
+      version: null,
+      installPath: null,
+    }),
+  ),
   http.post(`${TAURI_ENDPOINT}/get_hermes_memory`, async ({ request }) => {
     const { kind } = await withJson<{ kind: string }>(request);
     return success(kind === "user" ? "user profile" : "agent notes");
@@ -715,4 +729,12 @@ export const handlers = [
       domain: null,
     }),
   ),
+  http.post(`${TAURI_ENDPOINT}/get_desktop_app_status`, () =>
+    success({
+      supported: false,
+      installed: false,
+      running: false,
+    }),
+  ),
+  http.post(`${TAURI_ENDPOINT}/restart_desktop_app`, () => success(null)),
 ];

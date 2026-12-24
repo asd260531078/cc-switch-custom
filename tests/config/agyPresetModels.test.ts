@@ -50,15 +50,12 @@ describe("Antigravity preset models", () => {
       "SSSAiCode",
       "DMXAPI",
       "MyToken API",
+      "Qiniu",
+      "SudoCode.us",
+      "Gemini API",
     ]) {
       expect(modelsFor(name), name).toEqual(standard);
     }
-    expect(modelsFor("Qiniu")).toEqual([
-      "gemini-4-hydrogen",
-      "gemini-4-carbon",
-      "gemini-4-argon",
-    ]);
-    expect(modelsFor("SudoCode.us")).toEqual([...standard, "gemini-4-argon"]);
   });
 
   // agyGemini4Models.json 由后端测试 gemini_4_options_match_shared_fixture 生成

@@ -130,7 +130,7 @@ ccswitch://v1/import?resource=provider&app=claude&name=Example%20AI&endpoint=htt
 | `endpoint` | 接口地址。可以用英文逗号分隔多个，第一个是主地址，其余加进「端点候选」供用户测速切换 |
 | `apiKey` | API Key。URL 参数和 `config` 里都有时，以 URL 参数为准 |
 | `apiFormat` | 接口格式，见上表。不写用应用的默认格式 |
-| `model` | 默认模型。Claude Code 用原版 Claude 模型时留空；Codex 不写会用 `gpt-5-codex`，Grok Build 不写会用 `grok-4.5`；Pi、MiniMax Code、Kimi Code、DeepSeek Harness、Oh My Pi、GitHub Copilot CLI、WorkBuddy、ZCode 必填 |
+| `model` | 默认模型。Claude Code 用原版 Claude 模型时留空；Codex 不写会用 `gpt-5-codex`，Grok Build 不写会用 `grok-4.7`；Pi、MiniMax Code、Kimi Code、DeepSeek Harness、Oh My Pi、GitHub Copilot CLI、WorkBuddy、ZCode 必填 |
 | `models` / `modelsJson` | 逗号分隔的模型 ID 或 JSON 字符串数组。ID 含逗号时用后者。Codex 也可读取内嵌的 `modelCatalog.models`。 |
 | `haikuModel` / `sonnetModel` / `opusModel` / `fableModel` | 仅 Claude Code、Claude Desktop：四档模型别名对应的真实模型名，非原生模型才需要（定制版 v4.0.5201 和官方 v4.0.52 起支持 `fableModel`，更早的版本会忽略它） |
 | `homepage` | 官网。不写时从地址推断（去掉 `api.` 前缀） |
