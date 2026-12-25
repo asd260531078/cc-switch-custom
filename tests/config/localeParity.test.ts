@@ -69,11 +69,7 @@ describe("locale parity", () => {
 
   // The check above uses English as the reference, so an emptied English
   // string would slip through it. These placeholders are empty on purpose.
-  const intentionallyEmpty = new Set([
-    "providerForm.modelPlaceholder",
-    "providerForm.smallModelPlaceholder",
-    "providerForm.haikuModelPlaceholder",
-  ]);
+  const intentionallyEmpty = new Set(["providerForm.modelPlaceholder"]);
   it("keeps every English string non-empty", () => {
     expect(
       [...reference]
@@ -89,6 +85,32 @@ describe("locale parity", () => {
   const all = [["en", en] as const, ...locales].map(
     ([name, tree]) => [name, flattenStrings(tree)] as const,
   );
+  it.each(all)(
+    "keeps custom import and update text without promotions in %s",
+    (_name, strings) => {
+      for (const key of [
+        "deeplink.models",
+        "deeplink.defaultModel",
+        "deeplink.importOnly",
+        "deeplink.importAndSwitch",
+        "deeplink.importAndEnablePi",
+        "deeplink.desktopImportHint",
+        "deeplink.piImportHint",
+        "providerIcon.logoUrl",
+        "providerIcon.logoUrlInvalid",
+        "providerIcon.logoUrlHint",
+        "dbUpgrade.incompatibleDescription",
+        "settings.github",
+        "settings.releaseNotes",
+      ]) {
+        expect(strings.get(key)?.trim(), key).toBeTruthy();
+      }
+      for (const key of ["starPrompt", "starOnGithub", "officialWebsite"]) {
+        expect(strings.has(`settings.${key}`), key).toBe(false);
+      }
+    },
+  );
+
   it.each(locales)("uses only known interpolation variables in %s", (name) => {
     const own = all.find(([n]) => n === name)![1];
     const unknown: string[] = [];

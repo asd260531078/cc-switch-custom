@@ -28,7 +28,7 @@
 
 </div>
 
-Bu deponun `4.0.6101` sürümü, resmî `v4.0.61` kararlı sürümünü temel alır. Değişiklikler ve veritabanı yükseltme adımları için [sürüm notlarına](docs/release-notes/v4.0.6101-zh.md) bakın. Windows x64 ve macOS Universal kurulum paketlerini [bu deponun sürümler sayfasından](https://github.com/asd260531078/cc-switch-custom/releases/latest) indirebilirsiniz. Aşağıdaki Homebrew ve Linux kurulum adımları resmî dağıtım içindir.
+Bu deponun `4.0.6201` sürümü, resmî `v4.0.62` kararlı sürümünü temel alır. Değişiklikler ve veritabanı yükseltme adımları için [sürüm notlarına](docs/release-notes/v4.0.6201-zh.md) bakın. Windows x64 ve macOS Universal kurulum paketlerini [bu deponun sürümler sayfasından](https://github.com/asd260531078/cc-switch-custom/releases/latest) indirebilirsiniz. Aşağıdaki Homebrew ve Linux kurulum adımları resmî dağıtım içindir.
 
 ## Neden CC Switch?
 
@@ -212,7 +212,7 @@ Sağlayıcı yönetimi, MCP/İstemler/Skills, yerel yönlendirme ve yük devri v
 
 - **Kullanım panosu** — Yerel yönlendirme olmadan çalışır: varsayılan olarak her aracın yerel oturum günlüklerini otomatik tarar ve istekleri, token'ları, önbellek isabet oranını, çıktı hızını ve harcamayı sağlayıcı ve model bazında; trend grafikleri, tüm yılı kapsayan ısı haritası ve istek başına günlüklerle izler
 - **Kotalar ve bakiyeler** — Sağlayıcı kartları ve tepsi, kalanı ve sıfırlanma geri sayımını gösterir, ör. "5h 94% left": resmi abonelik kotaları (Claude, ChatGPT, Gemini, SuperGrok), Coding Plan 5 saatlik / haftalık / aylık kotaları (Kimi, Zhipu GLM, MiniMax, Volcengine Ark vb.) ve hesap bakiyeleri (DeepSeek, OpenRouter, SiliconFlow vb.); bazıları önce sağlayıcı kartındaki "Kullanım sorgusunu yapılandırma" ile açılmalıdır, diğer sağlayıcılar için özel bir kullanım betiği yazabilirsiniz. ChatGPT abonelikleri ayrıca kalan limit sıfırlamalarını ve Codex Credits bakiyesini gösterir
-- **Özel fiyatlandırma** — Model başına fiyat belirleyin veya models.dev'den içe aktarın
+- **Özel fiyatlandırma** — Model başına fiyat belirleyin veya models.dev veya modelinfo.dev'den içe aktarın
 
 ### Oturum Yöneticisi ve Çalışma Alanı
 
@@ -225,7 +225,7 @@ Sağlayıcı yönetimi, MCP/İstemler/Skills, yerel yönlendirme ve yük devri v
 
 - **Bulut eşitleme** — WebDAV (Jianguoyun, Nextcloud, Synology NAS vb.) veya S3 uyumlu depolama (AWS S3, Cloudflare R2, Alibaba Cloud OSS, Tencent Cloud COS vb.) üzerinden cihazlar arasında eşitleyin; CC Switch yapılandırma dizinini Dropbox, OneDrive veya iCloud gibi bir bulut sürücü klasörüne de koyabilirsiniz
 - **CLI araç yönetimi** — Kenar çubuğundaki "Uygulamalar" sayfasında Claude Code ve Codex gibi komut satırı araçlarının mevcut ve en son sürümlerini görün, tek tıkla kurun, yükseltin veya tümünü yükseltin ve yinelenen kurulumları teşhis edin; Windows'ta WSL içindeki araçları da yönetebilir (bkz. SSS)
-- **Deep Link** (`ccswitch://`) — Bir bağlantıyla tek tıkta sağlayıcıları, MCP sunucularını ve istemleri içe aktarın ya da skill depoları ekleyin; bağlantıları [çevrimiçi oluşturucu](https://ccswitch.io/deplink.html) ile oluşturun; içe aktarma düğmesi isteyen site sahipleri [entegrasyon kılavuzunu](https://github.com/farion1231/cc-switch/blob/main/docs/guides/deeplink-site-integration-guide-en.md) izleyebilir
+- **Deep Link** (`ccswitch://`) — Bir bağlantıyla tek tıkta sağlayıcıları, MCP sunucularını ve istemleri içe aktarın ya da skill depoları ekleyin; bağlantıları [çevrimiçi oluşturucu](https://ccswitch.io/deplink.html) ile oluşturun; içe aktarma düğmesi isteyen site sahipleri [entegrasyon kılavuzunu](docs/guides/deeplink-site-integration-guide-en.md) izleyebilir
 - **Yerleşik yardımcı araçlar** — Claude Code'un ilk çalıştırma onayını atlayın, yapay zeka atıfını gizleyin, VS Code Claude Code uzantısının CC Switch'in sağlayıcı geçişlerini izlemesini sağlayın ve daha fazlası
 - Koyu / Açık / Sistem teması, otomatik başlatma, otomatik güncelleyici, atomik yazma, otomatik yedekler (her yedeğin nerede olduğunu ve ne kadar yer kapladığını "Ayarlar → Veri"de görün), i18n (Basitleştirilmiş Çince, Geleneksel Çince, İngilizce, Japonca, Korece, Türkçe, Rusça, Almanca)
 
@@ -268,7 +268,7 @@ Claude Code etkilenmez: birleştirilmiş modellerdeki değişiklikler hemen geç
 <details>
 <summary><strong>Sağlayıcı değiştirmek eklentilerimi, hook'larımı veya diğer ayarlarımı değiştirir mi?</strong></summary>
 
-Hayır. Claude Code, Codex, Gemini CLI, Grok Build veya Antigravity için sağlayıcı değiştirdiğinizde CC Switch yapılandırma dosyasında yalnızca **anahtar alanları** değiştirir: uç nokta, anahtar, model adı ve API protokolü (ayrıca Codex için akıl yürütme düzeyi ve Gemini CLI için kimlik doğrulama yöntemi) ile sağlayıcıya ait birkaç uyumluluk seçeneği (ör. Claude Code'un "Artifact Aracını Devre Dışı Bırak" seçeneği ve bağlam penceresi). Eklentiler, hook'lar, izinler, MCP, kendi eklediğiniz ortam değişkenleri, yorumlar ve biçimlendirme olduğu gibi kalır ve her sağlayıcı için geçerlidir.
+Hayır. Claude Code, Codex, Gemini CLI, Grok Build veya Antigravity için sağlayıcı değiştirdiğinizde CC Switch yapılandırma dosyasında yalnızca **anahtar alanları** değiştirir: uç nokta, anahtar, model adı ve API protokolü (ayrıca Codex için akıl yürütme düzeyi ve Gemini CLI için kimlik doğrulama yöntemi) ile sağlayıcıya ait birkaç uyumluluk seçeneği (ör. Claude Code'un bağlam penceresi). Eklentiler, hook'lar, izinler, MCP, kendi eklediğiniz ortam değişkenleri, yorumlar ve biçimlendirme olduğu gibi kalır ve her sağlayıcı için geçerlidir.
 
 Bu ortak ayarları aracın kendisinde veya yapılandırma dosyasını elle düzenleyerek değiştirebilirsiniz. CC Switch'te de herhangi bir sağlayıcıyı düzenleyebilirsiniz: düzenleyici "bu sağlayıcıya geçtikten sonra yapılandırma dosyasının nasıl görüneceğini" gösterir. Kaydettiğinizde anahtar alanlar o sağlayıcıda saklanır, diğer tüm değişiklikler ise yapılandırma dosyasına yazılır ve her sağlayıcı için geçerli olur.
 

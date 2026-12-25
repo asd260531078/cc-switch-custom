@@ -5,11 +5,24 @@
 - 本项目仓库：[asd260531078/cc-switch-custom](https://github.com/asd260531078/cc-switch-custom)。`origin` 用于本项目上传；官方仓库为 `farion1231/cc-switch`，同步时按官方标签抓取并核实，不将其作为推送目标。
 - 仓库初始化时仅有 Apache 2.0 许可证，其[原始记录](https://github.com/asd260531078/cc-switch-custom/blob/186fdb999d30a77aa95106bd05f7e5758004299c/LICENSE)保留在 Git 历史中；合入官方源码后，根目录 `LICENSE` 沿用官方 MIT 及原版权声明。
 - 上游唯一基线：[farion1231/cc-switch](https://github.com/farion1231/cc-switch)。本地起点为官方 `v3.20.2` / `f3b18df12007d0fd79fd8ad8d310880664015197`，分支 `codex/fix-claude-desktop-deeplink`。
-- 当前源码合入官方正式版 `v4.0.61` / `2773c2fee01245384f3eafdd8cf0339f2baf7248`，定制版本为 `4.0.6101`。[本版更新说明](release-notes/v4.0.6101-zh.md) · [当前公开的定制安装包](https://github.com/asd260531078/cc-switch-custom/releases/latest)
+- 当前源码合入官方正式版 `v4.0.62` / `bca0bb63986be5d99b1de4229e5a1ae3f73fe8ba`，定制版本为 `4.0.6201`。[本版更新说明](release-notes/v4.0.6201-zh.md) · [当前公开的定制安装包](https://github.com/asd260531078/cc-switch-custom/releases/latest)
 - 官方优先、定制最小化：保留目录、接口、配置与业务行为；优先复用官方能力，不做无关重构、格式化或依赖升级。按功能维护可独立撤销的差异。
 - 每次修复或同步前重新检查最新稳定版、相关提交和 PR 状态，区分已发布、已合并、未合并。先验证需求、配置和数据兼容，再让官方接管；部分覆盖时只保留未覆盖部分。不能因名称相同或发生冲突就删掉必要行为。
 - 冲突逐项按功能解决，不整文件覆盖。涉及实际用户数据时先备份并明确迁移、回滚。同步后更新本表、删除失效兼容代码，再执行对应回归；不保证未经验证的未来版本兼容。
 - 历史版本的上传与构建发布授权只适用于对应发布任务；本次官方同步不自动授权推送、发布、安装或改动真实用户配置。
+
+## UPSTREAM-4.0.62 Codex 会话保存、用量估算与 OpenCode 新地址
+
+从定制版 v4.0.6101（`4b0c4187`）合入官方 v4.0.62 的 35 个提交，四处版本统一为 `4.0.6201`。Codex 历史迁移保留 UUID 独立备份目录，优先原地更新，保护运行中的追加写入。聚合压缩可回退到新选模型，直连保存保留推理强度，官方卡保留所选模型与统一历史下的 WebSocket 偏好。同步 Gemini Native 工具按需加载和地址修复、Claude 5.6 路由目录、统一供应商添加按钮、Kimi 托盘额度、Qoder 账号菜单、Antigravity 额度提示及 Windows NVM 2.x 识别。
+
+一次性 Node 脚本实际加载 `4b0c4187`、官方 `v4.0.62` 和合并后源码的预设与表单编号映射，另以官方 `v4.0.61` 核对字段变化。19 个应用共用 18 套目录（Antigravity 复用 Gemini）。合并前后均为 **2,139 项**，名称、数组下标和选择编号逐项一致，新增、删除、移位均为 0。2,125 项配置未变，11 套目录的 14 项原位更新（OpenCode Go 11 项、Zen 3 项），全部与官方配置一致。另有 **2 个通用模板**，三版名称、位置、类型编号与配置完全一致。
+
+- Claude Code、Codex、WorkBuddy 各更新 Go 和 Zen，OpenCode、Pi、Oh My Pi、MiniMax Code、DeepSeek Harness、Kimi Code、GitHub Copilot CLI、Qoder 各更新 Go。Claude Code 新地址配套使用 `ANTHROPIC_AUTH_TOKEN`。Desktop 的 Go 已使用新地址，目录没有 Zen，150 项均未变。新旧 Go 地址继续识别套餐，Zen 不套用 Go 额度或峰谷规则。
+- 官方 1,978 项均有同名条目，其中 1,976 项配置一致。Codex 与 WorkBuddy 各有 1 个同名 Gemini 保留定制，另有 161 个定制独有条目。按应用与名称匹配官方目录时，77 项下标相同，199 项选择编号相同。定制编号以旧版为准。19 个应用的可见分组和顺序均未改变，保留自定义配置、Token-AI、MX-AI、MyToken API（十方）置顶、十方搜索、隐藏规则和官方 API Key 模板。
+
+保留 Desktop 默认模型置顶、多模型稳定路由编号、Desktop/Pi 仅导入与显式启用、Pi 独立 UUID 与原始模型 ID、Codex API Key 模板与官方登录兼容、终端内联表、任意用量脚本显式启用、Anthropic 精确主机名判断。网站 Logo 继续使用独立缓存与公网 HTTPS 逐跳校验，移除无用的 Tauri 资源协议时保留图片解码依赖。八语保留定制导入、Logo 和升级提示，关于页无官方推广，八份 README 无赞助入口。打包主页、更新源和签名公钥不变。CI 保留路径筛选与原任务超时，后端 PR 单独并行执行 Windows Clippy，macOS 测试不再开启增量编译。
+
+SQLite schema 仍为 31，无结构迁移。仅用 `INSERT OR IGNORE` 为 `kimi-k3.2-flash` 和 `k3.2-flash` 补缺，保留自定义价格和原始大小写精确查价优先的回退逻辑。同步 Codex Ultrafast 计价、Claude Code 和 Codex 扣除首字等待的估速及历史思考强度展示。回退标签为 `backup/before-upstream-v4.0.62-20261225`（`4b0c4187`）。[本版更新与回退说明](release-notes/v4.0.6201-zh.md)
 
 ## UPSTREAM-4.0.61 聚合档位绑定、桌面重启与峰谷计价
 
@@ -245,7 +258,7 @@ Desktop 弹窗的“只导入”总是提交 `enabled=false`，即使链接写�
 
 本地验证（2026-09-11）：旧模板被新增断言复现为失败，修改后 12 项深链集成、45 项深链单元及 117 项 Codex 配置单元测试通过，格式和 Clippy 检查通过。集成测试覆盖 URL/内嵌配置、启用/保存、保留登录开/关共 8 个组合及切换回填；使用隔离目录与虚拟凭据。Windows 实机安装及真实上游调用不属于这些测试。
 
-上游 `v3.20.2` 已包含运行时凭据注入与官方登录保留逻辑，但深链模板仍为 `true`。上游修正导入模板并通过上述回归后可撤销本项；撤销只恢复模板，不删除供应商或用户配置。对应测试位于 `src-tauri/tests/deeplink_import.rs`。
+上游 `v3.20.2` 已包含运行时凭据注入与官方登录保留逻辑，但深链模板仍为 `true`。上游修正导入模板并通过上述回归后可撤销本项；撤销只恢复模板，不删除供应商或用户配置。对应测试位于 `src-tauri/tests/integration/deeplink_import.rs`。
 
 ## PROVIDER-PRESET-1：各应用官方 API 预设与默认顺序
 
@@ -265,21 +278,21 @@ Claude Code、Claude Desktop、Codex、Grok Build、OpenCode、OpenClaw、Hermes
 
 ## REPO-DOC-1：移除仓库赞助宣传
 
-按本项目展示要求，删除四种语言 README 的完整赞助区（横幅、广告表、优惠及招募链接），并删除 `.github/FUNDING.yml` 中的 GitHub Sponsor 入口。此项仅调整仓库展示，应用供应商预设、共用素材及官方 MIT 版权声明保留。
+按本项目展示要求，删除八种语言 README 的完整赞助区（横幅、广告表、优惠及招募链接），并删除 `.github/FUNDING.yml` 中的 GitHub Sponsor 入口。此项仅调整仓库展示，应用供应商预设、共用素材及官方 MIT 版权声明保留。
 
-没有对应上游缺陷，这是本项目的展示偏好。同步官方时检查 README 和 FUNDING，避免重新引入赞助入口；用户恢复展示，或官方已移除相同内容时，可撤销对应定制差异。验证四种语言的相邻章节和链接结构、赞助入口残留以及代码目录无改动，无需运行应用测试。
+没有对应上游缺陷，这是本项目的展示偏好。同步官方时检查 README 和 FUNDING，避免重新引入赞助入口；用户恢复展示，或官方已移除相同内容时，可撤销对应定制差异。验证八种语言的相邻章节和链接结构、赞助入口残留以及代码目录无改动，无需运行应用测试。
 
 ## ABOUT-1：关于页不展示官方推广入口
 
-“设置 → 关于”的版本卡片不显示指向 `farion1231/cc-switch` 的 Star 请求，也不显示指向 `ccswitch.io` 的“官方网站”按钮；四种语言中对应的无用文案一并移除。保留指向本项目仓库的 GitHub 按钮、更新日志和本项目更新通道。
+“设置 → 关于”的版本卡片不显示指向 `farion1231/cc-switch` 的 Star 请求，也不显示指向 `ccswitch.io` 的“官方网站”按钮；八种语言中对应的无用文案一并移除。保留指向本项目仓库的 GitHub 按钮、更新日志和本项目更新通道。
 
-这是本项目长期展示约定。以后同步官方更新时检查 `src/components/settings/AboutSection.tsx` 和四种语言的 `settings.starPrompt`、`settings.officialWebsite`，不要把这两个入口带回定制版。
+这是本项目长期展示约定。以后同步官方更新时检查 `src/components/settings/AboutSection.tsx` 和八种语言的 `settings.starPrompt`、`settings.officialWebsite`，不要把这两个入口带回定制版。
 
 ## CI-COST-1：按改动范围运行检查
 
 `.github/workflows/ci.yml` 对 main 推送和 PR 使用相同的文件范围筛选：前端源码、测试和依赖变动执行前端检查；`src-tauri/**`、Rust 工具链及 Cargo 配置变动执行 Linux、Windows、macOS 后端检查和 Windows/WSL2 原子写入契约和 Hermes WAL 读取检查。WSL2 契约复用 Windows 后端任务的测试二进制。main 推送比较推送前后的提交，覆盖一次推送中的全部提交。修改 CI 工作流本身执行全部检查；仅 README 改动时单独检查多语言一致性，其他纯文档及无关工作流变动只检测文件范围。需要完整验证时，在 Actions 的 CI 页面使用 Run workflow。
 
-WSL2 完整套件曾连续 10 次运行到 90 分钟上限，取消每日调度，保留 `.github/workflows/wsl2-nightly.yml` 的历史路径，显示名改为 `WSL2 Full Suite (Manual)`，仅供手动诊断；同一分支的新运行会取消旧运行。此项只消除自动重复消耗，没有修复完整套件超时。前端检查任务及两个 jsdom 测试分片均设 15 分钟上限，常规后端检查上限 45 分钟，CI gate 汇总成功/跳过结果；正式 Windows/macOS 发布、签名和更新元数据流程保持原有行为。
+WSL2 完整套件曾连续 10 次运行到 90 分钟上限，取消每日调度，保留 `.github/workflows/wsl2-nightly.yml` 的历史路径，显示名改为 `WSL2 Full Suite (Manual)`，仅供手动诊断；同一分支的新运行会取消旧运行。此项只消除自动重复消耗，没有修复完整套件超时。前端检查任务及两个 jsdom 测试分片均设 15 分钟上限，常规后端检查上限 45 分钟，后端 PR 的 Windows Clippy 并行任务上限 30 分钟，CI gate 汇总成功/跳过结果；正式 Windows/macOS 发布、签名和更新元数据流程保持原有行为。
 
 以后同步官方工作流时保留以上触发策略；只有完整 WSL2 套件恢复稳定、且维护者决定恢复定时检查时再增加调度。验证使用工作流语法检查及文件范围样例，无需为触发条件修改重新构建应用；GitHub 实际执行仍须在推送后核验。
 
@@ -299,7 +312,7 @@ Tauri 更新地址、公钥、About 发布说明、手动更新及数据库版�
 
 ## Claude Desktop 导入验证与撤销
 
-行为回归位于 `src-tauri/src/deeplink/tests.rs`、`src-tauri/tests/deeplink_import.rs`、`tests/components/DeepLinkImportDialog.test.tsx`、`tests/utils/deepLinkConfigPreview.test.ts`。复用原有 Desktop 配置与模型建议测试；测试只使用内存数据库、隔离 home 和虚拟凭据。
+行为回归位于 `src-tauri/src/deeplink/tests.rs`、`src-tauri/tests/integration/deeplink_import.rs`、`tests/components/DeepLinkImportDialog.test.tsx`、`tests/utils/deepLinkConfigPreview.test.ts`。复用原有 Desktop 配置与模型建议测试；测试只使用内存数据库、隔离 home 和虚拟凭据。
 
 2026-09-11 本地验证结果：
 

@@ -27,7 +27,7 @@ enum CodingPlanProvider {
     Volcengine,
     /// OpenCode Go（$10/月订阅，美元额度三时间窗口）。base_url 分两个入口：
     /// `https://opencode.ai/inference/go/anthropic`（Anthropic 端，现行文档地址）
-    /// 与 `https://opencode.ai/zen/go`（旧入口），OpenAI Chat 端在各自后面加 `/v1`。
+    /// 与 `https://opencode.ai/zen/go`（旧入口），OpenAI Chat 端分别是 `/inference/go/openai/v1` 与 `/zen/go/v1`。
     OpencodeGo,
     /// Command Code（Claude 使用 `/provider`，Codex 使用 `/provider/v1`）。
     CommandCode,
@@ -860,10 +860,10 @@ fn parse_opencode_go_tiers(body: &serde_json::Value) -> Vec<QuotaTier> {
 async fn query_opencode_go(api_key: &str) -> Result<SubscriptionQuota, String> {
     let client = crate::proxy::http_client::get();
 
-    // 用量端点只认 `Authorization: Bearer`——与推理侧 /messages 只认
+    // 用量端点只认 `Authorization: Bearer`，与旧推理入口 /zen/go 只认
     // x-api-key 正好相反，不能互换。
     let request = client
-        .get("https://opencode.ai/zen/go/v1/usage")
+        .get("https://opencode.ai/inference/go/v1/usage")
         .header("Authorization", format!("Bearer {api_key}"))
         .header("Accept", "application/json")
         .timeout(std::time::Duration::from_secs(15));
@@ -2725,9 +2725,11 @@ mod tests {
 
     #[test]
     fn opencode_go_detects_current_and_legacy_bases_but_not_zen() {
-        // Claude Desktop 预设 base 是 /inference/go/anthropic，Codex/OpenCode/Pi
-        // 是 /inference/go/v1；旧入口 /zen/go[/v1] 仍可用，也要命中；Zen 按量版
-        // （/zen/v1）无用量 API，不得命中。
+        // Claude 和 OpenAI 两套 Go 新入口与已保存的旧地址都应命中，Zen 按量版除外。
+        assert!(matches!(
+            detect_provider("https://opencode.ai/inference/go/openai/v1"),
+            Some(CodingPlanProvider::OpencodeGo)
+        ));
         assert!(matches!(
             detect_provider("https://opencode.ai/inference/go/anthropic"),
             Some(CodingPlanProvider::OpencodeGo)
@@ -2745,6 +2747,8 @@ mod tests {
             Some(CodingPlanProvider::OpencodeGo)
         ));
         assert!(detect_provider("https://opencode.ai/zen/v1").is_none());
+        assert!(detect_provider("https://opencode.ai/inference/anthropic").is_none());
+        assert!(detect_provider("https://opencode.ai/inference/openai/v1").is_none());
         assert!(detect_provider("https://opencode.ai/inference/v1").is_none());
     }
 

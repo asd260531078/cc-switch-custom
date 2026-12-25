@@ -1,0 +1,61 @@
+{
+  "version": "4.0.6201",
+  "items": [
+    {
+      "type": "fix",
+      "zh": "修复 Codex 运行中迁移历史后，重启丢失新对话的问题",
+      "zh-TW": "修正 Codex 執行中移轉記錄後，重新啟動遺失新對話的問題",
+      "en": "Fixed new chats disappearing on restart after migrating history while Codex was running",
+      "ja": "Codex 起動中の履歴移行後に再起動すると新しい会話が消える問題を修正"
+    },
+    {
+      "type": "fix",
+      "zh": "Codex 聚合压缩遇到不可用的旧模型时会改用新选的模型",
+      "zh-TW": "Codex 彙整模式壓縮記錄時，舊模型無法使用就改用新選的模型",
+      "en": "Codex switches to your new model for compaction if the old aggregation model is unavailable",
+      "ja": "Codex 集約モードで旧モデルが使えない場合は新しく選んだモデルで履歴を圧縮"
+    },
+    {
+      "type": "fix",
+      "zh": "保存当前直连的 Codex 供应商时保留推理强度",
+      "zh-TW": "儲存目前直連的 Codex 供應商時保留推理強度",
+      "en": "Saving the active Codex provider in direct mode keeps your reasoning effort setting",
+      "ja": "Codex の直接接続で使用中のプロバイダーを保存しても推論強度を維持"
+    },
+    {
+      "type": "improve",
+      "zh": "Claude Code 和 Codex 有首字计时的记录可扣除等待时间估速",
+      "zh-TW": "Claude Code 和 Codex 有首字計時的記錄可扣除等待時間估速",
+      "en": "Claude Code and Codex speed estimates exclude the wait for the first token when available",
+      "ja": "Claude Code と Codex で初回トークンの待ち時間が分かる場合は除いて速度を推定"
+    },
+    {
+      "type": "new",
+      "zh": "标出 Ultrafast 并补齐 Kimi K3.2 Flash 价格",
+      "zh-TW": "標示 Ultrafast 並補齊 Kimi K3.2 Flash 價格",
+      "en": "Usage marks Codex Ultrafast requests and adds Kimi K3.2 Flash pricing",
+      "ja": "使用量画面で Codex Ultrafast を区別し、Kimi K3.2 Flash の単価を追加"
+    },
+    {
+      "type": "fix",
+      "zh": "Claude Code 与 Desktop 路由能正确识别 Claude 5.6",
+      "zh-TW": "Claude Code 與 Desktop 路由能正確識別 Claude 5.6",
+      "en": "Claude Code and Desktop now recognize Claude 5.6 models correctly in routing mode",
+      "ja": "Claude Code と Desktop のルーティングで Claude 5.6 を正しく認識"
+    },
+    {
+      "type": "improve",
+      "zh": "OpenCode Go 和 Zen 预设换用新地址，原预设编号不变",
+      "zh-TW": "OpenCode Go 和 Zen 預設改用新位址，原預設編號不變",
+      "en": "OpenCode Go and Zen presets use new endpoints and keep their existing selection IDs",
+      "ja": "OpenCode Go と Zen の選択番号はそのままに接続先を更新"
+    },
+    {
+      "type": "new",
+      "zh": "托盘可查看 Kimi 官方账号最近一次查询的额度",
+      "zh-TW": "系統匣可查看 Kimi 官方帳號最近一次查詢的額度",
+      "en": "The tray shows the last known quota for official Kimi accounts",
+      "ja": "トレイで Kimi 公式アカウントの前回取得した残量を確認可能に"
+    }
+  ]
+}
