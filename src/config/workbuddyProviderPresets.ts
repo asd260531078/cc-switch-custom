@@ -198,15 +198,19 @@ const legacyPiCount = 132;
 // Keep the later Pi rows at their v4.0.6201 IDs when adding Chat presets.
 const legacyChatCount = 77;
 
+// A site switching Pi to Chat must keep its existing WorkBuddy slot.
+const chatNames = new Set(workbuddyChatPresets.map((preset) => preset.name));
+const fromPi = (preset: PiProviderPreset) => !chatNames.has(preset.name);
+
 /**
  * 能走 OpenAI Chat Completions 的预设：复用 Pi 预设的端点与模型元数据，再加上 workbuddyChatPresets
  * 里的。只取 Chat Completions 协议的预设和上面登记的，其余跳过；依赖 Pi 供应商级兼容开关的也跳过，
  * 用它的几个客户端都表达不了。WorkBuddy 全部收，ZCode 和 CodeBuddy 只取其中的赞助商。
  */
 export const chatCompletionsPresets: PiProviderPreset[] = [
-  ...piProviderPresets.slice(0, legacyPiCount),
+  ...piProviderPresets.slice(0, legacyPiCount).filter(fromPi),
   ...workbuddyChatPresets.slice(0, legacyChatCount),
-  ...piProviderPresets.slice(legacyPiCount),
+  ...piProviderPresets.slice(legacyPiCount).filter(fromPi),
   ...workbuddyChatPresets.slice(legacyChatCount),
 ].flatMap((preset) => {
   const config = preset.settingsConfig;

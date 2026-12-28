@@ -845,8 +845,9 @@ describe("PiProviderForm", () => {
     ["Token-AI", "cc-switch-token-ai", "https://tken.lol"],
     ["MX-AI", "cc-switch-mx-ai", "https://mxzzz.xyz"],
     ["MyToken API", "cc-switch-mytoken", "https://mytk.lol"],
+    ["NOVA AI", "cc-switch-nova-ai", "https://aitk.lol"],
   ])(
-    "defaults %s to OpenAI Responses and saves matching fields",
+    "saves %s with its advertised GPT protocol and model",
     async (name, providerKey, origin) => {
       const onSubmit = vi.fn().mockResolvedValue(undefined);
       render(
@@ -859,9 +860,12 @@ describe("PiProviderForm", () => {
       );
 
       fireEvent.click(screen.getByText(name, { selector: "span" }));
+      const chat = name === "MX-AI" || name === "NOVA AI";
       expect(
         document.querySelector("#pi-provider-api-select"),
-      ).toHaveTextContent("OpenAI Responses");
+      ).toHaveTextContent(
+        chat ? "OpenAI Chat Completions" : "OpenAI Responses",
+      );
       expect(screen.getByLabelText("Base URL")).toHaveValue(origin + "/v1");
       expect(screen.getByLabelText("provider.websiteUrl")).toHaveValue(origin);
       fireEvent.change(screen.getByLabelText("pi.form.credential"), {
@@ -875,10 +879,15 @@ describe("PiProviderForm", () => {
       const submitted = onSubmit.mock.calls[0][0];
       expect(submitted).toMatchObject({ providerKey, name });
       expect(JSON.parse(submitted.settingsConfig)).toMatchObject({
-        api: "openai-responses",
+        api: chat ? "openai-completions" : "openai-responses",
         baseUrl: origin + "/v1",
         apiKey: "test-responses-api-key",
-        models: [{ id: "gpt-5.6-sol", thinkingLevelMap: { max: "max" } }],
+        models: [
+          {
+            id: "gpt-6.3-astra",
+            ...(!chat && { thinkingLevelMap: { max: "max" } }),
+          },
+        ],
       });
     },
   );

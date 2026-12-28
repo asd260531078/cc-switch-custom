@@ -1,5 +1,5 @@
 import {
-  piProviderPresets,
+  piPresetsWithLegacyExtras,
   type PiPresetModel,
   type PiProviderPreset,
 } from "./piProviderPresets";
@@ -134,7 +134,7 @@ export const dshOnlyPiPresets: PiProviderPreset[] = [
   },
 ];
 
-const dshSourcePresets = [...piProviderPresets, ...dshOnlyPiPresets];
+const dshSourcePresets = piPresetsWithLegacyExtras(dshOnlyPiPresets);
 
 /** DSH's pi-ai adapter accepts these three wire protocols and native compatibility options. */
 export const dshProviderPresets: McodeProviderPreset[] =

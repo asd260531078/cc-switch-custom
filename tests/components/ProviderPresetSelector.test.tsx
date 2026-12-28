@@ -594,6 +594,8 @@ describe("ProviderPresetSelector", () => {
     ["Token-AI", "Token-AI", "token-ai"],
     ["MX-AI", "MX-AI", "mx-ai"],
     ["十方", "MyToken API", "mytoken"],
+    ["马飞", "NOVA AI", "nova-ai"],
+    ["mafei", "NOVA AI", "nova-ai"],
   ])(
     "keeps custom first and finds the pinned preset for %s",
     async (query, name, id) => {
@@ -619,11 +621,12 @@ describe("ProviderPresetSelector", () => {
               button.querySelector("span.truncate"),
           )
           .map((button) => button.getAttribute("aria-label"));
-      expect(rows().slice(0, 4)).toEqual([
+      expect(rows().slice(0, 5)).toEqual([
         "providerPreset.custom",
         "Token-AI",
         "MX-AI",
         "MyToken API",
+        "NOVA AI",
       ]);
       expect(
         within(host).getByRole("region", {

@@ -50,6 +50,7 @@ describe("Antigravity preset models", () => {
       "SSSAiCode",
       "DMXAPI",
       "MyToken API",
+      "NOVA AI",
       "Qiniu",
       "SudoCode.us",
       "Gemini API",

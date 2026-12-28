@@ -8,7 +8,7 @@
  *
  * 翻译来源：src/config/claudeProviderPresets.ts（排除 OAuth 与不兼容预设）
  */
-import { mapFeaturedPresets } from "./featuredProviderSites";
+import { featuredGptModel, mapFeaturedPresets } from "./featuredProviderSites";
 import { ProviderCategory } from "../types";
 import type { PresetTheme } from "./claudeProviderPresets";
 import type { PresetFamilyFields } from "./presetFamilies";
@@ -162,8 +162,12 @@ const featured = mapFeaturedPresets<ClaudeDesktopProviderPreset>((site) => ({
   ...site.preset,
   baseUrl: site.apiBaseUrl + "/v1",
   mode: "proxy",
-  apiFormat: "openai_responses",
-  modelRoutes: brandedRoutes("gpt-5.6-sol", "gpt-5.6-sol", "gpt-5.6-luna"),
+  apiFormat: site.gptApiFormat,
+  modelRoutes: brandedRoutes(
+    featuredGptModel.id,
+    featuredGptModel.id,
+    featuredGptModel.id,
+  ),
   endpointCandidates: [site.apiBaseUrl + "/v1"],
 }));
 
@@ -3000,4 +3004,5 @@ export const claudeDesktopProviderPresets: ClaudeDesktopProviderPreset[] = [
     partnerPromotionKey: "deeprouter",
     icon: "deeprouter",
   },
+  featured.novaAi,
 ];

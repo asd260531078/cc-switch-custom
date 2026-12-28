@@ -1,7 +1,7 @@
 /**
  * Codex 预设供应商配置模板
  */
-import { mapFeaturedPresets } from "./featuredProviderSites";
+import { featuredGptModel, mapFeaturedPresets } from "./featuredProviderSites";
 import { ProviderCategory } from "../types";
 import type {
   ClaudeApiKeyField,
@@ -250,12 +250,15 @@ const miniMaxPlanModels = (): CodexCatalogModel[] =>
 
 const featured = mapFeaturedPresets<CodexProviderPreset>((site) => ({
   ...site.preset,
-  apiFormat: "openai_responses",
+  apiFormat: site.gptApiFormat,
   auth: generateThirdPartyAuth(""),
+  ...(site.gptApiFormat === "openai_chat"
+    ? { modelCatalog: modelCatalog([featuredGptModel.id]) }
+    : {}),
   config: generateThirdPartyConfig(
     site.preset.name,
     site.apiBaseUrl + "/v1",
-    "gpt-5.6-sol",
+    featuredGptModel.id,
     { requiresOpenAiAuth: false },
   ),
   endpointCandidates: [site.apiBaseUrl + "/v1"],
@@ -5665,4 +5668,5 @@ requires_openai_auth = true`,
     partnerPromotionKey: "deeprouter",
     icon: "deeprouter",
   },
+  featured.novaAi,
 ];

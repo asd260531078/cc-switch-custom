@@ -2,7 +2,7 @@
  * Hermes Agent provider presets configuration
  * Hermes uses custom_providers array in config.yaml
  */
-import { mapFeaturedPresets } from "./featuredProviderSites";
+import { featuredGptModel, mapFeaturedPresets } from "./featuredProviderSites";
 import type { ProviderCategory } from "../types";
 import type { PresetTheme, TemplateValueConfig } from "./claudeProviderPresets";
 import type { PresetFamilyFields } from "./presetFamilies";
@@ -251,11 +251,14 @@ const featured = mapFeaturedPresets<HermesProviderPreset>((site) => ({
     name: site.key,
     base_url: site.apiBaseUrl + "/v1",
     api_key: "",
-    api_mode: "codex_responses",
-    models: [{ id: "gpt-5.6-sol", name: "GPT-5.6 Sol" }],
+    api_mode:
+      site.gptApiFormat === "openai_chat"
+        ? "chat_completions"
+        : "codex_responses",
+    models: [{ ...featuredGptModel }],
   },
   suggestedDefaults: {
-    model: { default: "gpt-5.6-sol", provider: site.key },
+    model: { default: featuredGptModel.id, provider: site.key },
   },
 }));
 
@@ -4042,4 +4045,5 @@ export const hermesProviderPresets: HermesProviderPreset[] = [
     partnerPromotionKey: "deeprouter",
     icon: "deeprouter",
   },
+  featured.novaAi,
 ];

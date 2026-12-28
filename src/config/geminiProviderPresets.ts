@@ -56,8 +56,8 @@ const featured = mapFeaturedPresets<GeminiProviderPreset>((site) => ({
   },
   baseURL: site.apiBaseUrl,
   model: site.geminiModel,
-  // MyToken lists all three in the same native Gemini group.
-  ...(site.key === "mytoken"
+  // MyToken and NOVA AI list all three in the same native Gemini group.
+  ...(site.key === "mytoken" || site.key === "nova-ai"
     ? { agyModels: ["gemini-4-hydrogen", "gemini-4-neon", "gemini-4-carbon"] }
     : {}),
   endpointCandidates: [site.apiBaseUrl],
@@ -1390,4 +1390,5 @@ export const geminiProviderPresets: GeminiProviderPreset[] = [
     partnerPromotionKey: "deeprouter",
     icon: "deeprouter",
   },
+  featured.novaAi,
 ];

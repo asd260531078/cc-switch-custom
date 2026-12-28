@@ -187,6 +187,7 @@ describe("KimiProviderForm", () => {
     { group: "thirdparty", name: "Token-AI" },
     { group: "thirdparty", name: "MX-AI" },
     { group: "thirdparty", name: "MyToken API" },
+    { group: "thirdparty", name: "NOVA AI" },
     { group: "cloud", name: "Microsoft Foundry" },
     { group: "local", name: "Ollama" },
     { group: "local", name: "LM Studio" },

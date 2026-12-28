@@ -1,4 +1,4 @@
-import { mapFeaturedPresets } from "./featuredProviderSites";
+import { featuredGptModel, mapFeaturedPresets } from "./featuredProviderSites";
 import type { ProviderCategory } from "@/types";
 import type { PresetTheme } from "./claudeProviderPresets";
 import {
@@ -319,9 +319,14 @@ const featured = mapFeaturedPresets<PiProviderPreset>((site) => ({
   settingsConfig: {
     name: site.preset.name,
     baseUrl: `${site.apiBaseUrl}/v1`,
-    api: "openai-responses",
+    api:
+      site.gptApiFormat === "openai_chat"
+        ? "openai-completions"
+        : "openai-responses",
     apiKey: "",
-    models: [piModel("openai/gpt-5.6-sol", { id: "gpt-5.6-sol" })],
+    models: [
+      piModel(`openai/${featuredGptModel.id}`, { id: featuredGptModel.id }),
+    ],
   },
 }));
 
@@ -3728,6 +3733,7 @@ const piProviderPresetDefinitions: PiProviderPreset[] = [
     partnerPromotionKey: "deeprouter",
     icon: "deeprouter",
   },
+  featured.novaAi,
 ];
 
 function materializeVerifiedThinkingProfiles(
@@ -3766,6 +3772,17 @@ function materializeVerifiedThinkingProfiles(
 export const piProviderPresets = piProviderPresetDefinitions.map(
   materializeVerifiedThinkingProfiles,
 );
+
+// DSH and Step Code had their own rows after the first 140 Pi presets.
+// Append later Pi entries after those rows to keep selection IDs stable.
+export function piPresetsWithLegacyExtras(extras: PiProviderPreset[]) {
+  const legacyCount = 140;
+  return [
+    ...piProviderPresets.slice(0, legacyCount),
+    ...extras,
+    ...piProviderPresets.slice(legacyCount),
+  ];
+}
 
 /**
  * Pi 预设键带 `cc-switch-`，是为了不遮蔽 pi-ai 的内置供应商（`groq`、`mistral`…）。

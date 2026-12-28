@@ -33,6 +33,7 @@ import _grooroute from "./grooroute.jpg";
 import _hermes from "./hermes.png";
 import _mxAi from "./mx-ai.webp";
 import _mytoken from "./mytoken.webp";
+import _novaAi from "./nova-ai.webp";
 import _tokenAi from "./token-ai.webp";
 import _huoshan from "./huoshan.png";
 import _ikuncode from "./ikuncode.jpg";
@@ -205,6 +206,7 @@ export const iconUrls: Record<string, string> = {
   hermes: _hermes,
   "mx-ai": _mxAi,
   mytoken: _mytoken,
+  "nova-ai": _novaAi,
   "token-ai": _tokenAi,
   huoshan: _huoshan,
   ikuncode: _ikuncode,

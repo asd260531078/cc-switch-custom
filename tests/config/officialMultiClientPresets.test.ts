@@ -6,7 +6,7 @@ import { isVisibleProviderPreset } from "@/config/providerPresetVisibility";
 import type { ProviderCategory } from "@/types";
 
 const officialNames = ["OpenAI", "Claude", "Gemini", "Grok"] as const;
-const featuredNames = ["Token-AI", "MX-AI", "MyToken API"] as const;
+const featuredNames = ["Token-AI", "MX-AI", "MyToken API", "NOVA AI"] as const;
 const visibleCatalogs: Array<
   Array<{
     name: string;
@@ -127,20 +127,33 @@ describe("official API-key presets for OpenCode, OpenClaw, and Hermes", () => {
     expect(hermes.settingsConfig.models?.[0]?.id).toBe("gpt-5.6-sol");
   });
 
-  it("defaults all featured sites to Responses in all three clients", () => {
+  it("uses each featured site’s GPT protocol and model in all three clients", () => {
     for (const name of featuredNames) {
+      const chat = name === "MX-AI" || name === "NOVA AI";
       const opencode = findPreset(opencodeProviderPresets, name);
-      expect(opencode.settingsConfig.npm, name).toBe("@ai-sdk/openai");
+      expect(opencode.settingsConfig.npm, name).toBe(
+        chat ? "@ai-sdk/openai-compatible" : "@ai-sdk/openai",
+      );
+      expect(Object.keys(opencode.settingsConfig.models)).toEqual([
+        "gpt-6.3-astra",
+      ]);
       expect(opencode.settingsConfig.options.baseURL, name).toMatch(/\/v1$/);
       expect(opencode.settingsConfig.options.apiKey, name).toBe("");
 
       const openclaw = findPreset(openclawProviderPresets, name);
-      expect(openclaw.settingsConfig.api, name).toBe("openai-responses");
+      expect(openclaw.settingsConfig.api, name).toBe(
+        chat ? "openai-completions" : "openai-responses",
+      );
+      expect(openclaw.settingsConfig.models?.[0]?.id).toBe("gpt-6.3-astra");
       expect(openclaw.settingsConfig.baseUrl, name).toMatch(/\/v1$/);
       expect(openclaw.settingsConfig.apiKey, name).toBe("");
 
       const hermes = findPreset(hermesProviderPresets, name);
-      expect(hermes.settingsConfig.api_mode, name).toBe("codex_responses");
+      expect(hermes.settingsConfig.api_mode, name).toBe(
+        chat ? "chat_completions" : "codex_responses",
+      );
+      expect(hermes.settingsConfig.models?.[0]?.id).toBe("gpt-6.3-astra");
+      expect(hermes.suggestedDefaults?.model?.default).toBe("gpt-6.3-astra");
       expect(hermes.settingsConfig.base_url, name).toMatch(/\/v1$/);
       expect(hermes.settingsConfig.api_key, name).toBe("");
     }

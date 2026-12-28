@@ -262,7 +262,7 @@ exports[`ProviderForm 预设新增行金标 > codex > Token-AI 1`] = `
         "OPENAI_API_KEY": "sk-golden-test",
       },
       "config": "model_provider = "custom"
-model = "gpt-5.6-sol"
+model = "gpt-6.3-astra"
 model_reasoning_effort = "high"
 
 [model_providers.custom]

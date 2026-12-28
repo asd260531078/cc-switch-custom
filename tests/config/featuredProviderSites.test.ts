@@ -65,7 +65,7 @@ function findPreset<T extends { name: string }>(presets: T[], name: string): T {
 
 describe("featured provider sites", () => {
   it.each(catalogs)(
-    "%s pins Token-AI, MX-AI and MyToken API in that order without changing preset IDs",
+    "%s pins Token-AI, MX-AI, MyToken API and NOVA AI in that order without changing preset IDs",
     (_, presets) => {
       const entries = presets.map((preset, index) => ({
         id: String(index),
@@ -77,30 +77,39 @@ describe("featured provider sites", () => {
           query: "",
           t: (key) => key,
         }).flatMap(({ row }) => row.versions);
-        expect(visible.slice(0, 3).map((entry) => entry.preset.name)).toEqual([
+        expect(visible.slice(0, 4).map((entry) => entry.preset.name)).toEqual([
           "Token-AI",
           "MX-AI",
           "MyToken API",
+          "NOVA AI",
         ]);
-        for (const entry of visible.slice(0, 3)) {
+        for (const entry of visible.slice(0, 4)) {
           expect(entry).toBe(entries[Number(entry.id)]);
+          expect(JSON.stringify(entry.preset)).not.toContain("gpt-5.6-sol");
           expect(entry.preset.category).toBe("third_party");
           expect(entry.preset.isPartner).not.toBe(true);
         }
         expect(visible.some((entry) => entry.preset.name === "PackyCode")).toBe(
           false,
         );
-        expect(
-          entries.filter(
-            ({ preset }) => preset.websiteUrl === "https://mytk.lol",
-          ),
-        ).toHaveLength(1);
-        for (const query of ["十方", "shifang", "MyToken", "mytk.lol"]) {
+        for (const [index, url, queries] of [
+          [2, "https://mytk.lol", ["十方", "shifang", "MyToken", "mytk.lol"]],
+          [
+            3,
+            "https://aitk.lol",
+            ["马飞", "马飞服务器", "mafei", "NOVA AI", "novaai", "aitk.lol"],
+          ],
+        ] as const) {
           expect(
-            getVisiblePresetRows(entries, { query, t: (key) => key }).flatMap(
-              ({ row }) => row.versions,
-            ),
-          ).toEqual([visible[2]]);
+            entries.filter(({ preset }) => preset.websiteUrl === url),
+          ).toHaveLength(1);
+          for (const query of queries) {
+            expect(
+              getVisiblePresetRows(entries, { query, t: (key) => key }).flatMap(
+                ({ row }) => row.versions,
+              ),
+            ).toEqual([visible[index]]);
+          }
         }
         const searched = getVisiblePresetRows(entries, {
           query: "MX-AI",
@@ -118,32 +127,40 @@ describe("featured provider sites", () => {
     ["Token-AI", "https://tken.lol"],
     ["MX-AI", "https://mxzzz.xyz"],
     ["MyToken API", "https://mytk.lol"],
+    ["NOVA AI", "https://aitk.lol"],
   ])(
     "%s uses the requested website origin for every app, with the appropriate API path",
     (name, origin) => {
+      const chat = name === "MX-AI" || name === "NOVA AI";
+      const format = chat ? "openai_chat" : "openai_responses";
       const site = featuredProviderSites.find(
         (item) => item.preset.name === name,
       )!;
       expect(site.apiBaseUrl).toBe(origin);
       expect(site.preset.websiteUrl).toBe(origin);
       const claudePreset = findPreset(providerPresets, name);
-      expect(claudePreset.apiFormat).toBe("openai_responses");
+      expect(claudePreset.apiFormat).toBe(format);
       const claude = claudePreset.settingsConfig as {
         env: Record<string, string>;
       };
       expect(claude.env).toMatchObject({
         ANTHROPIC_BASE_URL: origin + "/v1",
         ANTHROPIC_AUTH_TOKEN: "",
-        ANTHROPIC_MODEL: "gpt-5.6-sol",
+        ANTHROPIC_MODEL: "gpt-6.3-astra",
+        ANTHROPIC_DEFAULT_OPUS_MODEL: "gpt-6.3-astra",
+        ANTHROPIC_DEFAULT_SONNET_MODEL: "gpt-6.3-astra",
+        ANTHROPIC_DEFAULT_HAIKU_MODEL: "gpt-6.3-astra",
       });
       expect(findPreset(claudeDesktopProviderPresets, name)).toMatchObject({
         baseUrl: origin + "/v1",
         mode: "proxy",
-        apiFormat: "openai_responses",
+        modelRoutes: [{ upstreamModel: "gpt-6.3-astra" }],
+        apiFormat: format,
       });
       const codex = findPreset(codexProviderPresets, name);
-      expect(codex.apiFormat).toBe("openai_responses");
+      expect(codex.apiFormat).toBe(format);
       const codexConfig = parseToml(codex.config!) as any;
+      expect(codexConfig.model).toBe("gpt-6.3-astra");
       expect(codexConfig.model_providers.custom).toMatchObject({
         base_url: origin + "/v1",
         wire_api: "responses",
@@ -155,7 +172,9 @@ describe("featured provider sites", () => {
       expect((gemini.settingsConfig as any).env).toMatchObject({
         GOOGLE_GEMINI_BASE_URL: origin,
         GEMINI_MODEL:
-          name === "MyToken API" ? "gemini-3.8-flash" : "gemini-3.6-flash",
+          name === "MyToken API" || name === "NOVA AI"
+            ? "gemini-3.8-flash"
+            : "gemini-3.6-flash",
         GEMINI_API_KEY: "",
       });
       expect(
@@ -170,23 +189,23 @@ describe("featured provider sites", () => {
       ).toBe(origin + "/v1");
       expect(findPreset(piProviderPresets, name).settingsConfig).toMatchObject({
         baseUrl: origin + "/v1",
-        api: "openai-responses",
+        api: chat ? "openai-completions" : "openai-responses",
         apiKey: "",
-        models: [{ id: "gpt-5.6-sol" }],
+        models: [{ id: "gpt-6.3-astra" }],
       });
       expect(
         findPreset(zcodeProviderPresets, name).settingsConfig,
       ).toMatchObject({
         kind: "openai-compatible",
         options: { baseURL: origin + "/v1", apiKey: "" },
-        models: { "gpt-5.6-sol": { name: "gpt-5.6-sol" } },
+        models: { "gpt-6.3-astra": { name: "gpt-6.3-astra" } },
       });
       expect(
         findPreset(qoderProviderPresets, name).settingsConfig,
       ).toMatchObject({
-        protocol: "openai-responses",
+        protocol: chat ? "openai" : "openai-responses",
         baseUrl: origin + "/v1",
-        model: "gpt-5.6-sol",
+        model: "gpt-6.3-astra",
       });
       expect(findPreset(codebuddyProviderPresets, name).providerKey).toBe("");
       for (const settings of [
@@ -199,6 +218,9 @@ describe("featured provider sites", () => {
           apiKey: "",
         });
       }
+      expect(
+        findPreset(workbuddyProviderPresets, name).settingsConfig.models[0].id,
+      ).toBe("gpt-6.3-astra");
       const grok = parseToml(
         findPreset(grokBuildProviderPresets, name).config!,
       ) as any;

@@ -1,4 +1,4 @@
-import { featuredProviderSites } from "./featuredProviderSites";
+import { featuredGptModel, mapFeaturedPresets } from "./featuredProviderSites";
 import { providerPresets } from "./claudeProviderPresets";
 import { codexProviderPresets } from "./codexProviderPresets";
 import { hermesProviderPresets } from "./hermesProviderPresets";
@@ -136,6 +136,14 @@ const GPT_RELAYS: [name: string, baseUrl: string, modelId?: string][] = [
   ["Tu-zi", "https://api.tu-zi.com/v1"],
   ["YYLX", "https://app.yylx.io/v1"],
 ];
+
+const featured = mapFeaturedPresets<ChatPreset>((site) => ({
+  name: site.preset.name,
+  baseUrl: `${site.apiBaseUrl}/v1`,
+  models: [
+    piModel(`openai/${featuredGptModel.id}`, { id: featuredGptModel.id }),
+  ],
+}));
 
 const CHAT_PRESETS: ChatPreset[] = [
   ...GPT_RELAYS.map(([name, baseUrl, modelId]) => ({
@@ -456,11 +464,8 @@ const CHAT_PRESETS: ChatPreset[] = [
       }),
     ],
   },
-  ...featuredProviderSites.map((site) => ({
-    name: site.preset.name,
-    baseUrl: `${site.apiBaseUrl}/v1`,
-    models: [piModel("openai/gpt-5.6-sol", { id: "gpt-5.6-sol" })],
-  })),
+  ...featured.original,
+  ...featured.appended,
   // 预设选择 ID 按下标生成，新预设追加到末尾，保留已有供应商的位置。
   {
     // AICodeMirror 按产品分配密钥，Chat 使用 Codex 的 GPT 密钥。
@@ -482,6 +487,7 @@ const CHAT_PRESETS: ChatPreset[] = [
     baseUrl: "https://deeprouter.top/v1",
     models: gpt62(),
   },
+  featured.novaAi,
 ];
 
 /** 展示信息的来源，按顺序找第一个同名的 */

@@ -1,6 +1,6 @@
 import { mcodeOnlyPiPresets } from "./mcodeProviderPresets";
 import {
-  piProviderPresets,
+  piPresetsWithLegacyExtras,
   type PiApiFormat,
   type PiProviderPreset,
 } from "./piProviderPresets";
@@ -46,7 +46,7 @@ const STEPCODE_OFFICIAL_PRESET: PiProviderPreset = {
  */
 export const stepcodeProviderPresets: PiProviderPreset[] = [
   STEPCODE_OFFICIAL_PRESET,
-  ...[...piProviderPresets, ...mcodeOnlyPiPresets].filter(
+  ...piPresetsWithLegacyExtras(mcodeOnlyPiPresets).filter(
     (preset) =>
       STEPCODE_API_FORMATS.includes(preset.settingsConfig.api) &&
       preset.providerKey.trim().toLowerCase() !== "step",

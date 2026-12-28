@@ -4,7 +4,7 @@
  * 费用为标准 USD / 百万 tokens 估算，优先使用供应商公布的单价。
  * 套餐和中转参考价不包含订阅费用或账户折扣。
  */
-import { mapFeaturedPresets } from "./featuredProviderSites";
+import { featuredGptModel, mapFeaturedPresets } from "./featuredProviderSites";
 import type {
   ProviderCategory,
   OpenClawProviderConfig,
@@ -694,8 +694,11 @@ const featured = mapFeaturedPresets<OpenClawProviderPreset>((site) => ({
   settingsConfig: {
     baseUrl: site.apiBaseUrl + "/v1",
     apiKey: "",
-    api: "openai-responses",
-    models: [{ id: "gpt-5.6-sol", name: "GPT-5.6 Sol" }],
+    api:
+      site.gptApiFormat === "openai_chat"
+        ? "openai-completions"
+        : "openai-responses",
+    models: [{ ...featuredGptModel }],
   },
 }));
 
@@ -7493,4 +7496,5 @@ export const openclawProviderPresets: OpenClawProviderPreset[] = [
     partnerPromotionKey: "deeprouter",
     icon: "deeprouter",
   },
+  featured.novaAi,
 ];

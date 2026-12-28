@@ -7,6 +7,8 @@ import { grokBuildProviderPresets } from "@/config/grokBuildProviderPresets";
 import { hermesProviderPresets } from "@/config/hermesProviderPresets";
 import { openclawProviderPresets } from "@/config/openclawProviderPresets";
 import { opencodeProviderPresets } from "@/config/opencodeProviderPresets";
+import { dshProviderPresets } from "@/config/dshProviderPresets";
+import { stepcodeProviderPresets } from "@/config/stepcodeProviderPresets";
 import { mcodeProviderPresets } from "@/config/mcodeProviderPresets";
 import { codebuddyProviderPresets } from "@/config/codebuddyProviderPresets";
 import { workbuddyProviderPresets } from "@/config/workbuddyProviderPresets";
@@ -77,6 +79,7 @@ const catalogs: Array<{
       "Anthropic API",
       "LAYSO AI",
       "DeepRouter",
+      "NOVA AI",
     ],
   },
   {
@@ -129,6 +132,7 @@ const catalogs: Array<{
       "OpenDesign",
       "LAYSO AI",
       "DeepRouter",
+      "NOVA AI",
     ],
   },
   {
@@ -182,6 +186,7 @@ const catalogs: Array<{
       "OpenDesign",
       "LAYSO AI",
       "DeepRouter",
+      "NOVA AI",
     ],
   },
   {
@@ -226,6 +231,7 @@ const catalogs: Array<{
       "Gemini API",
       "LAYSO AI",
       "DeepRouter",
+      "NOVA AI",
     ],
   },
   {
@@ -259,6 +265,7 @@ const catalogs: Array<{
       "ModelGo",
       "LAYSO AI",
       "DeepRouter",
+      "NOVA AI",
     ],
   },
   {
@@ -308,6 +315,7 @@ const catalogs: Array<{
       "OpenDesign",
       "LAYSO AI",
       "DeepRouter",
+      "NOVA AI",
     ],
   },
   {
@@ -359,6 +367,7 @@ const catalogs: Array<{
       "OpenDesign",
       "LAYSO AI",
       "DeepRouter",
+      "NOVA AI",
     ],
   },
   {
@@ -409,6 +418,7 @@ const catalogs: Array<{
       "OpenDesign",
       "LAYSO AI",
       "DeepRouter",
+      "NOVA AI",
     ],
   },
   {
@@ -461,6 +471,7 @@ const catalogs: Array<{
       "OpenDesign",
       "LAYSO AI",
       "DeepRouter",
+      "NOVA AI",
     ],
   },
 ];
@@ -475,21 +486,35 @@ describe("provider preset selection IDs across upstream syncs", () => {
     expect(workbuddyProviderPresets[154].name).toBe("OpenDesign");
     expect(workbuddyProviderPresets[155].name).toBe("LAYSO AI");
     expect(workbuddyProviderPresets[156].name).toBe("DeepRouter");
+    expect(workbuddyProviderPresets[157].name).toBe("NOVA AI");
   });
 
   it("appends shared Chat presets after existing CodeBuddy and ZCode entries", () => {
     expect(codebuddyProviderPresets[4].name).toBe("Token-AI");
     expect(codebuddyProviderPresets[9].name).toBe("OpenDesign");
     expect(codebuddyProviderPresets[10].name).toBe("DeepRouter");
+    expect(codebuddyProviderPresets[56].name).toBe("LAYSO AI");
+    expect(codebuddyProviderPresets[57].name).toBe("NOVA AI");
     expect(zcodeProviderPresets[8].name).toBe("Token-AI");
     expect(zcodeProviderPresets[14].name).toBe("OpenDesign");
     expect(zcodeProviderPresets[15].name).toBe("DeepRouter");
+    expect(zcodeProviderPresets[62].name).toBe("LAYSO AI");
+    expect(zcodeProviderPresets[63].name).toBe("NOVA AI");
   });
 
   it("keeps the MCode-only OpenAI API entry before newly inherited Pi entries", () => {
     expect(
       mcodeProviderPresets.slice(125, 129).map((preset) => preset.name),
     ).toEqual(["OpenAI API", "APIONE", "FastAIToken", "XingChenAGI"]);
+  });
+
+  it("appends NOVA AI after existing Pi and client-only presets", () => {
+    expect(dshProviderPresets[137].name).toBe("Command Code");
+    expect(dshProviderPresets[138].name).toBe("NOVA AI");
+    expect(stepcodeProviderPresets[138].name).toBe("OpenAI API");
+    expect(stepcodeProviderPresets[139].name).toBe("NOVA AI");
+    expect(mcodeProviderPresets[137].name).toBe("DeepRouter");
+    expect(mcodeProviderPresets[138].name).toBe("NOVA AI");
   });
 
   it.each(catalogs)(

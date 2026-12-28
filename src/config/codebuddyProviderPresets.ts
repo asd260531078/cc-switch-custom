@@ -1,4 +1,4 @@
-import { featuredProviderSites } from "./featuredProviderSites";
+import { mapFeaturedPresets } from "./featuredProviderSites";
 import type { ProviderCategory } from "@/types";
 import type { PresetTheme } from "./claudeProviderPresets";
 import type { PresetFamilyFields } from "./presetFamilies";
@@ -53,6 +53,20 @@ export interface CodebuddyProviderPreset extends PresetFamilyFields {
  */
 export const CODEBUDDY_OFFICIAL_AUTH_PROVIDER = "codebuddy_oauth";
 export const CODEBUDDY_OFFICIAL_ID_PREFIX = "codebuddy-official-";
+
+const featured = mapFeaturedPresets<CodebuddyProviderPreset>((site) => ({
+  ...site.preset,
+  // CodeBuddy uses the real model ID as its unique card key across all sites.
+  // Let the user pick a model from this endpoint after entering their key.
+  providerKey: "",
+  settingsConfig: {
+    name: site.preset.name,
+    vendor: site.preset.name,
+    url: `${site.apiBaseUrl}/v1/chat/completions`,
+    apiKey: "",
+    supportsToolCall: true,
+  },
+}));
 
 // Vendor values follow each vendor's own CodeBuddy integration guide. Sponsors that serve
 // Chat Completions don't need an entry here, see `chatSponsorPresets`.
@@ -118,19 +132,8 @@ const handWrittenPresets: CodebuddyProviderPreset[] = [
       supportsReasoning: true,
     },
   },
-  ...featuredProviderSites.map<CodebuddyProviderPreset>((site) => ({
-    ...site.preset,
-    // CodeBuddy uses the real model ID as its unique card key across all sites.
-    // Let the user pick a model from this endpoint after entering their key.
-    providerKey: "",
-    settingsConfig: {
-      name: site.preset.name,
-      vendor: site.preset.name,
-      url: `${site.apiBaseUrl}/v1/chat/completions`,
-      apiKey: "",
-      supportsToolCall: true,
-    },
-  })),
+  ...featured.original,
+  ...featured.appended,
   {
     // https://modelgo.ai/docs/agents/codebuddy
     name: "ModelGo",
@@ -249,4 +252,5 @@ const chatSponsorPresets: CodebuddyProviderPreset[] = chatCompletionsPresets
 export const codebuddyProviderPresets: CodebuddyProviderPreset[] = [
   ...handWrittenPresets,
   ...chatSponsorPresets,
+  featured.novaAi,
 ];

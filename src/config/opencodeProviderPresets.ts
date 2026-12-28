@@ -1,4 +1,4 @@
-import { mapFeaturedPresets } from "./featuredProviderSites";
+import { featuredGptModel, mapFeaturedPresets } from "./featuredProviderSites";
 import type { ProviderCategory, OpenCodeProviderConfig } from "../types";
 import type { PresetTheme, TemplateValueConfig } from "./claudeProviderPresets";
 import type { PresetFamilyFields } from "./presetFamilies";
@@ -674,10 +674,15 @@ const miniMaxPaygModels = (): OpenCodeProviderConfig["models"] => ({
 const featured = mapFeaturedPresets<OpenCodeProviderPreset>((site) => ({
   ...site.preset,
   settingsConfig: {
-    npm: "@ai-sdk/openai",
+    npm:
+      site.gptApiFormat === "openai_chat"
+        ? "@ai-sdk/openai-compatible"
+        : "@ai-sdk/openai",
     name: site.preset.name,
     options: { baseURL: site.apiBaseUrl + "/v1", apiKey: "" },
-    models: zetaApiModels(),
+    models: {
+      [featuredGptModel.id]: { name: featuredGptModel.name, reasoning: true },
+    },
   },
 }));
 
@@ -5122,4 +5127,5 @@ export const opencodeProviderPresets: OpenCodeProviderPreset[] = [
     partnerPromotionKey: "deeprouter",
     icon: "deeprouter",
   },
+  featured.novaAi,
 ];

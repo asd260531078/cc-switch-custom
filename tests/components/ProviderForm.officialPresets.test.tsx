@@ -191,22 +191,25 @@ const cases: Case[] = [
         ["Token-AI", "https://tken.lol"],
         ["MX-AI", "https://mxzzz.xyz"],
         ["MyToken API", "https://mytk.lol"],
+        ["NOVA AI", "https://aitk.lol"],
       ] as const
-    ).map(([name, origin]) => ({
-      appId,
-      name,
-      baseUrl: origin + (appId === "gemini" ? "" : "/v1"),
-      format:
-        appId === "gemini"
-          ? undefined
-          : appId === "opencode"
-            ? "@ai-sdk/openai"
-            : appId === "openclaw"
-              ? "openai-responses"
-              : appId === "hermes"
-                ? "codex_responses"
-                : "openai_responses",
-    })),
+    ).map(([name, origin]) => {
+      const chat = name === "MX-AI" || name === "NOVA AI";
+      const formats = {
+        gemini: undefined,
+        claude: chat ? "openai_chat" : "openai_responses",
+        codex: chat ? "openai_chat" : "openai_responses",
+        opencode: chat ? "@ai-sdk/openai-compatible" : "@ai-sdk/openai",
+        openclaw: chat ? "openai-completions" : "openai-responses",
+        hermes: chat ? "chat_completions" : "codex_responses",
+      };
+      return {
+        appId,
+        name,
+        baseUrl: origin + (appId === "gemini" ? "" : "/v1"),
+        format: formats[appId],
+      };
+    }),
   ),
 ];
 
@@ -247,6 +250,8 @@ describe("official and featured presets in the shared provider form", () => {
           ANTHROPIC_BASE_URL: baseUrl,
           [keyField ?? "ANTHROPIC_AUTH_TOKEN"]: "sk-official-test",
         });
+        if (["Token-AI", "MX-AI", "MyToken API", "NOVA AI"].includes(name))
+          expect(config.env.ANTHROPIC_MODEL).toBe("gpt-6.3-astra");
         expect(submitted.meta.apiFormat).toBe(format);
         if (keyField) expect(submitted.meta.apiKeyField).toBe(keyField);
       } else if (appId === "codex") {
@@ -263,7 +268,9 @@ describe("official and featured presets in the shared provider form", () => {
           GOOGLE_GEMINI_BASE_URL: baseUrl,
           GEMINI_API_KEY: "sk-official-test",
           GEMINI_MODEL:
-            name === "MyToken API" ? "gemini-3.8-flash" : "gemini-3.6-flash",
+            name === "MyToken API" || name === "NOVA AI"
+              ? "gemini-3.8-flash"
+              : "gemini-3.6-flash",
         });
       } else if (appId === "opencode") {
         expect(config).toMatchObject({

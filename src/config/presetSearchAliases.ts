@@ -36,6 +36,7 @@ export const PRESET_SEARCH_ALIASES: Record<string, string> = {
   ModelScope: "魔搭",
   "MyToken API": "十方 shifang",
   "Nebius Token Factory": "ai studio nbis",
+  "NOVA AI": "马飞服务器 mafei novaai nova-ai",
   "OpenAI API": "chatgpt gpt platform",
   OpenDesign: "open design go corouter nexu",
   QwenCloud: "通义 阿里 qwen",

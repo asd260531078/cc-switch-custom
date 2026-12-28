@@ -1,7 +1,7 @@
 /**
  * 预设供应商配置模板
  */
-import { mapFeaturedPresets } from "./featuredProviderSites";
+import { featuredGptModel, mapFeaturedPresets } from "./featuredProviderSites";
 import { ProviderCategory } from "../types";
 import type { PresetFamilyFields } from "./presetFamilies";
 
@@ -81,13 +81,13 @@ const featured = mapFeaturedPresets<ProviderPreset>((site) => ({
     env: {
       ANTHROPIC_BASE_URL: site.apiBaseUrl + "/v1",
       ANTHROPIC_AUTH_TOKEN: "",
-      ANTHROPIC_MODEL: "gpt-5.6-sol",
-      ANTHROPIC_DEFAULT_SONNET_MODEL: "gpt-5.6-sol",
-      ANTHROPIC_DEFAULT_OPUS_MODEL: "gpt-5.6-sol",
-      ANTHROPIC_DEFAULT_HAIKU_MODEL: "gpt-5.6-luna",
+      ANTHROPIC_MODEL: featuredGptModel.id,
+      ANTHROPIC_DEFAULT_SONNET_MODEL: featuredGptModel.id,
+      ANTHROPIC_DEFAULT_OPUS_MODEL: featuredGptModel.id,
+      ANTHROPIC_DEFAULT_HAIKU_MODEL: featuredGptModel.id,
     },
   },
-  apiFormat: "openai_responses",
+  apiFormat: site.gptApiFormat,
   endpointCandidates: [site.apiBaseUrl + "/v1"],
 }));
 
@@ -3679,4 +3679,5 @@ export const providerPresets: ProviderPreset[] = [
     partnerPromotionKey: "deeprouter",
     icon: "deeprouter",
   },
+  featured.novaAi,
 ];
