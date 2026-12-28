@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { presetAtSlot, presetSlot } from "@/config/presetSlots";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -114,7 +115,7 @@ export function McodeProviderForm({
       ? [{ id: DSH_ACCOUNT_PRESET_ID, preset: dshAccountPreset }]
       : []),
     ...presets.map((preset, index) => ({
-      id: String(index),
+      id: String(presetSlot(appId, index)),
       preset,
     })),
   ];
@@ -147,7 +148,7 @@ export function McodeProviderForm({
   const preset =
     presetId === "custom" || isAccountLogin
       ? undefined
-      : presets[Number(presetId)];
+      : presetAtSlot(appId, presets, Number(presetId));
   const category = initialData?.category ?? preset?.category ?? "custom";
   const [extraOptions, setExtraOptions] = useState(
     toOpencodeExtraOptions(config.options ?? {}),
@@ -227,7 +228,8 @@ export function McodeProviderForm({
   const choosePreset = (id: string) => {
     setPresetId(id);
     if (id === DSH_ACCOUNT_PRESET_ID) return;
-    const selected = id === "custom" ? undefined : presets[Number(id)];
+    const selected =
+      id === "custom" ? undefined : presetAtSlot(appId, presets, Number(id));
     const next = selected?.settingsConfig ?? {
       kind: "custom",
       enabled: true,

@@ -29,7 +29,6 @@ import {
 } from "@/config/universalProviderPresets";
 import { cn } from "@/lib/utils";
 import { isVisibleProviderPreset } from "@/config/providerPresetVisibility";
-import { getFeaturedProviderPriority } from "@/config/featuredProviderSites";
 import { usePresetStep } from "./presetStep";
 import { officialAuthTargetForPreset } from "./shared";
 import { SegmentedControl } from "@/components/ui/segmented-control";
@@ -96,12 +95,6 @@ export interface VisiblePresetRow {
   hits: number[];
 }
 
-function featuredRank(preset: AnyPreset): number {
-  const priority = getFeaturedProviderPriority(preset);
-  return priority < 0 ? Number.MAX_SAFE_INTEGER : priority;
-}
-
-/** 可见预设复用官方版本分组和搜索，指定站点保持优先。 */
 export function getVisiblePresetRows(
   entries: PresetEntry[],
   { query, t }: { query: string; t: PresetTranslator },
@@ -113,11 +106,7 @@ export function getVisiblePresetRows(
     const match = matchPresetRow(row, query, t);
     return match ? [{ row, hits: match.versions }] : [];
   });
-  return sortPresetRowsByName(found, t).sort(
-    (a, b) =>
-      featuredRank(a.row.versions[0].preset) -
-      featuredRank(b.row.versions[0].preset),
-  );
+  return sortPresetRowsByName(found, t);
 }
 
 type PickerCategory = "all" | PresetGroup | "universal";
@@ -619,13 +608,6 @@ function PresetPicker({
         ? []
         : matching.filter((item) => presetRowGroup(item.row) === category);
 
-  const featured = shown.filter(
-    ({ row }) => getFeaturedProviderPriority(row.versions[0].preset) >= 0,
-  );
-  const ordinary = shown.filter(
-    ({ row }) => getFeaturedProviderPriority(row.versions[0].preset) < 0,
-  );
-
   const navItems: PickerCategory[] = [
     "all",
     ...PRESET_GROUP_ORDER.filter((group) => groups.has(group)),
@@ -741,10 +723,7 @@ function PresetPicker({
             </p>
           )}
 
-          <div className="mb-4 grid grid-cols-2 gap-2">
-            {customRow}
-            {featured.map(renderRow)}
-          </div>
+          <div className="mb-4 grid">{customRow}</div>
           {nothing ? (
             <div className="flex flex-col items-center gap-2 py-12 text-center">
               <p className="text-body text-fg-1">
@@ -794,7 +773,7 @@ function PresetPicker({
           ) : category === "all" ? (
             // 普通预设沿用官方分类分段和段内名称排序
             <div className="flex flex-col gap-4">
-              {sectionPresetRows(ordinary).map((section) => (
+              {sectionPresetRows(shown).map((section) => (
                 <section
                   key={section.group}
                   aria-labelledby={`preset-section-${section.group}`}
@@ -813,9 +792,7 @@ function PresetPicker({
               ))}
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-2">
-              {ordinary.map(renderRow)}
-            </div>
+            <div className="grid grid-cols-2 gap-2">{shown.map(renderRow)}</div>
           )}
         </div>
       </div>

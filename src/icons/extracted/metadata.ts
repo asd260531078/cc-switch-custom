@@ -2,34 +2,6 @@
 import { IconMetadata } from "@/types/icon";
 
 export const iconMetadata: Record<string, IconMetadata> = {
-  "token-ai": {
-    name: "token-ai",
-    displayName: "Token-AI",
-    category: "ai-provider",
-    keywords: ["token-ai", "tken.lol", "relay", "gateway"],
-    defaultColor: "currentColor",
-  },
-  "mx-ai": {
-    name: "mx-ai",
-    displayName: "MX-AI",
-    category: "ai-provider",
-    keywords: ["mx-ai", "mxzzz.xyz", "relay", "gateway"],
-    defaultColor: "currentColor",
-  },
-  mytoken: {
-    name: "mytoken",
-    displayName: "MyToken API",
-    category: "ai-provider",
-    keywords: ["十方", "shifang", "mytoken", "mytk.lol", "relay", "gateway"],
-    defaultColor: "currentColor",
-  },
-  "nova-ai": {
-    name: "nova-ai",
-    displayName: "NOVA AI",
-    category: "ai-provider",
-    keywords: ["马飞", "mafei", "novaai", "aitk.lol", "relay", "gateway"],
-    defaultColor: "currentColor",
-  },
   tokenplus: {
     name: "tokenplus",
     displayName: "TokenPlus",

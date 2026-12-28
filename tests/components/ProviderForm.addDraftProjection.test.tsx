@@ -309,7 +309,7 @@ describe("新增对话框的草稿投影", () => {
     const geminiBases: Base[] = [];
     renderForm("gemini", geminiBases);
     await nextBase(geminiBases, 0);
-    expect(screen.getAllByText("Token-AI")).not.toHaveLength(0);
+    expect(screen.getAllByText("Gemini")).not.toHaveLength(0);
     expect(screen.queryByText("ModelGo")).not.toBeInTheDocument();
   });
 
@@ -319,7 +319,7 @@ describe("新增对话框的草稿投影", () => {
     await nextBase(bases, 0);
 
     const preset = grokBuildProviderPresets.find(
-      (item) => item.name === "Token-AI",
+      (item) => item.name === "OpenAI",
     )!;
     const seen = bases.length;
     clickPreset(preset.nameKey ?? preset.name);

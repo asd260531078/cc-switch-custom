@@ -5,7 +5,7 @@
  * 填 API Key（有模板变量的一并填上）、提交，把 onSubmit 收到的载荷做稳定化后存快照：
  * - 先 JSON 往返一次（与 Tauri IPC 序列化一致：值为 undefined 的键不会进 DB）；
  * - settingsConfig 从 JSON 字符串解析成对象，便于读 diff；
- * - presetId 是按预设列表下标生成的（claude-N / codex-N），下标替换成 <index>，
+ * - presetId 使用保留的选择编号（claude-N / codex-N），编号替换成 <index>，
  *   另行断言它仍指回被点中的预设，避免新增预设导致无关的快照抖动；
  * - meta 原样保留（commonConfigEnabled / apiFormat / endpointAutoSelect 等都在快照里）；
  * - apiKeyLocations 列出测试 Key 在行里出现的所有位置（含 TOML 字符串内），审 Key 落点用。
@@ -39,6 +39,7 @@ import {
   ProviderForm,
   type ProviderFormValues,
 } from "@/components/providers/forms/ProviderForm";
+import { presetAtSlot } from "@/config/presetSlots";
 import { providerPresets } from "@/config/claudeProviderPresets";
 import { codexProviderPresets } from "@/config/codexProviderPresets";
 import {
@@ -145,7 +146,6 @@ const CODEX_CASES: GoldenCase[] = [
   { preset: "OpenAI Official", fillApiKey: false },
   { preset: "xAI (Grok)", fillApiKey: true },
   { preset: "Nvidia", fillApiKey: true },
-  { preset: "Token-AI", fillApiKey: true },
 ];
 
 const API_KEY_INPUT_ID: Record<GoldenAppId, string> = {
@@ -153,12 +153,10 @@ const API_KEY_INPUT_ID: Record<GoldenAppId, string> = {
   codex: "codexApiKey",
 };
 
-function presetNameAt(appId: GoldenAppId, index: number): string | undefined {
-  // 与 ProviderForm 的 presetEntries 生成方式一致：先按原数组下标编号再滤掉
-  // hidden，所以序号直接回查原数组（AddProviderDialog 也这样回查）
+function presetNameAt(appId: GoldenAppId, slot: number): string | undefined {
   return appId === "claude"
-    ? providerPresets[index]?.name
-    : codexProviderPresets[index]?.name;
+    ? presetAtSlot(appId, providerPresets, slot)?.name
+    : presetAtSlot(appId, codexProviderPresets, slot)?.name;
 }
 
 function renderForm(
@@ -310,8 +308,8 @@ async function submitPresetRow(appId: GoldenAppId, testCase: GoldenCase) {
   const values = onSubmit.mock.calls[0][0] as ProviderFormValues;
 
   // presetId 必须指回被点中的预设（快照里只保留形如 claude-<index> 的格式）
-  const presetIndex = Number(values.presetId?.replace(`${appId}-`, ""));
-  expect(presetNameAt(appId, presetIndex)).toBe(testCase.preset);
+  const slot = Number(values.presetId?.replace(`${appId}-`, ""));
+  expect(presetNameAt(appId, slot)).toBe(testCase.preset);
 
   return toGoldenRow(appId, values);
 }

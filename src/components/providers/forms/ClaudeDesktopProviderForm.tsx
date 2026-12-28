@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { presetSlot } from "@/config/presetSlots";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery } from "@tanstack/react-query";
@@ -455,10 +456,10 @@ export function ClaudeDesktopProviderForm({
 
   const presetEntries = useMemo<PresetEntry[]>(
     () =>
-      // 先编号再过滤 hidden：AddProviderDialog 按 id 里的原数组下标回查预设
+      // 先编号再过滤隐藏项，保存时按旧编号回查预设。
       claudeDesktopProviderPresets
         .map((preset, index) => ({
-          id: `claude-desktop-${index}`,
+          id: `claude-desktop-${presetSlot("claude-desktop", index)}`,
           preset,
         }))
         .filter((entry) => !entry.preset.hidden),

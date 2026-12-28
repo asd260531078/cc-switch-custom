@@ -16,9 +16,12 @@ import { zcodeProviderPresets } from "@/config/zcodeProviderPresets";
 import { isVisibleProviderPreset } from "@/config/providerPresetVisibility";
 import { piProviderPresets } from "@/config/piProviderPresets";
 
-// 选择 ID 使用数组下标；官方新增预设必须追加，旧预设不能被插入挤走。
+import type { AppId } from "@/lib/api";
+import { presetSlot, presetAtSlot } from "@/config/presetSlots";
+
+// 撤下的预设编号留空，官方新增预设仍须追加。
 const catalogs: Array<{
-  app: string;
+  app: AppId;
   presets: Array<{ name: string }>;
   oldCount: number;
   stableIds: Array<[number, string]>;
@@ -36,8 +39,6 @@ const catalogs: Array<{
       [87, "xAI (Grok)"],
       [89, "PIPELLM"],
       [95, "AICodeWith"],
-      [96, "Token-AI"],
-      [97, "MX-AI"],
       [98, "OpenAI"],
       [99, "Claude"],
       [100, "Grok"],
@@ -69,7 +70,6 @@ const catalogs: Array<{
       "APIONE",
       "FastAIToken",
       "XingChenAGI",
-      "MyToken API",
       "ModelGo",
       "MiniMax Pay-as-you-go",
       "MiniMax Pay-as-you-go en",
@@ -79,11 +79,10 @@ const catalogs: Array<{
       "Anthropic API",
       "LAYSO AI",
       "DeepRouter",
-      "NOVA AI",
     ],
   },
   {
-    app: "claudeDesktop",
+    app: "claude-desktop",
     presets: claudeDesktopProviderPresets,
     oldCount: 129,
     stableIds: [
@@ -94,8 +93,6 @@ const catalogs: Array<{
       [53, "xAI (Grok)"],
       [87, "PIPELLM"],
       [91, "AICodeWith"],
-      [92, "Token-AI"],
-      [93, "MX-AI"],
       [94, "OpenAI"],
       [95, "Claude"],
       [96, "Grok"],
@@ -123,7 +120,6 @@ const catalogs: Array<{
       "FastAIToken",
       "XingChenAGI",
       "Command Code",
-      "MyToken API",
       "ModelGo",
       "MiniMax Pay-as-you-go",
       "MiniMax Pay-as-you-go en",
@@ -132,7 +128,6 @@ const catalogs: Array<{
       "OpenDesign",
       "LAYSO AI",
       "DeepRouter",
-      "NOVA AI",
     ],
   },
   {
@@ -145,8 +140,6 @@ const catalogs: Array<{
       [81, "xAI (Grok)"],
       [90, "PIPELLM"],
       [94, "AICodeWith"],
-      [95, "Token-AI"],
-      [96, "MX-AI"],
       [97, "OpenAI"],
       [98, "Claude"],
       [99, "Gemini"],
@@ -177,7 +170,6 @@ const catalogs: Array<{
       "APIONE",
       "FastAIToken",
       "XingChenAGI",
-      "MyToken API",
       "ModelGo",
       "MiniMax Pay-as-you-go",
       "MiniMax Pay-as-you-go en",
@@ -186,7 +178,6 @@ const catalogs: Array<{
       "OpenDesign",
       "LAYSO AI",
       "DeepRouter",
-      "NOVA AI",
     ],
   },
   {
@@ -197,8 +188,6 @@ const catalogs: Array<{
       [0, "Google Official"],
       [4, "Shengsuanyun"],
       [25, "AICodeWith"],
-      [27, "Token-AI"],
-      [28, "MX-AI"],
       [29, "Gemini"],
       [30, "OpenModel"],
       [31, "SoruxGPT"],
@@ -226,16 +215,14 @@ const catalogs: Array<{
       "StringAI",
       "APIONE",
       "FastAIToken",
-      "MyToken API",
       "ModelGo",
       "Gemini API",
       "LAYSO AI",
       "DeepRouter",
-      "NOVA AI",
     ],
   },
   {
-    app: "grokBuild",
+    app: "grokbuild",
     presets: grokBuildProviderPresets,
     oldCount: 56,
     stableIds: [
@@ -243,8 +230,6 @@ const catalogs: Array<{
       [7, "Shengsuanyun"],
       [31, "xAI (Grok)"],
       [37, "PIPELLM"],
-      [40, "Token-AI"],
-      [41, "MX-AI"],
       [42, "OpenAI"],
       [43, "Claude"],
       [44, "Gemini"],
@@ -261,11 +246,9 @@ const catalogs: Array<{
       "BuyToken",
       "V-API",
       "AllTokens SI",
-      "MyToken API",
       "ModelGo",
       "LAYSO AI",
       "DeepRouter",
-      "NOVA AI",
     ],
   },
   {
@@ -277,8 +260,6 @@ const catalogs: Array<{
       [10, "Shengsuanyun"],
       [79, "PIPELLM"],
       [83, "AICodeWith"],
-      [84, "Token-AI"],
-      [85, "MX-AI"],
       [86, "OpenAI"],
       [87, "Claude"],
       [88, "Gemini"],
@@ -306,7 +287,6 @@ const catalogs: Array<{
       "APIONE",
       "FastAIToken",
       "XingChenAGI",
-      "MyToken API",
       "ModelGo",
       "MiniMax Pay-as-you-go",
       "MiniMax Pay-as-you-go en",
@@ -315,7 +295,6 @@ const catalogs: Array<{
       "OpenDesign",
       "LAYSO AI",
       "DeepRouter",
-      "NOVA AI",
     ],
   },
   {
@@ -327,8 +306,6 @@ const catalogs: Array<{
       [10, "Shengsuanyun"],
       [78, "PIPELLM"],
       [82, "AICodeWith"],
-      [83, "Token-AI"],
-      [84, "MX-AI"],
       [85, "OpenAI"],
       [86, "Claude"],
       [87, "Gemini"],
@@ -358,7 +335,6 @@ const catalogs: Array<{
       "APIONE",
       "FastAIToken",
       "XingChenAGI",
-      "MyToken API",
       "ModelGo",
       "MiniMax Pay-as-you-go",
       "MiniMax Pay-as-you-go en",
@@ -367,7 +343,6 @@ const catalogs: Array<{
       "OpenDesign",
       "LAYSO AI",
       "DeepRouter",
-      "NOVA AI",
     ],
   },
   {
@@ -379,8 +354,6 @@ const catalogs: Array<{
       [10, "Shengsuanyun"],
       [76, "PIPELLM"],
       [82, "AICodeWith"],
-      [83, "Token-AI"],
-      [84, "MX-AI"],
       [85, "OpenAI"],
       [86, "Claude"],
       [87, "Gemini"],
@@ -410,7 +383,6 @@ const catalogs: Array<{
       "APIONE",
       "FastAIToken",
       "XingChenAGI",
-      "MyToken API",
       "ModelGo",
       "MiniMax Pay-as-you-go",
       "MiniMax Pay-as-you-go en",
@@ -418,7 +390,6 @@ const catalogs: Array<{
       "OpenDesign",
       "LAYSO AI",
       "DeepRouter",
-      "NOVA AI",
     ],
   },
   {
@@ -430,8 +401,6 @@ const catalogs: Array<{
       [10, "Shengsuanyun"],
       [66, "PIPELLM"],
       [67, "AICodeWith"],
-      [78, "Token-AI"],
-      [79, "MX-AI"],
       [80, "OpenAI"],
       [81, "Claude"],
       [82, "Gemini"],
@@ -462,7 +431,6 @@ const catalogs: Array<{
       "APIONE",
       "FastAIToken",
       "XingChenAGI",
-      "MyToken API",
       "ModelGo",
       "MiniMax Pay-as-you-go",
       "MiniMax Pay-as-you-go en",
@@ -471,61 +439,84 @@ const catalogs: Array<{
       "OpenDesign",
       "LAYSO AI",
       "DeepRouter",
-      "NOVA AI",
     ],
   },
 ];
 
 describe("provider preset selection IDs across upstream syncs", () => {
-  it("keeps the retired WorkBuddy slot hidden and appends new Chat presets", () => {
+  it("preserves the WorkBuddy-only rows and the shared Chat entries", () => {
     const retired = workbuddyProviderPresets[121];
     expect(retired.name).toBe("Command Code");
     expect(isVisibleProviderPreset(retired)).toBe(false);
     expect(workbuddyProviderPresets[122].name).toBe("Together AI");
-    expect(workbuddyProviderPresets[144].name).toBe("Token-AI");
-    expect(workbuddyProviderPresets[154].name).toBe("OpenDesign");
-    expect(workbuddyProviderPresets[155].name).toBe("LAYSO AI");
-    expect(workbuddyProviderPresets[156].name).toBe("DeepRouter");
-    expect(workbuddyProviderPresets[157].name).toBe("NOVA AI");
-  });
-
-  it("appends shared Chat presets after existing CodeBuddy and ZCode entries", () => {
-    expect(codebuddyProviderPresets[4].name).toBe("Token-AI");
-    expect(codebuddyProviderPresets[9].name).toBe("OpenDesign");
-    expect(codebuddyProviderPresets[10].name).toBe("DeepRouter");
-    expect(codebuddyProviderPresets[56].name).toBe("LAYSO AI");
-    expect(codebuddyProviderPresets[57].name).toBe("NOVA AI");
-    expect(zcodeProviderPresets[8].name).toBe("Token-AI");
-    expect(zcodeProviderPresets[14].name).toBe("OpenDesign");
-    expect(zcodeProviderPresets[15].name).toBe("DeepRouter");
-    expect(zcodeProviderPresets[62].name).toBe("LAYSO AI");
-    expect(zcodeProviderPresets[63].name).toBe("NOVA AI");
-  });
-
-  it("keeps the MCode-only OpenAI API entry before newly inherited Pi entries", () => {
     expect(
-      mcodeProviderPresets.slice(125, 129).map((preset) => preset.name),
-    ).toEqual(["OpenAI API", "APIONE", "FastAIToken", "XingChenAGI"]);
+      presetAtSlot("workbuddy", workbuddyProviderPresets, 144),
+    ).toBeUndefined();
+    expect(presetAtSlot("workbuddy", workbuddyProviderPresets, 154)?.name).toBe(
+      "OpenDesign",
+    );
+    expect(presetAtSlot("workbuddy", workbuddyProviderPresets, 155)?.name).toBe(
+      "LAYSO AI",
+    );
+    expect(presetAtSlot("workbuddy", workbuddyProviderPresets, 156)?.name).toBe(
+      "DeepRouter",
+    );
+    expect(presetAtSlot("codebuddy", codebuddyProviderPresets, 9)?.name).toBe(
+      "OpenDesign",
+    );
+    expect(presetAtSlot("codebuddy", codebuddyProviderPresets, 10)?.name).toBe(
+      "DeepRouter",
+    );
+    expect(presetAtSlot("codebuddy", codebuddyProviderPresets, 56)?.name).toBe(
+      "LAYSO AI",
+    );
+    expect(presetAtSlot("zcode", zcodeProviderPresets, 14)?.name).toBe(
+      "OpenDesign",
+    );
+    expect(presetAtSlot("zcode", zcodeProviderPresets, 15)?.name).toBe(
+      "DeepRouter",
+    );
+    expect(presetAtSlot("zcode", zcodeProviderPresets, 62)?.name).toBe(
+      "LAYSO AI",
+    );
   });
 
-  it("appends NOVA AI after existing Pi and client-only presets", () => {
-    expect(dshProviderPresets[137].name).toBe("Command Code");
-    expect(dshProviderPresets[138].name).toBe("NOVA AI");
-    expect(stepcodeProviderPresets[138].name).toBe("OpenAI API");
-    expect(stepcodeProviderPresets[139].name).toBe("NOVA AI");
-    expect(mcodeProviderPresets[137].name).toBe("DeepRouter");
-    expect(mcodeProviderPresets[138].name).toBe("NOVA AI");
+  it("preserves client-only rows among inherited Pi entries", () => {
+    expect(
+      [125, 126, 127, 128].map(
+        (slot) => presetAtSlot("mcode", mcodeProviderPresets, slot)?.name,
+      ),
+    ).toEqual(["OpenAI API", "APIONE", "FastAIToken", "XingChenAGI"]);
+    expect(presetAtSlot("dsh", dshProviderPresets, 137)?.name).toBe(
+      "Command Code",
+    );
+    expect(presetAtSlot("stepcode", stepcodeProviderPresets, 138)?.name).toBe(
+      "OpenAI API",
+    );
+    expect(presetAtSlot("mcode", mcodeProviderPresets, 137)?.name).toBe(
+      "DeepRouter",
+    );
+  });
+
+  it("skips retired slots in both directions, including future appends", () => {
+    for (const slot of [96, 97, 153, 163])
+      expect(presetAtSlot("claude", providerPresets, slot)).toBeUndefined();
+    expect(presetSlot("claude", 160)).toBe(164);
+    expect(presetSlot("agy", 27)).toBe(29);
+    expect(presetAtSlot("agy", geminiProviderPresets, 29)?.name).toBe("Gemini");
   });
 
   it.each(catalogs)(
     "$app retains old selection IDs and appends new presets",
-    ({ presets, oldCount, stableIds, appended }) => {
+    ({ app, presets, oldCount, stableIds, appended }) => {
       for (const [index, name] of stableIds) {
-        expect(presets[index]?.name, name).toBe(name);
+        expect(presetAtSlot(app, presets, index)?.name, name).toBe(name);
       }
-      expect(presets.slice(oldCount).map((preset) => preset.name)).toEqual(
-        appended,
-      );
+      expect(
+        presets
+          .filter((_, index) => presetSlot(app, index) >= oldCount)
+          .map((preset) => preset.name),
+      ).toEqual(appended);
       expect(new Set(presets.map((preset) => preset.name)).size).toBe(
         presets.length,
       );

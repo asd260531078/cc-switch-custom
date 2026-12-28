@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { presetAtSlot, presetSlot } from "@/config/presetSlots";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { useQuery } from "@tanstack/react-query";
@@ -82,7 +83,7 @@ const MODEL_OWNERS_KEY = ["workbuddy", "modelOwners"] as const;
 const PRESET_ENTRIES = [
   { id: OFFICIAL_PRESET_ID, preset: workbuddyOfficialPreset },
   ...workbuddyProviderPresets.map((preset, index) => ({
-    id: String(index),
+    id: String(presetSlot("workbuddy", index)),
     preset,
   })),
 ];
@@ -92,7 +93,7 @@ const presetById = (id: string): WorkBuddyProviderPreset | undefined =>
     ? undefined
     : id === OFFICIAL_PRESET_ID
       ? workbuddyOfficialPreset
-      : workbuddyProviderPresets[Number(id)];
+      : presetAtSlot("workbuddy", workbuddyProviderPresets, Number(id));
 
 /** 官方登录卡的 key 自动生成，不让用户填（它不写进 models.json）。 */
 const officialKey = (taken: Record<string, unknown>) => {

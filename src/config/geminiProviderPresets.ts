@@ -1,4 +1,3 @@
-import { mapFeaturedPresets } from "./featuredProviderSites";
 import type { ProviderCategory } from "@/types";
 import type { AgyPresetModel } from "./agyPresetModels";
 import type { PresetFamilyFields } from "./presetFamilies";
@@ -44,24 +43,6 @@ export interface GeminiProviderPreset extends PresetFamilyFields {
   icon?: string; // 图标名称
   iconColor?: string; // 图标颜色
 }
-
-const featured = mapFeaturedPresets<GeminiProviderPreset>((site) => ({
-  ...site.preset,
-  settingsConfig: {
-    env: {
-      GOOGLE_GEMINI_BASE_URL: site.apiBaseUrl,
-      GEMINI_API_KEY: "",
-      GEMINI_MODEL: site.geminiModel,
-    },
-  },
-  baseURL: site.apiBaseUrl,
-  model: site.geminiModel,
-  // MyToken and NOVA AI list all three in the same native Gemini group.
-  ...(site.key === "mytoken" || site.key === "nova-ai"
-    ? { agyModels: ["gemini-4-hydrogen", "gemini-4-neon", "gemini-4-carbon"] }
-    : {}),
-  endpointCandidates: [site.apiBaseUrl],
-}));
 
 export const geminiProviderPresets: GeminiProviderPreset[] = [
   {
@@ -654,7 +635,6 @@ export const geminiProviderPresets: GeminiProviderPreset[] = [
     description: "自定义 Gemini API 端点",
     category: "custom",
   },
-  ...featured.original,
   {
     name: "Gemini",
     websiteUrl: "https://ai.google.dev",
@@ -1295,7 +1275,6 @@ export const geminiProviderPresets: GeminiProviderPreset[] = [
     partnerPromotionKey: "fastaitoken",
     icon: "fastaitoken",
   },
-  ...featured.appended,
   {
     name: "ModelGo",
     websiteUrl: "https://modelgo.ai",
@@ -1390,5 +1369,4 @@ export const geminiProviderPresets: GeminiProviderPreset[] = [
     partnerPromotionKey: "deeprouter",
     icon: "deeprouter",
   },
-  featured.novaAi,
 ];

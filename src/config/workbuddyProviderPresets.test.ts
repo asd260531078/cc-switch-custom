@@ -79,10 +79,7 @@ describe("workbuddyProviderPresets", () => {
       "Cloudflare AI Gateway",
       "OpenAI API",
     ]);
-    expect(names.slice(144, 149)).toEqual([
-      "Token-AI",
-      "MX-AI",
-      "MyToken API",
+    expect(names.slice(144, 146)).toEqual([
       "AICodeMirror",
       "AWS Bedrock (API Key)",
     ]);

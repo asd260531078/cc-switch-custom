@@ -10,6 +10,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AddProviderDialog } from "@/components/providers/AddProviderDialog";
 import type { ProviderFormValues } from "@/components/providers/forms/ProviderForm";
 import { APP_IDS } from "@/config/appSpecs";
+import { presetSlot } from "@/config/presetSlots";
 import { codexProviderPresets } from "@/config/codexProviderPresets";
 import { providersApi } from "@/lib/api";
 import type { ProviderEditorView } from "@/lib/api/providers";
@@ -363,6 +364,43 @@ describe("AddProviderDialog", () => {
     expect(handleSubmit.mock.calls[0][0].editorSave).toBeUndefined();
   });
 
+  it.each([
+    ["claude", "claude-98", ["https://api.openai.com/v1"]],
+    ["claude-desktop", "claude-desktop-94", ["https://api.openai.com/v1"]],
+    ["codex", "codex-97", ["https://api.openai.com/v1"]],
+    ["gemini", "gemini-29", ["https://generativelanguage.googleapis.com"]],
+    ["agy", "gemini-29", ["https://generativelanguage.googleapis.com"]],
+    ["claude", "claude-96", []],
+    ["codex", "codex-95", []],
+  ] as const)(
+    "resolves only the original endpoints for %s / %s",
+    async (appId, presetId, urls) => {
+      const handleSubmit = vi.fn().mockResolvedValue(undefined);
+      mockFormValues = {
+        name: "Saved API",
+        websiteUrl: "",
+        settingsConfig: "{}",
+        presetId,
+      };
+      render(
+        <AddProviderDialog
+          open
+          onOpenChange={vi.fn()}
+          appId={appId}
+          onSubmit={handleSubmit}
+        />,
+      );
+      await screen.findByRole("button", { name: "manage-auth" });
+      fireEvent.click(
+        await screen.findByRole("button", { name: "common.add" }),
+      );
+      await waitFor(() => expect(handleSubmit).toHaveBeenCalledOnce());
+      expect(
+        Object.keys(handleSubmit.mock.calls[0][0].meta?.custom_endpoints ?? {}),
+      ).toEqual(urls);
+    },
+  );
+
   it("submits the optional managed account from the Codex Official preset", async () => {
     const handleSubmit = vi.fn().mockResolvedValue(undefined);
     const officialPresetIndex = codexProviderPresets.findIndex(
@@ -375,7 +413,7 @@ describe("AddProviderDialog", () => {
       name: "OpenAI Official",
       websiteUrl: "https://chatgpt.com/codex",
       settingsConfig: JSON.stringify({ auth: {}, config: "" }),
-      presetId: `codex-${officialPresetIndex}`,
+      presetId: `codex-${presetSlot("codex", officialPresetIndex)}`,
       presetCategory: "official",
       meta: {
         providerType: "codex_oauth",

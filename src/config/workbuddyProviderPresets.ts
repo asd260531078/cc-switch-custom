@@ -194,9 +194,9 @@ const FAMILY_FIELDS: Record<string, PresetFamilyFields> = {
 };
 
 // Keep the WorkBuddy-only rows at their v4.0.5302 selection IDs.
-const legacyPiCount = 132;
+const legacyPiCount = 129;
 // Keep the later Pi rows at their v4.0.6201 IDs when adding Chat presets.
-const legacyChatCount = 77;
+const legacyChatCount = 74;
 
 // A site switching Pi to Chat must keep its existing WorkBuddy slot.
 const chatNames = new Set(workbuddyChatPresets.map((preset) => preset.name));

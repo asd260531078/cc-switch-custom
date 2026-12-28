@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { presetSlot } from "@/config/presetSlots";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslation } from "react-i18next";
@@ -95,7 +96,7 @@ const grokPresetEntries: Array<{
 }> = [
   { id: GROKBUILD_OFFICIAL_PROVIDER_ID, preset: grokBuildOfficialPreset },
   ...grokBuildProviderPresets.map((preset, index) => ({
-    id: `grokbuild-${index}`,
+    id: `grokbuild-${presetSlot("grokbuild", index)}`,
     preset,
   })),
 ];

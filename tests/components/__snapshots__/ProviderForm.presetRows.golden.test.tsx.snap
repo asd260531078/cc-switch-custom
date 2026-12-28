@@ -240,42 +240,6 @@ exports[`ProviderForm 预设新增行金标 > codex > OpenAI Official 1`] = `
 }
 `;
 
-exports[`ProviderForm 预设新增行金标 > codex > Token-AI 1`] = `
-{
-  "apiKeyLocations": [
-    "settingsConfig.auth.OPENAI_API_KEY",
-  ],
-  "row": {
-    "icon": "token-ai",
-    "iconColor": "",
-    "iconUrl": "",
-    "meta": {
-      "apiFormat": "openai_responses",
-      "endpointAutoSelect": true,
-    },
-    "name": "Token-AI",
-    "notes": "",
-    "presetCategory": "third_party",
-    "presetId": "codex-<index>",
-    "settingsConfig": {
-      "auth": {
-        "OPENAI_API_KEY": "sk-golden-test",
-      },
-      "config": "model_provider = "custom"
-model = "gpt-6.3-astra"
-model_reasoning_effort = "high"
-
-[model_providers.custom]
-name = "Token-AI"
-base_url = "https://tken.lol/v1"
-wire_api = "responses"
-requires_openai_auth = false",
-    },
-    "websiteUrl": "https://tken.lol",
-  },
-}
-`;
-
 exports[`ProviderForm 预设新增行金标 > codex > xAI (Grok) 1`] = `
 {
   "apiKeyLocations": [

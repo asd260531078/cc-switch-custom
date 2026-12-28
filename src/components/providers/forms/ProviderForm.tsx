@@ -6,6 +6,7 @@ import {
   useRef,
   type ComponentProps,
 } from "react";
+import { presetSlot } from "@/config/presetSlots";
 import { useForm, useWatch, type Control } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery } from "@tanstack/react-query";
@@ -1075,19 +1076,18 @@ function ProviderFormFull({
   }, [defaultValues, form]);
 
   const presetEntries = useMemo(() => {
-    // 先编号再过滤 hidden：id 里的序号是原数组下标，AddProviderDialog /
-    // useProviderCategory 按它回查预设，先过滤会让隐藏项之后的预设全部错位
+    // 先按旧编号生成 ID 再过滤隐藏项，保存和分类时都按相同编号回查。
     if (appId === "codex") {
       return codexProviderPresets
         .map<PresetEntry>((preset, index) => ({
-          id: `codex-${index}`,
+          id: `codex-${presetSlot("codex", index)}`,
           preset,
         }))
         .filter((entry) => !(entry.preset as CodexProviderPreset).hidden);
     } else if (usesGeminiStyleForm(appId)) {
       return geminiProviderPresets
         .map<PresetEntry>((preset, index) => ({
-          id: `gemini-${index}`,
+          id: `gemini-${presetSlot("gemini", index)}`,
           preset,
         }))
         .filter(
@@ -1098,28 +1098,28 @@ function ProviderFormFull({
         );
     } else if (appId === "opencode") {
       return opencodeProviderPresets.map<PresetEntry>((preset, index) => ({
-        id: `opencode-${index}`,
+        id: `opencode-${presetSlot("opencode", index)}`,
         preset,
       }));
     } else if (appId === "openclaw") {
       return openclawProviderPresets.map<PresetEntry>((preset, index) => ({
-        id: `openclaw-${index}`,
+        id: `openclaw-${presetSlot("openclaw", index)}`,
         preset,
       }));
     } else if (appId === "hermes") {
       return hermesProviderPresets.map<PresetEntry>((preset, index) => ({
-        id: `hermes-${index}`,
+        id: `hermes-${presetSlot("hermes", index)}`,
         preset,
       }));
     } else if (appId === "zcode") {
       return zcodeProviderPresets.map<PresetEntry>((preset, index) => ({
-        id: `zcode-${index}`,
+        id: `zcode-${presetSlot("zcode", index)}`,
         preset,
       }));
     }
     return providerPresets
       .map<PresetEntry>((preset, index) => ({
-        id: `claude-${index}`,
+        id: `claude-${presetSlot("claude", index)}`,
         preset,
       }))
       .filter((entry) => !(entry.preset as ProviderPreset).hidden);

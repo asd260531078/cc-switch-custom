@@ -1,7 +1,6 @@
 /**
  * 预设供应商配置模板
  */
-import { featuredGptModel, mapFeaturedPresets } from "./featuredProviderSites";
 import { ProviderCategory } from "../types";
 import type { PresetFamilyFields } from "./presetFamilies";
 
@@ -74,22 +73,6 @@ export interface ProviderPreset extends PresetFamilyFields {
   // 缺省时后端基于 baseURL 自动尝试 /v1/models、/models 以及剥离已知兼容子路径后的变体。
   modelsUrl?: string;
 }
-
-const featured = mapFeaturedPresets<ProviderPreset>((site) => ({
-  ...site.preset,
-  settingsConfig: {
-    env: {
-      ANTHROPIC_BASE_URL: site.apiBaseUrl + "/v1",
-      ANTHROPIC_AUTH_TOKEN: "",
-      ANTHROPIC_MODEL: featuredGptModel.id,
-      ANTHROPIC_DEFAULT_SONNET_MODEL: featuredGptModel.id,
-      ANTHROPIC_DEFAULT_OPUS_MODEL: featuredGptModel.id,
-      ANTHROPIC_DEFAULT_HAIKU_MODEL: featuredGptModel.id,
-    },
-  },
-  apiFormat: site.gptApiFormat,
-  endpointCandidates: [site.apiBaseUrl + "/v1"],
-}));
 
 export const providerPresets: ProviderPreset[] = [
   {
@@ -2140,7 +2123,6 @@ export const providerPresets: ProviderPreset[] = [
     icon: "aicodewith",
     iconColor: "#3A3B40",
   },
-  ...featured.original,
   {
     name: "OpenAI",
     websiteUrl: "https://openai.com",
@@ -3463,7 +3445,6 @@ export const providerPresets: ProviderPreset[] = [
     category: "cn_official",
     icon: "xingchenagi",
   },
-  ...featured.appended,
   {
     name: "ModelGo",
     websiteUrl: "https://modelgo.ai",
@@ -3679,5 +3660,4 @@ export const providerPresets: ProviderPreset[] = [
     partnerPromotionKey: "deeprouter",
     icon: "deeprouter",
   },
-  featured.novaAi,
 ];

@@ -401,36 +401,6 @@ describe("ClaudeDesktopProviderForm", () => {
   });
 
   it.each([
-    ["Token-AI", "https://tken.lol", "openai_responses"],
-    ["MX-AI", "https://mxzzz.xyz", "openai_chat"],
-    ["MyToken API", "https://mytk.lol", "openai_responses"],
-    ["NOVA AI", "https://aitk.lol", "openai_chat"],
-  ])("选择 %s 后按默认协议保存", async (name, origin, apiFormat) => {
-    const baseUrl = origin + "/v1";
-    const user = userEvent.setup();
-    const { container, onSubmit } = renderForm(undefined);
-    await user.click(screen.getByRole("button", { name: new RegExp(name) }));
-    expect(container.querySelector("#baseUrl")).toHaveValue(baseUrl);
-    expect(
-      screen.getByRole("combobox", { name: "接入方式" }),
-    ).toHaveTextContent("模型映射");
-    await user.type(screen.getByLabelText("API Key"), "sk-test");
-    await user.click(screen.getByRole("button", { name: "保存" }));
-    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
-    const submitted = onSubmit.mock.calls[0][0];
-    expect(submitted.name).toBe(name);
-    expect(submitted.websiteUrl).toBe(origin);
-    expect(JSON.parse(submitted.settingsConfig).env).toMatchObject({
-      ANTHROPIC_BASE_URL: baseUrl,
-      ANTHROPIC_AUTH_TOKEN: "sk-test",
-    });
-    expect(submitted.meta).toMatchObject({
-      apiFormat,
-      claudeDesktopMode: "proxy",
-    });
-  });
-
-  it.each([
     [
       "OpenAI",
       "https://api.openai.com/v1",
@@ -1525,31 +1495,26 @@ describe("ClaudeDesktopProviderForm", () => {
       expect(screen.queryByRole("button", advancedToggle)).toBeNull();
     });
 
-    it.each(["Token-AI", "MX-AI", "MyToken API", "NOVA AI"])(
-      "切换到 %s 时清空已填的值",
-      async (name) => {
-        const user = userEvent.setup();
-        const { onSubmit } = renderForm(undefined);
+    it.each(["OpenAI", "Grok"])("切换到 %s 时清空已填的值", async (name) => {
+      const user = userEvent.setup();
+      const { onSubmit } = renderForm(undefined);
 
-        await user.click(screen.getByRole("button", advancedToggle));
-        type(userAgent(), "agent/1.0");
-        type(headers(), '{"X-Test":"1"}');
-        type(body(), '{"temperature":1}');
-        await user.click(
-          screen.getByRole("button", { name: new RegExp(name) }),
-        );
+      await user.click(screen.getByRole("button", advancedToggle));
+      type(userAgent(), "agent/1.0");
+      type(headers(), '{"X-Test":"1"}');
+      type(body(), '{"temperature":1}');
+      await user.click(screen.getByRole("button", { name }));
 
-        for (const field of [userAgent(), headers(), body()]) {
-          expect(field).toHaveValue("");
-        }
-        await user.type(screen.getByLabelText("API Key"), "sk-test");
-        save();
-        await waitFor(() => expect(onSubmit).toHaveBeenCalledOnce());
-        const submitted = onSubmit.mock.calls[0][0];
-        expect(submitted.name).toBe(name);
-        expect(submitted.meta.customUserAgent).toBeUndefined();
-        expect(submitted.meta.localProxyRequestOverrides).toBeUndefined();
-      },
-    );
+      for (const field of [userAgent(), headers(), body()]) {
+        expect(field).toHaveValue("");
+      }
+      await user.type(screen.getByLabelText("API Key"), "sk-test");
+      save();
+      await waitFor(() => expect(onSubmit).toHaveBeenCalledOnce());
+      const submitted = onSubmit.mock.calls[0][0];
+      expect(submitted.name).toBe(name);
+      expect(submitted.meta.customUserAgent).toBeUndefined();
+      expect(submitted.meta.localProxyRequestOverrides).toBeUndefined();
+    });
   });
 });

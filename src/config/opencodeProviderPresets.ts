@@ -1,4 +1,3 @@
-import { featuredGptModel, mapFeaturedPresets } from "./featuredProviderSites";
 import type { ProviderCategory, OpenCodeProviderConfig } from "../types";
 import type { PresetTheme, TemplateValueConfig } from "./claudeProviderPresets";
 import type { PresetFamilyFields } from "./presetFamilies";
@@ -670,21 +669,6 @@ const miniMaxPaygModels = (): OpenCodeProviderConfig["models"] => ({
     variants: MINIMAX_M31_VARIANTS,
   },
 });
-
-const featured = mapFeaturedPresets<OpenCodeProviderPreset>((site) => ({
-  ...site.preset,
-  settingsConfig: {
-    npm:
-      site.gptApiFormat === "openai_chat"
-        ? "@ai-sdk/openai-compatible"
-        : "@ai-sdk/openai",
-    name: site.preset.name,
-    options: { baseURL: site.apiBaseUrl + "/v1", apiKey: "" },
-    models: {
-      [featuredGptModel.id]: { name: featuredGptModel.name, reasoning: true },
-    },
-  },
-}));
 
 const miniMaxPlanModels = (): OpenCodeProviderConfig["models"] => ({
   ...miniMaxPaygModels(),
@@ -3527,7 +3511,6 @@ export const opencodeProviderPresets: OpenCodeProviderPreset[] = [
       },
     },
   },
-  ...featured.original,
   {
     name: "OpenAI",
     websiteUrl: "https://openai.com",
@@ -4847,7 +4830,6 @@ export const opencodeProviderPresets: OpenCodeProviderPreset[] = [
       },
     },
   },
-  ...featured.appended,
   {
     name: "ModelGo",
     websiteUrl: "https://modelgo.ai",
@@ -5127,5 +5109,4 @@ export const opencodeProviderPresets: OpenCodeProviderPreset[] = [
     partnerPromotionKey: "deeprouter",
     icon: "deeprouter",
   },
-  featured.novaAi,
 ];

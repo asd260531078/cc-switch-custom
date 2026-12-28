@@ -10,10 +10,10 @@
     },
     {
       "type": "improve",
-      "zh": "保留一键导入、网站 Logo、Token-AI 与 MX-AI 预设",
-      "zh-TW": "保留一鍵匯入、網站 Logo、Token-AI 與 MX-AI 預設",
-      "en": "Kept deep-link imports, website logos, and Token-AI and MX-AI presets",
-      "ja": "ディープリンク取り込み、サイトロゴ、Token-AI と MX-AI のプリセットを維持"
+      "zh": "保留一键导入和网站 Logo",
+      "zh-TW": "保留一鍵匯入和網站 Logo",
+      "en": "Kept deep-link imports and website logos",
+      "ja": "ディープリンク取り込みとサイトロゴを維持"
     }
   ]
 }

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { presetAtSlot, presetSlot } from "@/config/presetSlots";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { ChevronRight, Plus, Trash2 } from "lucide-react";
@@ -94,7 +95,7 @@ import type { ProviderFormProps } from "./ProviderForm";
 const PRESETS = [
   { id: COPILOT_OFFICIAL_PRESET_ID, preset: copilotOfficialPreset },
   ...copilotProviderPresets.map((preset, index) => ({
-    id: String(index),
+    id: String(presetSlot("copilot", index)),
     preset,
   })),
 ];
@@ -367,7 +368,7 @@ export function CopilotProviderForm({
   const preset =
     presetId === "custom" || presetId === COPILOT_OFFICIAL_PRESET_ID
       ? undefined
-      : copilotProviderPresets[Number(presetId)];
+      : presetAtSlot("copilot", copilotProviderPresets, Number(presetId));
 
   const form = useForm<ProviderFormData>({
     defaultValues: {
@@ -603,7 +604,7 @@ export function CopilotProviderForm({
             ? copilotOfficialPreset
             : id === "custom"
               ? undefined
-              : copilotProviderPresets[Number(id)];
+              : presetAtSlot("copilot", copilotProviderPresets, Number(id));
         setCategory(next?.category ?? "custom");
         setOfficialModel("");
         setReasoningEffort("");

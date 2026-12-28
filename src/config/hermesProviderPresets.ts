@@ -2,7 +2,6 @@
  * Hermes Agent provider presets configuration
  * Hermes uses custom_providers array in config.yaml
  */
-import { featuredGptModel, mapFeaturedPresets } from "./featuredProviderSites";
 import type { ProviderCategory } from "../types";
 import type { PresetTheme, TemplateValueConfig } from "./claudeProviderPresets";
 import type { PresetFamilyFields } from "./presetFamilies";
@@ -244,23 +243,6 @@ const miniMaxPaygModels = (): HermesModel[] => [
     supports_vision: true,
   },
 ];
-
-const featured = mapFeaturedPresets<HermesProviderPreset>((site) => ({
-  ...site.preset,
-  settingsConfig: {
-    name: site.key,
-    base_url: site.apiBaseUrl + "/v1",
-    api_key: "",
-    api_mode:
-      site.gptApiFormat === "openai_chat"
-        ? "chat_completions"
-        : "codex_responses",
-    models: [{ ...featuredGptModel }],
-  },
-  suggestedDefaults: {
-    model: { default: featuredGptModel.id, provider: site.key },
-  },
-}));
 
 const miniMaxPlanModels = (): HermesModel[] => [
   ...miniMaxPaygModels(),
@@ -2426,7 +2408,6 @@ export const hermesProviderPresets: HermesProviderPreset[] = [
       model: { default: "gpt-6.2-sol", provider: "aicodewith" },
     },
   },
-  ...featured.original,
   {
     name: "OpenAI",
     websiteUrl: "https://openai.com",
@@ -3813,7 +3794,6 @@ export const hermesProviderPresets: HermesProviderPreset[] = [
       model: { default: "Xing4.1-Preview", provider: "xingchenagi" },
     },
   },
-  ...featured.appended,
   {
     name: "ModelGo",
     websiteUrl: "https://modelgo.ai",
@@ -4045,5 +4025,4 @@ export const hermesProviderPresets: HermesProviderPreset[] = [
     partnerPromotionKey: "deeprouter",
     icon: "deeprouter",
   },
-  featured.novaAi,
 ];

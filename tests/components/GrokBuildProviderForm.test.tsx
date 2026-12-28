@@ -37,10 +37,6 @@ describe("GrokBuildProviderForm", () => {
       "openai_chat",
       "gemini-3.6-flash",
     ],
-    ["Token-AI", "https://tken.lol/v1", "openai_responses", "grok-4.7"],
-    ["MX-AI", "https://mxzzz.xyz/v1", "openai_responses", "grok-4.7"],
-    ["MyToken API", "https://mytk.lol/v1", "openai_responses", "grok-4.7"],
-    ["NOVA AI", "https://aitk.lol/v1", "openai_responses", "grok-4.7"],
   ])(
     "selects %s and saves its upstream protocol with a Responses client",
     async (name, baseUrl, apiFormat, model) => {

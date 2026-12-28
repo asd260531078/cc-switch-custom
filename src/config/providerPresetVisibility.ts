@@ -1,5 +1,4 @@
 import type { ProviderCategory } from "@/types";
-import { getFeaturedProviderPriority } from "./featuredProviderSites";
 
 // Some direct integrations use a client-relative "third_party" category.
 // Keep their existing categories: they also control authentication and forms.
@@ -17,8 +16,6 @@ export function isVisibleProviderPreset(preset: {
   category?: ProviderCategory;
   websiteUrl?: string;
 }): boolean {
-  if (getFeaturedProviderPriority(preset) >= 0) return true;
-
   switch (preset.category) {
     case "official":
     case "cn_official":

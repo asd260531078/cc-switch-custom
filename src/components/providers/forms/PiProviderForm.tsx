@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { presetSlot } from "@/config/presetSlots";
 import { useTranslation } from "react-i18next";
 import { ChevronDown, ChevronRight, Plus, Trash2 } from "lucide-react";
 import { useForm } from "react-hook-form";
@@ -972,10 +973,10 @@ export function PiProviderForm({
   const presetEntries = useMemo(
     () =>
       presets.map((preset, index) => ({
-        id: `pi-${index}`,
+        id: `pi-${presetSlot(appId, index)}`,
         preset,
       })),
-    [presets],
+    [appId, presets],
   );
 
   const selectPreset = (id: string) => {

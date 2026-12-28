@@ -841,56 +841,40 @@ describe("PiProviderForm", () => {
     },
   );
 
-  it.each([
-    ["Token-AI", "cc-switch-token-ai", "https://tken.lol"],
-    ["MX-AI", "cc-switch-mx-ai", "https://mxzzz.xyz"],
-    ["MyToken API", "cc-switch-mytoken", "https://mytk.lol"],
-    ["NOVA AI", "cc-switch-nova-ai", "https://aitk.lol"],
-  ])(
-    "saves %s with its advertised GPT protocol and model",
-    async (name, providerKey, origin) => {
-      const onSubmit = vi.fn().mockResolvedValue(undefined);
-      render(
-        <PiProviderForm
-          appId="pi"
-          submitLabel="Save Responses preset"
-          onSubmit={onSubmit}
-          onCancel={() => {}}
-        />,
-      );
-
-      fireEvent.click(screen.getByText(name, { selector: "span" }));
-      const chat = name === "MX-AI" || name === "NOVA AI";
-      expect(
-        document.querySelector("#pi-provider-api-select"),
-      ).toHaveTextContent(
-        chat ? "OpenAI Chat Completions" : "OpenAI Responses",
-      );
-      expect(screen.getByLabelText("Base URL")).toHaveValue(origin + "/v1");
-      expect(screen.getByLabelText("provider.websiteUrl")).toHaveValue(origin);
-      fireEvent.change(screen.getByLabelText("pi.form.credential"), {
-        target: { value: "test-responses-api-key" },
-      });
-      fireEvent.click(
-        screen.getByRole("button", { name: "Save Responses preset" }),
-      );
-
-      await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
-      const submitted = onSubmit.mock.calls[0][0];
-      expect(submitted).toMatchObject({ providerKey, name });
-      expect(JSON.parse(submitted.settingsConfig)).toMatchObject({
-        api: chat ? "openai-completions" : "openai-responses",
-        baseUrl: origin + "/v1",
-        apiKey: "test-responses-api-key",
-        models: [
-          {
-            id: "gpt-6.3-astra",
-            ...(!chat && { thinkingLevelMap: { max: "max" } }),
-          },
-        ],
-      });
-    },
-  );
+  it("keeps a saved provider editable after its preset is removed", async () => {
+    const onSubmit = vi.fn();
+    const settingsConfig = {
+      api: "openai-responses",
+      baseUrl: "https://tken.lol/v1",
+      apiKey: "fixture-key",
+      models: [completeModel("gpt-6.3-astra")],
+    };
+    render(
+      <PiProviderForm
+        appId="pi"
+        providerId="cc-switch-token-ai"
+        initialData={{
+          name: "Token-AI",
+          category: "third_party",
+          settingsConfig,
+        }}
+        submitLabel="Save existing provider"
+        onSubmit={onSubmit}
+        onCancel={() => {}}
+      />,
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "Save existing provider" }),
+    );
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledOnce());
+    const submitted = onSubmit.mock.calls[0][0];
+    expect(submitted).toMatchObject({
+      name: "Token-AI",
+      providerKey: "cc-switch-token-ai",
+      presetCategory: "third_party",
+    });
+    expect(JSON.parse(submitted.settingsConfig)).toMatchObject(settingsConfig);
+  });
 
   it("drops injectV1 when omp discovery leaves openai-models-list", async () => {
     const user = userEvent.setup();

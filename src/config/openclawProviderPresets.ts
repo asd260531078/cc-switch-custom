@@ -4,7 +4,6 @@
  * 费用为标准 USD / 百万 tokens 估算，优先使用供应商公布的单价。
  * 套餐和中转参考价不包含订阅费用或账户折扣。
  */
-import { featuredGptModel, mapFeaturedPresets } from "./featuredProviderSites";
 import type {
   ProviderCategory,
   OpenClawProviderConfig,
@@ -688,19 +687,6 @@ const microsoftFoundryModels = (): NonNullable<
     cost: { input: 0.1, output: 0.5, cacheRead: 0.01, cacheWrite: 0.125 },
   },
 ];
-
-const featured = mapFeaturedPresets<OpenClawProviderPreset>((site) => ({
-  ...site.preset,
-  settingsConfig: {
-    baseUrl: site.apiBaseUrl + "/v1",
-    apiKey: "",
-    api:
-      site.gptApiFormat === "openai_chat"
-        ? "openai-completions"
-        : "openai-responses",
-    models: [{ ...featuredGptModel }],
-  },
-}));
 
 /**
  * OpenClaw provider presets list
@@ -4536,7 +4522,6 @@ export const openclawProviderPresets: OpenClawProviderPreset[] = [
       },
     },
   },
-  ...featured.original,
   {
     name: "OpenAI",
     websiteUrl: "https://openai.com",
@@ -7065,7 +7050,6 @@ export const openclawProviderPresets: OpenClawProviderPreset[] = [
       modelCatalog: { "xingchenagi/Xing4.1-Preview": { alias: "Xing" } },
     },
   },
-  ...featured.appended,
   {
     name: "ModelGo",
     websiteUrl: "https://modelgo.ai",
@@ -7496,5 +7480,4 @@ export const openclawProviderPresets: OpenClawProviderPreset[] = [
     partnerPromotionKey: "deeprouter",
     icon: "deeprouter",
   },
-  featured.novaAi,
 ];

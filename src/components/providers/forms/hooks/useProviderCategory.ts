@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { presetAtSlot } from "@/config/presetSlots";
 import type { ProviderCategory } from "@/types";
 import type { AppId } from "@/lib/api";
 import { providerPresets } from "@/config/claudeProviderPresets";
@@ -45,7 +46,7 @@ export function useProviderCategory({
 
     if (!selectedPresetId) return;
 
-    // 从预设 ID 提取索引
+    // 从预设 ID 提取选择编号
     const match = selectedPresetId.match(
       /^(claude|codex|gemini|opencode|openclaw|hermes|zcode)-(\d+)$/,
     );
@@ -55,41 +56,41 @@ export function useProviderCategory({
     const index = parseInt(indexStr, 10);
 
     if (type === "codex" && appId === "codex") {
-      const preset = codexProviderPresets[index];
+      const preset = presetAtSlot(appId, codexProviderPresets, index);
       if (preset) {
         setCategory(
           preset.category || (preset.isOfficial ? "official" : undefined),
         );
       }
     } else if (type === "claude" && appId === "claude") {
-      const preset = providerPresets[index];
+      const preset = presetAtSlot(appId, providerPresets, index);
       if (preset) {
         setCategory(
           preset.category || (preset.isOfficial ? "official" : undefined),
         );
       }
     } else if (type === "gemini" && (appId === "gemini" || appId === "agy")) {
-      const preset = geminiProviderPresets[index];
+      const preset = presetAtSlot(appId, geminiProviderPresets, index);
       if (preset) {
         setCategory(preset.category || undefined);
       }
     } else if (type === "opencode" && appId === "opencode") {
-      const preset = opencodeProviderPresets[index];
+      const preset = presetAtSlot(appId, opencodeProviderPresets, index);
       if (preset) {
         setCategory(preset.category || undefined);
       }
     } else if (type === "openclaw" && appId === "openclaw") {
-      const preset = openclawProviderPresets[index];
+      const preset = presetAtSlot(appId, openclawProviderPresets, index);
       if (preset) {
         setCategory(preset.category || undefined);
       }
     } else if (type === "hermes" && appId === "hermes") {
-      const preset = hermesProviderPresets[index];
+      const preset = presetAtSlot(appId, hermesProviderPresets, index);
       if (preset) {
         setCategory(preset.category || undefined);
       }
     } else if (type === "zcode" && appId === "zcode") {
-      const preset = zcodeProviderPresets[index];
+      const preset = presetAtSlot(appId, zcodeProviderPresets, index);
       if (preset) {
         setCategory(preset.category || undefined);
       }

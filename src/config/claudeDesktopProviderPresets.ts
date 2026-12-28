@@ -8,7 +8,6 @@
  *
  * 翻译来源：src/config/claudeProviderPresets.ts（排除 OAuth 与不兼容预设）
  */
-import { featuredGptModel, mapFeaturedPresets } from "./featuredProviderSites";
 import { ProviderCategory } from "../types";
 import type { PresetTheme } from "./claudeProviderPresets";
 import type { PresetFamilyFields } from "./presetFamilies";
@@ -157,19 +156,6 @@ const brandedRoutes = (
       return true;
     });
 };
-
-const featured = mapFeaturedPresets<ClaudeDesktopProviderPreset>((site) => ({
-  ...site.preset,
-  baseUrl: site.apiBaseUrl + "/v1",
-  mode: "proxy",
-  apiFormat: site.gptApiFormat,
-  modelRoutes: brandedRoutes(
-    featuredGptModel.id,
-    featuredGptModel.id,
-    featuredGptModel.id,
-  ),
-  endpointCandidates: [site.apiBaseUrl + "/v1"],
-}));
 
 export const claudeDesktopProviderPresets: ClaudeDesktopProviderPreset[] = [
   {
@@ -1845,7 +1831,6 @@ export const claudeDesktopProviderPresets: ClaudeDesktopProviderPreset[] = [
     icon: "aicodewith",
     iconColor: "#3A3B40",
   },
-  ...featured.original,
   {
     name: "OpenAI",
     websiteUrl: "https://openai.com",
@@ -2826,7 +2811,6 @@ export const claudeDesktopProviderPresets: ClaudeDesktopProviderPreset[] = [
     endpointCandidates: ["https://api.commandcode.ai/provider"],
     icon: "commandcode",
   },
-  ...featured.appended,
   {
     name: "ModelGo",
     websiteUrl: "https://modelgo.ai",
@@ -3004,5 +2988,4 @@ export const claudeDesktopProviderPresets: ClaudeDesktopProviderPreset[] = [
     partnerPromotionKey: "deeprouter",
     icon: "deeprouter",
   },
-  featured.novaAi,
 ];

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { presetAtSlot, presetSlot } from "@/config/presetSlots";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { ChevronRight, Download, Loader2 } from "lucide-react";
@@ -58,7 +59,7 @@ import { ProviderPresetSelector } from "./ProviderPresetSelector";
 import type { ProviderFormProps } from "./ProviderForm";
 
 const PRESET_ENTRIES = codebuddyProviderPresets.map((preset, index) => ({
-  id: String(index),
+  id: String(presetSlot("codebuddy", index)),
   preset,
 }));
 
@@ -128,7 +129,7 @@ export function CodebuddyProviderForm({
   const preset =
     presetId === "custom"
       ? undefined
-      : codebuddyProviderPresets[Number(presetId)];
+      : presetAtSlot("codebuddy", codebuddyProviderPresets, Number(presetId));
   const category = initialData?.category ?? preset?.category ?? "custom";
   // 「CodeBuddy 官方登录」卡：不填模型，只绑定授权中心里的一个账号
   const isOfficial = category === "official";
@@ -218,7 +219,9 @@ export function CodebuddyProviderForm({
   const choosePreset = (id: string) => {
     setPresetId(id);
     const selected =
-      id === "custom" ? undefined : codebuddyProviderPresets[Number(id)];
+      id === "custom"
+        ? undefined
+        : presetAtSlot("codebuddy", codebuddyProviderPresets, Number(id));
     const next = selected?.settingsConfig ?? EMPTY_CONFIG;
     update({ ...next });
     setModelId(selected?.providerKey ?? "");

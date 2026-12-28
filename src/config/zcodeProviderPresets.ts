@@ -1,4 +1,3 @@
-import { featuredGptModel, mapFeaturedPresets } from "./featuredProviderSites";
 import type { ProviderCategory, ZCodeProviderConfig } from "../types";
 import type { PresetTheme, TemplateValueConfig } from "./claudeProviderPresets";
 import type { PresetFamilyFields } from "./presetFamilies";
@@ -31,18 +30,6 @@ export interface ZCodeProviderPreset extends PresetFamilyFields {
   iconColor?: string;
   isCustomTemplate?: boolean;
 }
-
-const featured = mapFeaturedPresets<ZCodeProviderPreset>((site) => ({
-  ...site.preset,
-  settingsConfig: {
-    name: site.preset.name,
-    kind: "openai-compatible",
-    enabled: true,
-    source: "custom",
-    options: { baseURL: `${site.apiBaseUrl}/v1`, apiKey: "" },
-    models: { [featuredGptModel.id]: { name: featuredGptModel.id } },
-  },
-}));
 
 /**
  * Hand-written ZCode provider presets.
@@ -308,8 +295,6 @@ const handWrittenPresets: ZCodeProviderPreset[] = [
       },
     },
   },
-  ...featured.original,
-  ...featured.appended,
   {
     name: "MiniMax Pay-as-you-go",
     family: "minimax",
@@ -577,5 +562,4 @@ const chatSponsorPresets: ZCodeProviderPreset[] = chatCompletionsPresets
 export const zcodeProviderPresets: ZCodeProviderPreset[] = [
   ...handWrittenPresets,
   ...chatSponsorPresets,
-  featured.novaAi,
 ];

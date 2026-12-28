@@ -1,4 +1,3 @@
-import { featuredGptModel, mapFeaturedPresets } from "./featuredProviderSites";
 import type { ProviderCategory } from "@/types";
 import type { PresetTheme } from "./claudeProviderPresets";
 import {
@@ -312,23 +311,6 @@ const gpt6Models = (): PiPresetModel[] => [
   piModel("openai/gpt-6-sol", { id: "gpt-6-sol" }),
   piModel("openai/gpt-6-astra", { id: "gpt-6-astra" }),
 ];
-
-const featured = mapFeaturedPresets<PiProviderPreset>((site) => ({
-  ...site.preset,
-  providerKey: "cc-switch-" + site.key,
-  settingsConfig: {
-    name: site.preset.name,
-    baseUrl: `${site.apiBaseUrl}/v1`,
-    api:
-      site.gptApiFormat === "openai_chat"
-        ? "openai-completions"
-        : "openai-responses",
-    apiKey: "",
-    models: [
-      piModel(`openai/${featuredGptModel.id}`, { id: featuredGptModel.id }),
-    ],
-  },
-}));
 
 /**
  * Pi-native provider catalog.
@@ -2230,7 +2212,6 @@ const piProviderPresetDefinitions: PiProviderPreset[] = [
     icon: "tencent",
     iconColor: "#00A4FF",
   },
-  ...featured.original,
   {
     name: "OpenAI",
     providerKey: "cc-switch-openai",
@@ -3485,7 +3466,6 @@ const piProviderPresetDefinitions: PiProviderPreset[] = [
     category: "cn_official",
     icon: "xingchenagi",
   },
-  ...featured.appended,
   {
     name: "ModelGo",
     providerKey: "cc-switch-modelgo",
@@ -3733,7 +3713,6 @@ const piProviderPresetDefinitions: PiProviderPreset[] = [
     partnerPromotionKey: "deeprouter",
     icon: "deeprouter",
   },
-  featured.novaAi,
 ];
 
 function materializeVerifiedThinkingProfiles(
@@ -3773,10 +3752,10 @@ export const piProviderPresets = piProviderPresetDefinitions.map(
   materializeVerifiedThinkingProfiles,
 );
 
-// DSH and Step Code had their own rows after the first 140 Pi presets.
+// DSH and Step Code had their own rows after the first 137 remaining Pi presets.
 // Append later Pi entries after those rows to keep selection IDs stable.
 export function piPresetsWithLegacyExtras(extras: PiProviderPreset[]) {
-  const legacyCount = 140;
+  const legacyCount = 137;
   return [
     ...piProviderPresets.slice(0, legacyCount),
     ...extras,

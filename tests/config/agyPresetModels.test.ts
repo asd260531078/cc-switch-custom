@@ -49,8 +49,6 @@ describe("Antigravity preset models", () => {
       "Compshare",
       "SSSAiCode",
       "DMXAPI",
-      "MyToken API",
-      "NOVA AI",
       "Qiniu",
       "SudoCode.us",
       "Gemini API",

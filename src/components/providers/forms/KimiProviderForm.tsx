@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { presetAtSlot, presetSlot } from "@/config/presetSlots";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { ChevronRight, Plus, Trash2 } from "lucide-react";
@@ -118,7 +119,7 @@ const PROVIDER_TYPE_LABELS: Record<
 const PRESETS = [
   { id: KIMI_ACCOUNT_PRESET_ID, preset: kimiAccountPreset },
   ...kimiProviderPresets.map((preset, index) => ({
-    id: String(index),
+    id: String(presetSlot("kimi", index)),
     preset,
   })),
 ];
@@ -163,7 +164,9 @@ export function KimiProviderForm({
       providerKey,
     );
   const preset =
-    presetId === "custom" ? undefined : kimiProviderPresets[Number(presetId)];
+    presetId === "custom"
+      ? undefined
+      : presetAtSlot("kimi", kimiProviderPresets, Number(presetId));
   const form = useForm<ProviderFormData>({
     defaultValues: {
       name: initialData?.name ?? "",
@@ -435,7 +438,9 @@ export function KimiProviderForm({
         setPresetId(id);
         if (id === KIMI_ACCOUNT_PRESET_ID) return;
         const preset =
-          id === "custom" ? undefined : kimiProviderPresets[Number(id)];
+          id === "custom"
+            ? undefined
+            : presetAtSlot("kimi", kimiProviderPresets, Number(id));
         setCategory(preset?.category ?? "custom");
         placeholderContextKeys.current.clear();
         update(

@@ -272,13 +272,9 @@ Desktop 弹窗的“只导入”总是提交 `enabled=false`，即使链接写�
 
 ## PROVIDER-PRESET-1：各应用官方 API 预设与默认顺序
 
-应用的预设选择器依次显示自定义配置、Token-AI、MX-AI、MyToken API、NOVA AI。搜索“十方”、`shifang`、`MyToken` 或 `mytk.lol` 都能找到 MyToken API。搜索“马飞”、`mafei`、`NOVA AI` 或 `aitk.lol` 都能找到 NOVA AI。置顶顺序与存储位置分开，新增站点在各目录末尾追加，保留所有旧预设的选择编号。
-
-MyToken API 的官网为 `https://mytk.lol`，使用站点公布的 CC Switch 地址 `https://mytk.lol/v1` 和内置站点图标。CodeBuddy 和 WorkBuddy 使用完整的聊天接口地址。Gemini CLI 使用站点根地址和 `gemini-3.8-flash`，Antigravity 共享该目录，并提供站点在同一分组列出的 Gemini 4 Hydrogen、Neon 和 Carbon。
+添加供应商时保留自定义配置、官方直连和账号登录入口。已撤下二开添加的四家中转站及其搜索别名和图标推荐。旧图标仅供已保存的供应商显示，不修改已有配置或密钥。表单编号跳过已撤下的预设，新增条目仍追加到目录末尾。
 
 Claude Code、Claude Desktop、Codex、Grok Build、OpenCode、OpenClaw、Hermes、Pi 补齐 OpenAI、Claude、Gemini、Grok 官方 API Key 模板，保留已有官方账号登录入口。Gemini CLI 仅支持 Gemini 原生协议，因此补充 Gemini 官方 API Key 模板。新增条目追加到预设数组，保留旧条目的选择 ID；内部沿用 `third_party` 分类，以保留 API Key、连通检测等操作，不触发 `official` 浏览器登录限制。
-
-四家推荐站点的 GPT 预设统一使用 `gpt-6.3-astra`。按各站公开模型列表，Token-AI 和 MyToken API 优先走 Responses，MX-AI 和 NOVA AI 走 Chat Completions。NOVA AI 官网为 `https://aitk.lol`，GPT 请求基址为 `https://aitk.lol/v1`。Claude Code 与 Claude Desktop 通过本地路由转换为相应的 GPT 接口。CodeBuddy 保留手选模型，避免四家站点使用相同模型 ID 时发生冲突。Grok Build 和 Gemini CLI 仍使用各自的原生模型。修改只影响新建配置，不迁移已保存供应商。
 
 各应用使用已有的协议适配：Codex/Grok Build 的 Claude 预设使用 Anthropic Messages 和 `x-api-key`；Gemini 预设走 Google 官方 OpenAI 兼容入口。Claude Code/Desktop 的 Gemini 预设沿用 Gemini Native。Pi 使用独立的 `cc-switch-*` 标识，并复用现有模型能力与思考档位；OpenClaw 的默认模型引用在提交时绑定实际 Provider Key，Hermes 在切换时由最终供应商 ID 与首个模型生成默认值。
 

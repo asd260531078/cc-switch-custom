@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { presetAtSlot } from "@/config/presetSlots";
 import { useTranslation } from "react-i18next";
 import { Loader2 } from "lucide-react";
 import { toast } from "@/lib/toast";
@@ -328,14 +329,19 @@ export function AddProviderDialog({
         ...(values.presetCategory ? { category: values.presetCategory } : {}),
         ...(values.meta ? { meta: values.meta } : {}),
       };
+      const prefix = appId === "agy" ? "gemini" : appId;
+      const slotText = values.presetId?.startsWith(prefix + "-")
+        ? values.presetId.slice(prefix.length + 1)
+        : "";
+      const slot = /^\d+$/.test(slotText) ? Number(slotText) : NaN;
+      const desktopPreset =
+        appId === "claude-desktop"
+          ? presetAtSlot(appId, claudeDesktopProviderPresets, slot)
+          : undefined;
       if (appId === "claude-desktop" && values.presetId) {
-        const presetIndex = parseInt(
-          values.presetId.replace("claude-desktop-", ""),
-        );
-        const preset = claudeDesktopProviderPresets[presetIndex];
         providerData.ensureClaudeDesktopOfficialSeed =
           values.presetCategory === "official" &&
-          preset?.category === "official";
+          desktopPreset?.category === "official";
       }
 
       if (appId === "grokbuild" && values.presetId) {
@@ -366,66 +372,28 @@ export function AddProviderDialog({
           }
         };
 
-        if (values.presetId) {
+        if (Number.isInteger(slot)) {
           if (appId === "claude") {
-            const presets = providerPresets;
-            const presetIndex = parseInt(
-              values.presetId.replace("claude-", ""),
-            );
-            if (
-              !isNaN(presetIndex) &&
-              presetIndex >= 0 &&
-              presetIndex < presets.length
-            ) {
-              const preset = presets[presetIndex];
-              if (preset?.endpointCandidates) {
-                preset.endpointCandidates.forEach(addUrl);
-              }
-            }
+            presetAtSlot(
+              appId,
+              providerPresets,
+              slot,
+            )?.endpointCandidates?.forEach(addUrl);
           } else if (appId === "codex") {
-            const presets = codexProviderPresets;
-            const presetIndex = parseInt(values.presetId.replace("codex-", ""));
-            if (
-              !isNaN(presetIndex) &&
-              presetIndex >= 0 &&
-              presetIndex < presets.length
-            ) {
-              const preset = presets[presetIndex];
-              if (Array.isArray(preset.endpointCandidates)) {
-                preset.endpointCandidates.forEach(addUrl);
-              }
-            }
+            presetAtSlot(
+              appId,
+              codexProviderPresets,
+              slot,
+            )?.endpointCandidates?.forEach(addUrl);
           } else if (appId === "gemini" || appId === "agy") {
-            const presets = geminiProviderPresets;
-            const presetIndex = parseInt(
-              values.presetId.replace("gemini-", ""),
-            );
-            if (
-              !isNaN(presetIndex) &&
-              presetIndex >= 0 &&
-              presetIndex < presets.length
-            ) {
-              const preset = presets[presetIndex];
-              if (Array.isArray(preset.endpointCandidates)) {
-                preset.endpointCandidates.forEach(addUrl);
-              }
-            }
-          } else if (appId === "claude-desktop") {
-            const presets = claudeDesktopProviderPresets;
-            const presetIndex = parseInt(
-              values.presetId.replace("claude-desktop-", ""),
-            );
-            if (
-              !isNaN(presetIndex) &&
-              presetIndex >= 0 &&
-              presetIndex < presets.length
-            ) {
-              const preset = presets[presetIndex];
-              if (Array.isArray(preset.endpointCandidates)) {
-                preset.endpointCandidates.forEach(addUrl);
-              }
-              addUrl(preset.baseUrl);
-            }
+            presetAtSlot(
+              appId,
+              geminiProviderPresets,
+              slot,
+            )?.endpointCandidates?.forEach(addUrl);
+          } else if (desktopPreset) {
+            desktopPreset.endpointCandidates?.forEach(addUrl);
+            addUrl(desktopPreset.baseUrl);
           }
         }
 

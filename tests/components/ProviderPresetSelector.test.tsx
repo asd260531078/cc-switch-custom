@@ -1,8 +1,13 @@
 import { useState } from "react";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeAll, describe, expect, it, vi } from "vitest";
-import { featuredProviderSites } from "@/config/featuredProviderSites";
 import type { TFunction } from "i18next";
 import type { ProviderCategory } from "@/types";
 import type { AppId } from "@/lib/api";
@@ -25,6 +30,7 @@ import {
   sectionPresetRows,
   sortPresetRowsByName,
 } from "@/components/providers/forms/presetGroups";
+import { presetAtSlot, presetSlot } from "@/config/presetSlots";
 import { providerPresets } from "@/config/claudeProviderPresets";
 import { PRESET_SORT_WEIGHTS } from "@/config/presetSortOrder";
 import {
@@ -264,40 +270,28 @@ describe("preset helpers", () => {
 });
 
 describe("existing preset selection IDs", () => {
-  const catalogs: [string, { name: string }[], Record<string, number>][] = [
+  const catalogs: [AppId, { name: string }[], Record<string, number>][] = [
+    ["claude", providerPresets, { OpenAI: 98, Claude: 99, OpenModel: 103 }],
     [
-      "Claude Code",
-      providerPresets,
-      { "Token-AI": 96, "MX-AI": 97, OpenAI: 98, Claude: 99, OpenModel: 103 },
-    ],
-    [
-      "Claude Desktop",
+      "claude-desktop",
       claudeDesktopProviderPresets,
-      { "Token-AI": 92, "MX-AI": 93, OpenAI: 94, Claude: 95, OpenModel: 97 },
+      { OpenAI: 94, Claude: 95, OpenModel: 97 },
     ],
     [
-      "Codex",
+      "codex",
       codexProviderPresets,
       {
-        "Token-AI": 95,
-        "MX-AI": 96,
         OpenAI: 97,
         Claude: 98,
         Gemini: 99,
         OpenModel: 103,
       },
     ],
+    ["gemini", geminiProviderPresets, { Gemini: 29, OpenModel: 30 }],
     [
-      "Gemini",
-      geminiProviderPresets,
-      { "Token-AI": 27, "MX-AI": 28, Gemini: 29, OpenModel: 30 },
-    ],
-    [
-      "Grok Build",
+      "grokbuild",
       grokBuildProviderPresets,
       {
-        "Token-AI": 40,
-        "MX-AI": 41,
         OpenAI: 42,
         Claude: 43,
         Gemini: 44,
@@ -305,11 +299,9 @@ describe("existing preset selection IDs", () => {
       },
     ],
     [
-      "Hermes",
+      "hermes",
       hermesProviderPresets,
       {
-        "Token-AI": 84,
-        "MX-AI": 85,
         OpenAI: 86,
         Claude: 87,
         Gemini: 88,
@@ -317,11 +309,9 @@ describe("existing preset selection IDs", () => {
       },
     ],
     [
-      "OpenClaw",
+      "openclaw",
       openclawProviderPresets,
       {
-        "Token-AI": 83,
-        "MX-AI": 84,
         OpenAI: 85,
         Claude: 86,
         Gemini: 87,
@@ -329,11 +319,9 @@ describe("existing preset selection IDs", () => {
       },
     ],
     [
-      "OpenCode",
+      "opencode",
       opencodeProviderPresets,
       {
-        "Token-AI": 83,
-        "MX-AI": 84,
         OpenAI: 85,
         Claude: 86,
         Gemini: 87,
@@ -341,11 +329,9 @@ describe("existing preset selection IDs", () => {
       },
     ],
     [
-      "Pi",
+      "pi",
       piProviderPresets,
       {
-        "Token-AI": 78,
-        "MX-AI": 79,
         OpenAI: 80,
         Claude: 81,
         Gemini: 82,
@@ -355,10 +341,13 @@ describe("existing preset selection IDs", () => {
   ];
 
   it.each(catalogs)(
-    "%s preserves the existing featured and official API selection IDs",
-    (_, presets, positions) => {
-      for (const [name, index] of Object.entries(positions)) {
-        expect(presets[index]?.name, `${name} at ${index}`).toBe(name);
+    "%s preserves the existing API selection IDs",
+    (app, presets, positions) => {
+      for (const [name, slot] of Object.entries(positions)) {
+        expect(
+          presetAtSlot(app, presets, slot)?.name,
+          `${name} at ${slot}`,
+        ).toBe(name);
         expect(
           presets.filter((preset) => preset.name === name),
           name,
@@ -398,7 +387,10 @@ describe("preset families", () => {
 
   it("preserves every visible Claude preset when grouping families", () => {
     const claudeEntries = providerPresets
-      .map((item, index) => ({ id: `claude-${index}`, preset: item }))
+      .map((item, index) => ({
+        id: `claude-${presetSlot("claude", index)}`,
+        preset: item,
+      }))
       .filter((entry) => !entry.preset.hidden);
     const groupedIds = groupPresetRows(claudeEntries).flatMap((row) =>
       row.versions.map((entry) => entry.id),
@@ -410,7 +402,10 @@ describe("preset families", () => {
 
   it("orders plans and regions as the design does where a family says so", () => {
     const claudeEntries = providerPresets
-      .map((item, index) => ({ id: `claude-${index}`, preset: item }))
+      .map((item, index) => ({
+        id: `claude-${presetSlot("claude", index)}`,
+        preset: item,
+      }))
       .filter((entry) => !entry.preset.hidden);
     const versionsOf = (family: string) =>
       groupPresetRows(claudeEntries)
@@ -590,58 +585,48 @@ function TwoSteps({
 }
 
 describe("ProviderPresetSelector", () => {
-  it.each([
-    ["Token-AI", "Token-AI", "token-ai"],
-    ["MX-AI", "MX-AI", "mx-ai"],
-    ["十方", "MyToken API", "mytoken"],
-    ["马飞", "NOVA AI", "nova-ai"],
-    ["mafei", "NOVA AI", "nova-ai"],
-  ])(
-    "keeps custom first and finds the pinned preset for %s",
-    async (query, name, id) => {
-      const user = userEvent.setup();
-      const onPresetChange = vi.fn();
-      const featuredEntries = featuredProviderSites.map((site) => ({
-        id: site.key,
-        preset: { ...site.preset, settingsConfig: {} },
-      }));
-      render(
-        <TwoSteps
-          onPresetChange={onPresetChange}
-          presetEntries={[...entries, ...featuredEntries]}
-        />,
-      );
-      const host = await screen.findByTestId("host");
-      const rows = () =>
-        within(host)
-          .getAllByRole("button")
-          .filter(
-            (button) =>
-              !button.hasAttribute("aria-pressed") &&
-              button.querySelector("span.truncate"),
-          )
-          .map((button) => button.getAttribute("aria-label"));
-      expect(rows().slice(0, 5)).toEqual([
-        "providerPreset.custom",
-        "Token-AI",
-        "MX-AI",
-        "MyToken API",
-        "NOVA AI",
-      ]);
-      expect(
-        within(host).getByRole("region", {
-          name: "providerPreset.group.login",
-        }),
-      ).toBeInTheDocument();
-      const search = within(host).getByRole("textbox", {
-        name: "providerPreset.searchAriaLabel",
-      });
-      await user.type(search, query);
-      expect(rows()).toEqual(["providerPreset.custom", name]);
-      await user.click(within(host).getByRole("button", { name }));
-      expect(onPresetChange).toHaveBeenLastCalledWith(id);
-    },
-  );
+  it("keeps removed relays out of the picker and search results", async () => {
+    const user = userEvent.setup();
+    const onPresetChange = vi.fn();
+    const claudeEntries = providerPresets
+      .map((item, index) => ({
+        id: `claude-${presetSlot("claude", index)}`,
+        preset: item,
+      }))
+      .filter((entry) => !entry.preset.hidden);
+    render(
+      <TwoSteps
+        onPresetChange={onPresetChange}
+        presetEntries={claudeEntries}
+      />,
+    );
+    const host = within(await screen.findByTestId("host"));
+    const custom = host.getByRole("button", { name: "providerPreset.custom" });
+    const removed = ["Token-AI", "MX-AI", "MyToken API", "NOVA AI"];
+    for (const name of removed) {
+      expect(host.queryByRole("button", { name })).not.toBeInTheDocument();
+    }
+    const search = host.getByRole("textbox", {
+      name: "providerPreset.searchAriaLabel",
+    });
+    for (const query of [
+      ...removed,
+      "十方",
+      "shifang",
+      "马飞",
+      "mafei",
+      "mytk.lol",
+      "aitk.lol",
+      "tken.lol",
+      "mxzzz.xyz",
+    ]) {
+      fireEvent.change(search, { target: { value: query } });
+      expect(host.getByText("providerPreset.noResults")).toBeInTheDocument();
+      expect(custom).toBeInTheDocument();
+    }
+    await user.click(custom);
+    expect(onPresetChange).toHaveBeenCalledWith("custom");
+  });
 
   it("excludes relay families from visible rows without changing source IDs", () => {
     const relay: PresetEntry = {
