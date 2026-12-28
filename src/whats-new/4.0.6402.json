@@ -1,0 +1,12 @@
+{
+  "version": "4.0.6402",
+  "items": [
+    {
+      "type": "improve",
+      "zh": "添加供应商时不再推荐定制中转站，已保存的配置和图标保持不变",
+      "zh-TW": "新增供應商時不再推薦客製中轉站，已儲存的設定和圖示維持不變",
+      "en": "Removed featured relay presets. Saved providers keep their settings and icons.",
+      "ja": "中継サービスのおすすめを削除しました。保存済みの設定とアイコンはそのままです"
+    }
+  ]
+}
