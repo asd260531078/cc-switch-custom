@@ -171,17 +171,19 @@ ccswitch://v1/import?resource=provider&app=claude&name=Example%20AI&endpoint=htt
 
 </details>
 
-### Codex：附带 config.toml
+### Codex：附带 config.toml 与模型列表
 
 定制版 API Key 链接默认使用 `requires_openai_auth=false`。切换时按需注入 `experimental_bearer_token`，兼容「保留官方登录」。
 
 <details>
-<summary>只有要带 <code>wire_api</code>、请求头、推理强度等额外设置时才需要，展开看收哪些键、拒绝哪些写法</summary>
+<summary>需要导入模型列表（<code>modelCatalog</code>），或带 <code>wire_api</code>、请求头、推理强度等额外设置时展开</summary>
 
 两种写法：
 
-- `configFormat=json`，内容是 `{"auth": {"OPENAI_API_KEY": "sk-xxxx"}, "config": "<config.toml 原文>"}`；
+- `configFormat=json`（默认），内容是 `{"auth": {"OPENAI_API_KEY": "sk-xxxx"}, "config": "<config.toml 原文>", "modelCatalog": {"models": [...]}}`（三项都可按需只写其中一部分，地址和 Key 已在 URL 参数里时只写 `{"modelCatalog": {"models": [...]}}` 即可）；
 - `configFormat=toml`，内容直接是 `config.toml` 原文。
+
+用 JSON 写法时，`modelCatalog.models` 会导入到供应商卡片的「模型列表」，切换后生成 `cc-switch-model-catalog.json` 供 Codex `/model` 和桌面端选择器使用。每项支持 `model`（必填）、`displayName`、`contextWindow`、`inputModalities`（`text` / `image` / `audio`）、`supportsParallelToolCalls`、`reasoningLevels` 和 `defaultReasoningLevel`；`baseInstructions` 这类系统提示词字段不从链接导入。默认模型依次取 URL 的 `model`、`modelsJson` 或 `models` 首项、TOML 顶层 `model`、`modelCatalog.models` 首项。显式提供模型列表时，仅导入默认模型和列表内的模型，同名项沿用内嵌目录中的能力设置。确认框按去重后的顺序展示，默认模型置顶。
 
 CC Switch 不会把整份文件照搬进用户的 `~/.codex/config.toml`，只收属于这个供应商的部分：
 

@@ -8,9 +8,6 @@ import type { ProviderCategory } from "@/types";
 import type { AppId } from "@/lib/api";
 import {
   ProviderPresetSelector,
-  filterPresetEntries,
-  getPresetDisplayName,
-  getVisiblePresetEntries,
   getVisiblePresetRows,
   type PresetEntry,
 } from "@/components/providers/forms/ProviderPresetSelector";
@@ -22,11 +19,11 @@ import {
   PRESET_GROUP_ORDER,
   domainBody,
   groupPresetRows,
+  presetDisplayName,
   presetGroup,
   presetVersionLayout,
   sectionPresetRows,
   sortPresetRowsByName,
-  sortPresetsByName,
 } from "@/components/providers/forms/presetGroups";
 import { providerPresets } from "@/config/claudeProviderPresets";
 import { PRESET_SORT_WEIGHTS } from "@/config/presetSortOrder";
@@ -206,9 +203,7 @@ describe("preset helpers", () => {
 
   it("sorts only by name, with Chinese names placed by pinyin initial", () => {
     expect(
-      getVisiblePresetEntries(entries, { query: "", t }).map(
-        (entry) => entry.id,
-      ),
+      getVisiblePresetRows(entries, { query: "", t }).map(({ row }) => row.key),
     ).toEqual([
       "alpha",
       "bedrock",
@@ -244,7 +239,9 @@ describe("preset helpers", () => {
 
     // FastAIToken 登记了正权重，排在第三方平台最后
     expect(thirdpartyRows()).toEqual(["gamma", "zeta", "fastaitoken"]);
-    expect(sortPresetsByName(withWeighted, t).at(-1)?.id).toBe("fastaitoken");
+    expect(
+      getVisiblePresetRows(withWeighted, { query: "FastAIToken", t }),
+    ).toEqual([]);
 
     // 负权重排在前面
     PRESET_SORT_WEIGHTS.Zeta = -100;
@@ -258,11 +255,11 @@ describe("preset helpers", () => {
   it("searches display names, domains and aliases but not TLDs", () => {
     expect(domainBody("api.gamma.com")).toBe("gamma");
     const ids = (query: string) =>
-      filterPresetEntries(entries, query, t).map((entry) => entry.id);
+      getVisiblePresetRows(entries, { query, t }).map(({ row }) => row.key);
     expect(ids("智谱")).toEqual(["zhipu"]);
     expect(ids("bigmodel")).toEqual(["zhipu"]);
     expect(ids("com")).toEqual([]);
-    expect(getPresetDisplayName(entries[1].preset, t)).toBe("Alpha 本地名");
+    expect(presetDisplayName(entries[1].preset, t)).toBe("Alpha 本地名");
   });
 });
 
@@ -643,13 +640,12 @@ describe("ProviderPresetSelector", () => {
     },
   );
 
-  it("excludes relay families from both visible helper paths without changing source IDs", () => {
+  it("excludes relay families from visible rows without changing source IDs", () => {
     const relay: PresetEntry = {
       id: "relay",
       preset: preset("PackyCode", "third_party", "https://relay.example.com"),
     };
     const all = [...familyEntries, relay];
-    expect(getVisiblePresetEntries(all, { query: "PackyCode", t })).toEqual([]);
     expect(getVisiblePresetRows(all, { query: "PackyCode", t })).toEqual([]);
     expect(all.at(-1)).toBe(relay);
   });

@@ -8,6 +8,7 @@ import {
 import { providersApi } from "@/lib/api";
 import {
   agyLinkModels,
+  codexLinkModels,
   parseDeepLinkConfigPreview,
 } from "@/utils/deepLinkConfigPreview";
 import {
@@ -400,6 +401,11 @@ export function DeepLinkImportDialog() {
     [request],
   );
 
+  const codexModels = useMemo(
+    () => (request?.app === "codex" ? codexLinkModels(request) : []),
+    [request],
+  );
+
   /**
    * env 行：值经 `maskValue` 脱敏，键命中加载器控制变量时标记。
    *
@@ -659,6 +665,33 @@ export function DeepLinkImportDialog() {
                         ))}
                       </ul>
                     </div>
+                  ) : codexModels.length > 0 ? (
+                    // Codex 的链接可以通过 config.modelCatalog 带模型列表，第一个是默认模型
+                    <div className="grid grid-cols-3 items-start gap-4">
+                      <div className="font-medium text-sm text-fg-2">
+                        {t("deeplink.model")}
+                      </div>
+                      <ul className="col-span-2 space-y-2 text-sm">
+                        {codexModels.map((model) => (
+                          <li key={model.id}>
+                            <div className="font-mono break-all">
+                              {model.id}
+                            </div>
+                            {model.displayName && (
+                              <div className="text-xs text-fg-2 break-all">
+                                {model.displayName}
+                              </div>
+                            )}
+                            {model.levels.length > 0 && (
+                              <div className="text-xs text-fg-2">
+                                {t("codexConfig.catalogColumnReasoning")}:{" "}
+                                {model.levels.join(" / ")}
+                              </div>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
                   ) : (
                     <>
                       {/* Codex 和 Gemini 使用通用 model 字段 */}
@@ -676,16 +709,18 @@ export function DeepLinkImportDialog() {
                       )}
                     </>
                   )}
-                  {agyModels.length === 0 && !!request.models?.length && (
-                    <div className="grid grid-cols-3 items-start gap-4">
-                      <div className="font-medium text-sm text-muted-foreground">
-                        {t("deeplink.models")}
+                  {agyModels.length === 0 &&
+                    codexModels.length === 0 &&
+                    !!request.models?.length && (
+                      <div className="grid grid-cols-3 items-start gap-4">
+                        <div className="font-medium text-sm text-muted-foreground">
+                          {t("deeplink.models")}
+                        </div>
+                        <div className="col-span-2 max-h-32 overflow-y-auto min-w-0 break-all text-sm font-mono">
+                          {request.models.join(", ")}
+                        </div>
                       </div>
-                      <div className="col-span-2 max-h-32 overflow-y-auto min-w-0 break-all text-sm font-mono">
-                        {request.models.join(", ")}
-                      </div>
-                    </div>
-                  )}
+                    )}
 
                   {request.apiFormat && (
                     <div className="grid grid-cols-3 items-center gap-4">

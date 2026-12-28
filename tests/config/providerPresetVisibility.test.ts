@@ -13,7 +13,7 @@ import {
 } from "@/config/grokBuildProviderPresets";
 import { isVisibleProviderPreset } from "@/config/providerPresetVisibility";
 import {
-  getVisiblePresetEntries,
+  getVisiblePresetRows,
   type AnyPreset,
 } from "@/components/providers/forms/ProviderPresetSelector";
 
@@ -64,20 +64,22 @@ describe("official provider preset visibility", () => {
       }));
       const original = JSON.stringify(entries);
       {
-        const visible = getVisiblePresetEntries(entries, {
+        const visible = getVisiblePresetRows(entries, {
           query: "",
           t: (key) => key,
-        });
+        }).flatMap(({ row }) => row.versions);
         for (const officialName of officialNames) {
           expect(
             visible.some((entry) => entry.preset.name === officialName),
             officialName,
           ).toBe(true);
           expect(
-            getVisiblePresetEntries(entries, {
+            getVisiblePresetRows(entries, {
               query: officialName,
               t: (key) => key,
-            }).some((entry) => entry.preset.name === officialName),
+            }).some(({ row }) =>
+              row.versions.some((entry) => entry.preset.name === officialName),
+            ),
             officialName,
           ).toBe(true);
         }
@@ -88,7 +90,7 @@ describe("official provider preset visibility", () => {
           expect(entries[Number(entry.id)]).toBe(entry);
         }
         expect(
-          getVisiblePresetEntries(entries, {
+          getVisiblePresetRows(entries, {
             query: "PackyCode",
             t: (key) => key,
           }),

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   agyLinkModels,
+  codexLinkModels,
   parseDeepLinkConfigPreview,
 } from "@/utils/deepLinkConfigPreview";
 
@@ -173,7 +174,106 @@ value = "array-table-secret"
 
     expect(preview?.type).toBe("codex");
     expect(preview?.tomlConfig).not.toContain("secret-config-key");
+
+    const directToml = parseDeepLinkConfigPreview({
+      app: "codex",
+      config: encodeBase64('experimental_bearer_token = "secret-toml-key"'),
+      configFormat: "toml",
+    });
+    expect(directToml?.type).toBe("codex");
+    expect(directToml?.tomlConfig).not.toContain("secret-toml-key");
+
+    // 仅携带 modelCatalog 时不显示空的「配置详情」框，模型由主列表展示
+    expect(
+      parseDeepLinkConfigPreview({
+        app: "codex",
+        config: encodeBase64(
+          JSON.stringify({ modelCatalog: { models: [{ model: "glm-5.3" }] } }),
+        ),
+      }),
+    ).toBeNull();
   });
+});
+
+it("lists the Codex models a link imports via modelCatalog with default first", () => {
+  expect(codexLinkModels({ model: "gpt-5-codex" })).toEqual([]);
+  expect(
+    codexLinkModels({
+      model: "deepseek-v4-pro",
+      config: encodeBase64(
+        JSON.stringify({
+          modelCatalog: {
+            models: [
+              {
+                model: "glm-5.3",
+                displayName: "GLM-5.3",
+                contextWindow: 128000,
+                reasoningLevels: ["high", "low"],
+              },
+              {
+                model: "deepseek-v4-pro",
+                displayName: "DeepSeek V4 Pro",
+                reasoningLevels: ["medium", "max"],
+              },
+            ],
+          },
+        }),
+      ),
+    }),
+  ).toEqual([
+    {
+      id: "deepseek-v4-pro",
+      displayName: "DeepSeek V4 Pro",
+      levels: ["medium", "max"],
+    },
+    {
+      id: "glm-5.3",
+      displayName: "GLM-5.3",
+      contextWindow: 128000,
+      levels: ["low", "high"],
+    },
+  ]);
+});
+
+it("previews legacy string IDs alongside rich Codex model entries", () => {
+  const preview = (models: unknown[]) =>
+    codexLinkModels({
+      config: encodeBase64(JSON.stringify({ modelCatalog: { models } })),
+    });
+  expect(preview([" first ", "second", "first"])).toEqual([
+    { id: "first", levels: [] },
+    { id: "second", levels: [] },
+  ]);
+  expect(
+    preview(["first", { model: "second", displayName: "Second" }, "second"]),
+  ).toEqual([
+    { id: "first", levels: [] },
+    { id: "second", displayName: "Second", levels: [] },
+  ]);
+});
+
+it("shows only the selected Codex IDs and their matching catalog details", () => {
+  expect(
+    codexLinkModels({
+      model: "primary",
+      models: [" second,variant ", "new", "second,variant"],
+      config: encodeBase64(
+        JSON.stringify({
+          modelCatalog: {
+            models: [
+              { model: "other" },
+              { model: "second,variant", reasoningLevels: ["medium", "low"] },
+              { model: "primary", displayName: "Primary" },
+            ],
+          },
+        }),
+      ),
+    }),
+  ).toEqual([
+    { id: "primary", displayName: "Primary", levels: [] },
+    { id: "second,variant", levels: ["low", "medium"] },
+    { id: "new", levels: [] },
+  ]);
 });
 
 it("previews agy wrapped and flat configs without unrelated native options", () => {

@@ -5,11 +5,21 @@
 - 本项目仓库：[asd260531078/cc-switch-custom](https://github.com/asd260531078/cc-switch-custom)。`origin` 用于本项目上传；官方仓库为 `farion1231/cc-switch`，同步时按官方标签抓取并核实，不将其作为推送目标。
 - 仓库初始化时仅有 Apache 2.0 许可证，其[原始记录](https://github.com/asd260531078/cc-switch-custom/blob/186fdb999d30a77aa95106bd05f7e5758004299c/LICENSE)保留在 Git 历史中；合入官方源码后，根目录 `LICENSE` 沿用官方 MIT 及原版权声明。
 - 上游唯一基线：[farion1231/cc-switch](https://github.com/farion1231/cc-switch)。本地起点为官方 `v3.20.2` / `f3b18df12007d0fd79fd8ad8d310880664015197`，分支 `codex/fix-claude-desktop-deeplink`。
-- 当前源码合入官方正式版 `v4.0.62` / `bca0bb63986be5d99b1de4229e5a1ae3f73fe8ba`，定制版本为 `4.0.6201`。[本版更新说明](release-notes/v4.0.6201-zh.md) · [当前公开的定制安装包](https://github.com/asd260531078/cc-switch-custom/releases/latest)
+- 当前源码合入官方正式版 `v4.0.64` / `a26b7be87f7c848dda55de0a20d80239ed7e8b40`，定制版本为 `4.0.6401`。[本版更新说明](release-notes/v4.0.6401-zh.md) · [当前公开的定制安装包](https://github.com/asd260531078/cc-switch-custom/releases/latest)
 - 官方优先、定制最小化：保留目录、接口、配置与业务行为；优先复用官方能力，不做无关重构、格式化或依赖升级。按功能维护可独立撤销的差异。
 - 每次修复或同步前重新检查最新稳定版、相关提交和 PR 状态，区分已发布、已合并、未合并。先验证需求、配置和数据兼容，再让官方接管；部分覆盖时只保留未覆盖部分。不能因名称相同或发生冲突就删掉必要行为。
 - 冲突逐项按功能解决，不整文件覆盖。涉及实际用户数据时先备份并明确迁移、回滚。同步后更新本表、删除失效兼容代码，再执行对应回归；不保证未经验证的未来版本兼容。
 - 历史版本的上传与构建发布授权只适用于对应发布任务；本次官方同步不自动授权推送、发布、安装或改动真实用户配置。
+
+## UPSTREAM-4.0.64 应用开关、Step Code 与 Codex 模型目录
+
+从定制版 v4.0.6201（`78a0b1b5`）合入官方 v4.0.63 和 v4.0.64 共 79 个提交。四处版本统一为 `4.0.6401`。按应用和功能限制配置读写，支持 Step Code 账号、额度和模型管理，修复 Codex 登录、工作区、推理强度、Windows 工具检测和同名 Skills 清理。保留本仓库更新地址、签名公钥、Windows x64 MSI 与 macOS Universal 构建方式。同步签名参数传递和第三方工作流版本固定，仅发布任务保留仓库写权限。
+
+原 2,139 个预设名称与编号保持不变，新增 267 项，其中 Step Code 139 项。保留 Token-AI、MX-AI、MyToken API 的置顶和搜索，保留官方直连与登录入口。WorkBuddy 不展示已撤下的 Command Code，保留旧编号。网站 Logo 继续按完整地址缓存，关于页与八语 README 仍排除推广入口。
+
+Codex 深链同时兼容原有模型列表与官方模型能力目录。默认模型依次取 URL 指定值、显式列表首项、内嵌 TOML 指定值、目录首项。只保留允许导入的能力字段，保留 API Key 模板和官方登录兼容。Desktop 和 Pi 继续区分仅导入与显式启用。路由关闭时，需路由的 Desktop 卡可仅导入，启用时在保存前拒绝。
+
+SQLite 从 31 升到 32，`mcp_servers` 和 `skills` 新增 `enabled_stepcode`，默认关闭。旧库先备份再迁移，备份失败默认暂停。保留大小写精确查价和用户自定义价格。回退源码标签为 `backup/before-upstream-v4.0.64-20261228`，回退数据库须恢复升级前备份。[本版更新与回退说明](release-notes/v4.0.6401-zh.md)
 
 ## UPSTREAM-4.0.62 Codex 会话保存、用量估算与 OpenCode 新地址
 

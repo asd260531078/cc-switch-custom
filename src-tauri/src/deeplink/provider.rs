@@ -103,6 +103,8 @@ pub fn import_provider_from_deeplink(
     // Parse app type
     let app_type = AppType::from_str(&app_str)
         .map_err(|_| AppError::InvalidInput(format!("Invalid app type: {app_str}")))?;
+    // 停用的应用不收：存进去用户也看不到这张卡，更不能写它的客户端文件。
+    crate::scope::require_enabled(&app_type)?;
 
     // Inline config and direct IPC requests must pass the URL checks too.
     if matches!(app_type, AppType::ClaudeDesktop | AppType::Pi) {
@@ -129,6 +131,7 @@ pub fn import_provider_from_deeplink(
             | AppType::Omp
             | AppType::ZCode
             | AppType::Qoder
+            | AppType::StepCode
     ) {
         // Display names may be Unicode, but these apps' native keys must pass their slug rules
         // (DeepSeek Harness only takes lowercase hyphenated ids, MCode ASCII letters and digits,
@@ -170,6 +173,10 @@ pub fn import_provider_from_deeplink(
 
     let desktop_needs_routing = app_type == AppType::ClaudeDesktop
         && crate::claude_desktop_config::needs_routing(&provider);
+    // Refuse an impossible activation before saving the card. Import alone stays available.
+    if activate && desktop_needs_routing {
+        crate::scope::Feature::Routing.require()?;
+    }
     if additive || (activate && app_type != AppType::ClaudeDesktop) {
         ProviderService::add(state, app_type.clone(), provider, activate)?;
     } else {
@@ -304,15 +311,30 @@ impl ApiFormat {
             (AppType::OpenCode, OpenAiResponses) => Some("@ai-sdk/openai"),
             (AppType::OpenCode, GeminiNative) => Some("@ai-sdk/google"),
             (
-                AppType::OpenClaw | AppType::Pi | AppType::Omp | AppType::Mcode | AppType::Dsh,
+                AppType::OpenClaw
+                | AppType::Pi
+                | AppType::Omp
+                | AppType::Mcode
+                | AppType::Dsh
+                | AppType::StepCode,
                 Anthropic,
             ) => Some("anthropic-messages"),
             (
-                AppType::OpenClaw | AppType::Pi | AppType::Omp | AppType::Mcode | AppType::Dsh,
+                AppType::OpenClaw
+                | AppType::Pi
+                | AppType::Omp
+                | AppType::Mcode
+                | AppType::Dsh
+                | AppType::StepCode,
                 OpenAiChat,
             ) => Some("openai-completions"),
             (
-                AppType::OpenClaw | AppType::Pi | AppType::Omp | AppType::Mcode | AppType::Dsh,
+                AppType::OpenClaw
+                | AppType::Pi
+                | AppType::Omp
+                | AppType::Mcode
+                | AppType::Dsh
+                | AppType::StepCode,
                 OpenAiResponses,
             ) => Some("openai-responses"),
             (AppType::OpenClaw | AppType::Pi | AppType::Omp, GeminiNative) => {
@@ -402,11 +424,13 @@ pub(super) fn check_link_values(
     app_type: &AppType,
     request: &DeepLinkImportRequest,
 ) -> Result<(), AppError> {
+    let is_pi = matches!(app_type, AppType::Pi | AppType::StepCode);
     if let Some(models) = &request.models {
         if models.iter().any(|id| {
             id.trim().is_empty()
                 || id.chars().any(char::is_control)
-                || has_dynamic_reference(id, matches!(app_type, AppType::Pi))
+                || has_dynamic_reference(id, is_pi)
+                || (matches!(app_type, AppType::Codex) && id.trim().starts_with("ccs-"))
         }) {
             return Err(AppError::InvalidInput(
                 "Invalid model ID in import catalog".into(),
@@ -416,7 +440,6 @@ pub(super) fn check_link_values(
     if !app_type.spec().additive {
         return Ok(());
     }
-    let is_pi = matches!(app_type, AppType::Pi);
     let fields = [
         ("name", request.name.as_deref()),
         ("endpoint", request.endpoint.as_deref()),
@@ -519,6 +542,7 @@ pub(crate) fn build_provider_from_request(
         }
         AppType::Agy => build_agy_settings(request, api_format)?,
         AppType::Omp => build_omp_settings(request, api_format)?,
+        AppType::StepCode => build_stepcode_settings(request, api_format)?,
     };
 
     // Build usage script configuration if provided
@@ -1035,54 +1059,72 @@ fn build_codex_settings(request: &DeepLinkImportRequest) -> Result<serde_json::V
         provider_display_name
     };
 
-    // A link can declare a default model and, separately, the models its
-    // endpoint offers. Do not invent a catalog for legacy single-model links.
-    let model_name = request
-        .model
-        .as_deref()
-        .map(str::trim)
-        .filter(|model| !model.is_empty())
-        .or_else(|| {
-            request.models.as_ref().and_then(|models| {
-                models
-                    .iter()
-                    .map(String::as_str)
-                    .map(str::trim)
-                    .find(|model| !model.is_empty())
-            })
-        })
-        .unwrap_or("gpt-5-codex")
-        .to_string();
-
     // Endpoint: normalize trailing slashes (use primary endpoint only)
     let endpoint = get_primary_endpoint(request)
         .trim()
         .trim_end_matches('/')
         .to_string();
 
-    let link_config = match decode_link_config(request)? {
-        Some(config) => codex_link::config_text(&config)?,
+    let decoded_config = decode_link_config(request)?;
+    let is_json_config = !request
+        .config_format
+        .as_deref()
+        .is_some_and(|fmt| fmt.trim().eq_ignore_ascii_case("toml"));
+    let link_config = match &decoded_config {
+        Some(config) => codex_link::config_text(config)?,
         None => None,
     };
-    let config_toml = if let Some(text) = link_config {
-        CodexLinkConfig::parse(&text)?.render(
+    let parsed_link = link_config
+        .as_deref()
+        .map(CodexLinkConfig::parse)
+        .transpose()?;
+    let explicit_model = request
+        .model
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .or_else(|| request.models.as_deref()?.first().map(|id| id.trim()))
+        .map(str::to_string)
+        .or_else(|| parsed_link.as_ref().and_then(CodexLinkConfig::model));
+    let catalog = codex_link::model_catalog(
+        decoded_config
+            .as_ref()
+            .filter(|_| is_json_config)
+            .and_then(|config| config.get("modelCatalog")),
+        explicit_model.as_deref(),
+        request.models.as_deref(),
+    )?;
+
+    let model_name = explicit_model
+        .or_else(|| catalog.as_ref().map(|(first, _)| first.clone()))
+        .unwrap_or_else(|| "gpt-5-codex".to_string());
+
+    let mut settings = if let Some(parsed) = parsed_link {
+        let config = parsed.render(
             &provider_display_name,
             &endpoint,
             &model_name,
             request.api_key.as_deref().unwrap_or_default(),
-        )?
+        )?;
+        json!({
+            "auth": {
+                "OPENAI_API_KEY": request.api_key,
+            },
+            "config": config
+        })
     } else {
         let provider_display_name =
             toml_edit::Value::from(provider_display_name.as_str()).to_string();
-        let model_name_toml = toml_edit::Value::from(model_name.as_str()).to_string();
+        let model_name = toml_edit::Value::from(model_name.as_str()).to_string();
         let endpoint = toml_edit::Value::from(endpoint.as_str()).to_string();
+        let reasoning_effort =
+            codex_link::default_reasoning_effort(catalog.as_ref().map(|(_, catalog)| catalog));
 
-        // Deep-link imports carry their own API key. Default to third-party auth;
-        // the live writer injects the bearer token and applies login preservation.
-        format!(
+        // Build config.toml content
+        let config_toml = format!(
             r#"model_provider = "custom"
-model = {model_name_toml}
-model_reasoning_effort = "high"
+model = {model_name}
+model_reasoning_effort = "{reasoning_effort}"
 
 [model_providers.custom]
 name = {provider_display_name}
@@ -1090,24 +1132,20 @@ base_url = {endpoint}
 wire_api = "responses"
 requires_openai_auth = false
 "#
-        )
+        );
+
+        json!({
+            "auth": {
+                "OPENAI_API_KEY": request.api_key,
+            },
+            "config": config_toml
+        })
     };
 
-    let mut settings = json!({
-        "auth": {
-            "OPENAI_API_KEY": request.api_key,
-        },
-        "config": config_toml
-    });
-    if request.models.as_ref().is_some_and(|ids| !ids.is_empty()) {
-        let catalog_models = link_models(request, &model_name);
-        settings["modelCatalog"] = json!({
-            "models": catalog_models
-                .iter()
-                .map(|model| json!({ "model": model }))
-                .collect::<Vec<_>>()
-        });
+    if let Some((_, model_catalog)) = catalog {
+        settings["modelCatalog"] = model_catalog;
     }
+
     Ok(settings)
 }
 
@@ -1672,6 +1710,20 @@ fn build_omp_settings(
     }))
 }
 
+/// Step Code 的 `models.json` 供应商节点：和 Oh My Pi 相同形状，不含显示名字段。
+fn build_stepcode_settings(
+    request: &DeepLinkImportRequest,
+    api_format: Option<ApiFormat>,
+) -> Result<serde_json::Value, AppError> {
+    let model = required_link_model(&AppType::StepCode, request)?;
+    Ok(json!({
+        "baseUrl": get_primary_endpoint(request),
+        "apiKey": request.api_key.clone().unwrap_or_default(),
+        "api": native_protocol(&AppType::StepCode, api_format),
+        "models": named_model_rows(request, model),
+    }))
+}
+
 // =============================================================================
 // Config Merge Logic
 // =============================================================================
@@ -1763,7 +1815,7 @@ pub fn parse_and_merge_config(
         "grokbuild" => merge_grokbuild_config(&mut merged, &config_value)?,
         // Additive mode apps use JSON config directly; pass through as-is
         "openclaw" | "opencode" | "hermes" | "pi" | "mcode" | "kimi" | "dsh" | "omp"
-        | "workbuddy" | "zcode" => {
+        | "workbuddy" | "zcode" | "stepcode" => {
             merge_additive_config(&mut merged, &config_value)?;
             // 从 config 里补来的地址和 Key 同样要查，让确认框当场报错
             if let Ok(app_type) = AppType::from_str(request.app.as_deref().unwrap_or("")) {
@@ -1861,31 +1913,6 @@ fn merge_codex_config(
     request: &mut DeepLinkImportRequest,
     config: &serde_json::Value,
 ) -> Result<(), AppError> {
-    // Keep model choices declared by a CCS-exported config when the link has
-    // no explicit list. The URL's `models` parameter takes precedence.
-    if request.models.as_ref().is_none_or(Vec::is_empty) {
-        let models = config
-            .pointer("/modelCatalog/models")
-            .and_then(|value| value.as_array())
-            .map(|models| {
-                models
-                    .iter()
-                    .filter_map(|value| {
-                        value
-                            .get("model")
-                            .and_then(|model| model.as_str())
-                            .or_else(|| value.as_str())
-                    })
-                    .map(str::trim)
-                    .filter(|model| !model.is_empty())
-                    .map(str::to_string)
-                    .collect::<Vec<_>>()
-            })
-            .unwrap_or_default();
-        if !models.is_empty() {
-            request.models = Some(models);
-        }
-    }
     let config_text = codex_link::config_text(config)?;
     // 先过白名单：拒绝的键在确认框打开时就报出来，而不是点了导入才失败
     let link = config_text
@@ -1927,8 +1954,29 @@ fn merge_codex_config(
             request.endpoint = Some(base_url);
         }
     }
-    if request.model.is_none() {
-        request.model = link.as_ref().and_then(CodexLinkConfig::model);
+    if request.model.as_deref().is_none_or(|s| s.trim().is_empty()) {
+        request.model = request
+            .models
+            .as_ref()
+            .and_then(|ids| ids.first())
+            .cloned()
+            .or_else(|| link.as_ref().and_then(CodexLinkConfig::model));
+    }
+    let is_json_config = !request
+        .config_format
+        .as_deref()
+        .is_some_and(|fmt| fmt.trim().eq_ignore_ascii_case("toml"));
+    if let Some((first, catalog)) = codex_link::model_catalog(
+        config.get("modelCatalog").filter(|_| is_json_config),
+        request.model.as_deref(),
+        request.models.as_deref(),
+    )? {
+        request.model = Some(first);
+        request.models = catalog["models"].as_array().map(|rows| {
+            rows.iter()
+                .filter_map(|row| row["model"].as_str().map(str::to_owned))
+                .collect()
+        });
     }
 
     // Auto-fill homepage from endpoint

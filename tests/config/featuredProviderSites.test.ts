@@ -8,6 +8,7 @@ import { geminiProviderPresets } from "@/config/geminiProviderPresets";
 import { opencodeProviderPresets } from "@/config/opencodeProviderPresets";
 import { openclawProviderPresets } from "@/config/openclawProviderPresets";
 import { hermesProviderPresets } from "@/config/hermesProviderPresets";
+import { stepcodeProviderPresets } from "@/config/stepcodeProviderPresets";
 import { piProviderPresets } from "@/config/piProviderPresets";
 import { codebuddyProviderPresets } from "@/config/codebuddyProviderPresets";
 import { dshProviderPresets } from "@/config/dshProviderPresets";
@@ -23,7 +24,7 @@ import {
   grokBuildProviderPresets,
 } from "@/config/grokBuildProviderPresets";
 import {
-  getVisiblePresetEntries,
+  getVisiblePresetRows,
   type AnyPreset,
 } from "@/components/providers/forms/ProviderPresetSelector";
 import {
@@ -43,6 +44,7 @@ const catalogs: [string, AnyPreset[]][] = [
   ["OpenClaw", openclawProviderPresets],
   ["Hermes", hermesProviderPresets],
   ["Pi", piProviderPresets],
+  ["Step Code", stepcodeProviderPresets],
   ["codebuddy", codebuddyProviderPresets],
   ["dsh", dshProviderPresets],
   ["kimi", kimiProviderPresets],
@@ -71,10 +73,10 @@ describe("featured provider sites", () => {
       }));
       const before = [...entries];
       {
-        const visible = getVisiblePresetEntries(entries, {
+        const visible = getVisiblePresetRows(entries, {
           query: "",
           t: (key) => key,
-        });
+        }).flatMap(({ row }) => row.versions);
         expect(visible.slice(0, 3).map((entry) => entry.preset.name)).toEqual([
           "Token-AI",
           "MX-AI",
@@ -95,14 +97,18 @@ describe("featured provider sites", () => {
         ).toHaveLength(1);
         for (const query of ["十方", "shifang", "MyToken", "mytk.lol"]) {
           expect(
-            getVisiblePresetEntries(entries, { query, t: (key) => key }),
+            getVisiblePresetRows(entries, { query, t: (key) => key }).flatMap(
+              ({ row }) => row.versions,
+            ),
           ).toEqual([visible[2]]);
         }
-        const searched = getVisiblePresetEntries(entries, {
+        const searched = getVisiblePresetRows(entries, {
           query: "MX-AI",
           t: (key) => key,
         });
-        expect(searched.map((entry) => entry.preset.name)).toEqual(["MX-AI"]);
+        expect(searched.map(({ row }) => row.versions[0].preset.name)).toEqual([
+          "MX-AI",
+        ]);
       }
       expect(entries).toEqual(before);
     },

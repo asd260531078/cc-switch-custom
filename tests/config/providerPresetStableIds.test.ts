@@ -8,6 +8,10 @@ import { hermesProviderPresets } from "@/config/hermesProviderPresets";
 import { openclawProviderPresets } from "@/config/openclawProviderPresets";
 import { opencodeProviderPresets } from "@/config/opencodeProviderPresets";
 import { mcodeProviderPresets } from "@/config/mcodeProviderPresets";
+import { codebuddyProviderPresets } from "@/config/codebuddyProviderPresets";
+import { workbuddyProviderPresets } from "@/config/workbuddyProviderPresets";
+import { zcodeProviderPresets } from "@/config/zcodeProviderPresets";
+import { isVisibleProviderPreset } from "@/config/providerPresetVisibility";
 import { piProviderPresets } from "@/config/piProviderPresets";
 
 // 选择 ID 使用数组下标；官方新增预设必须追加，旧预设不能被插入挤走。
@@ -71,6 +75,8 @@ const catalogs: Array<{
       "Vercel Token Pass",
       "OpenDesign",
       "Anthropic API",
+      "LAYSO AI",
+      "DeepRouter",
     ],
   },
   {
@@ -121,6 +127,8 @@ const catalogs: Array<{
       "OpenKodo",
       "Vercel Token Pass",
       "OpenDesign",
+      "LAYSO AI",
+      "DeepRouter",
     ],
   },
   {
@@ -172,6 +180,8 @@ const catalogs: Array<{
       "OpenKodo",
       "Vercel Token Pass",
       "OpenDesign",
+      "LAYSO AI",
+      "DeepRouter",
     ],
   },
   {
@@ -214,6 +224,8 @@ const catalogs: Array<{
       "MyToken API",
       "ModelGo",
       "Gemini API",
+      "LAYSO AI",
+      "DeepRouter",
     ],
   },
   {
@@ -245,6 +257,8 @@ const catalogs: Array<{
       "AllTokens SI",
       "MyToken API",
       "ModelGo",
+      "LAYSO AI",
+      "DeepRouter",
     ],
   },
   {
@@ -292,6 +306,8 @@ const catalogs: Array<{
       "OpenKodo",
       "Vercel Token Pass",
       "OpenDesign",
+      "LAYSO AI",
+      "DeepRouter",
     ],
   },
   {
@@ -341,6 +357,8 @@ const catalogs: Array<{
       "OpenKodo",
       "Vercel Token Pass",
       "OpenDesign",
+      "LAYSO AI",
+      "DeepRouter",
     ],
   },
   {
@@ -389,6 +407,8 @@ const catalogs: Array<{
       "MiniMax Pay-as-you-go en",
       "OpenKodo",
       "OpenDesign",
+      "LAYSO AI",
+      "DeepRouter",
     ],
   },
   {
@@ -439,11 +459,33 @@ const catalogs: Array<{
       "OpenKodo",
       "Vercel Token Pass",
       "OpenDesign",
+      "LAYSO AI",
+      "DeepRouter",
     ],
   },
 ];
 
 describe("provider preset selection IDs across upstream syncs", () => {
+  it("keeps the retired WorkBuddy slot hidden and appends new Chat presets", () => {
+    const retired = workbuddyProviderPresets[121];
+    expect(retired.name).toBe("Command Code");
+    expect(isVisibleProviderPreset(retired)).toBe(false);
+    expect(workbuddyProviderPresets[122].name).toBe("Together AI");
+    expect(workbuddyProviderPresets[144].name).toBe("Token-AI");
+    expect(workbuddyProviderPresets[154].name).toBe("OpenDesign");
+    expect(workbuddyProviderPresets[155].name).toBe("LAYSO AI");
+    expect(workbuddyProviderPresets[156].name).toBe("DeepRouter");
+  });
+
+  it("appends shared Chat presets after existing CodeBuddy and ZCode entries", () => {
+    expect(codebuddyProviderPresets[4].name).toBe("Token-AI");
+    expect(codebuddyProviderPresets[9].name).toBe("OpenDesign");
+    expect(codebuddyProviderPresets[10].name).toBe("DeepRouter");
+    expect(zcodeProviderPresets[8].name).toBe("Token-AI");
+    expect(zcodeProviderPresets[14].name).toBe("OpenDesign");
+    expect(zcodeProviderPresets[15].name).toBe("DeepRouter");
+  });
+
   it("keeps the MCode-only OpenAI API entry before newly inherited Pi entries", () => {
     expect(
       mcodeProviderPresets.slice(125, 129).map((preset) => preset.name),

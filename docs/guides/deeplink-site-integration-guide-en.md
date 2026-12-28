@@ -171,17 +171,19 @@ Variables in `env` are kept as they are. For the endpoint, key and model names, 
 
 </details>
 
-### Codex: embedded config.toml
+### Codex: embedded config.toml and model list
 
 In the custom build, API key links default to `requires_openai_auth=false`. Switching injects `experimental_bearer_token` as needed and supports keeping the official login.
 
 <details>
-<summary>Only needed for extra settings such as <code>wire_api</code>, request headers or reasoning effort. Expand to see which keys are accepted and which forms are rejected</summary>
+<summary>Expand when importing a model list (<code>modelCatalog</code>) or extra settings such as <code>wire_api</code>, request headers or reasoning effort</summary>
 
 Two forms:
 
-- `configFormat=json`, with content `{"auth": {"OPENAI_API_KEY": "sk-xxxx"}, "config": "<config.toml contents>"}`;
+- `configFormat=json` (default), with content `{"auth": {"OPENAI_API_KEY": "sk-xxxx"}, "config": "<config.toml contents>", "modelCatalog": {"models": [...]}}` (each top-level key is optional; when the endpoint and key are already in the URL parameters, `{"modelCatalog": {"models": [...]}}` alone works);
 - `configFormat=toml`, with the `config.toml` contents directly.
+
+With the JSON form, `modelCatalog.models` populates the provider card's model list so switching generates `cc-switch-model-catalog.json` for Codex's `/model` menu and desktop picker. Each entry accepts `model` (required), `displayName`, `contextWindow`, `inputModalities` (`text` / `image` / `audio`), `supportsParallelToolCalls`, `reasoningLevels` and `defaultReasoningLevel`; system-prompt overrides such as `baseInstructions` are not imported from links. The default comes from the URL’s `model`, then the first entry in `modelsJson` or `models`, then the top-level TOML `model`, then the first entry in `modelCatalog.models`. An explicit list limits the import to those models and the default. Matching entries retain supported catalog fields. The preview removes duplicates and shows the default first.
 
 CC Switch does not copy the whole file into the user's `~/.codex/config.toml`. It only takes the parts that belong to this provider:
 

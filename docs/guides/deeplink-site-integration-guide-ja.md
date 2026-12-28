@@ -171,17 +171,19 @@ ccswitch://v1/import?resource=provider&app=claude&name=Example%20AI&endpoint=htt
 
 </details>
 
-### Codex：config.toml を同梱する
+### Codex：config.toml とモデル一覧を同梱する
 
 独自ビルドの API キーリンクは既定で `requires_openai_auth=false` です。切り替え時に必要に応じて `experimental_bearer_token` を設定し、公式ログインを維持できます。
 
 <details>
-<summary><code>wire_api</code>、リクエストヘッダー、推論レベルなどの追加設定を含めたい場合にだけ必要です。開くと、受け付けるキーと拒否される書き方を確認できます</summary>
+<summary>モデル一覧（<code>modelCatalog</code>）や、<code>wire_api</code>、リクエストヘッダー、推論レベルなどの追加設定を含めたい場合に開いてください</summary>
 
 書き方は 2 通りです。
 
-- `configFormat=json` で、内容を `{"auth": {"OPENAI_API_KEY": "sk-xxxx"}, "config": "<config.toml のテキスト>"}` にする。
+- `configFormat=json`（デフォルト）で、内容を `{"auth": {"OPENAI_API_KEY": "sk-xxxx"}, "config": "<config.toml のテキスト>", "modelCatalog": {"models": [...]}}` にする（各キーは必要なものだけで構いません。エンドポイントと Key が URL パラメーターにあれば `{"modelCatalog": {"models": [...]}}` だけでも動作します）。
 - `configFormat=toml` で、内容を `config.toml` の原文そのものにする。
+
+JSON 形式では `modelCatalog.models` がプロバイダーカードの「モデル一覧」にインポートされ、切り替え時に `cc-switch-model-catalog.json` が生成されて Codex の `/model` メニューとデスクトップのセレクターに表示されます。各項目では `model`（必須）、`displayName`、`contextWindow`、`inputModalities`（`text` / `image` / `audio`）、`supportsParallelToolCalls`、`reasoningLevels`、`defaultReasoningLevel` を指定でき、`baseInstructions` のようなシステムプロンプト上書きはリンクからはインポートされません。既定のモデルは URL の `model`、`modelsJson` または `models` の先頭、TOML の最上位の `model`、`modelCatalog.models` の先頭の順に決まります。一覧を指定すると、既定のモデルと一覧に含まれるモデルだけを取り込み、同名のモデルにはカタログの対応項目が適用されます。確認画面では重複を除き、既定のモデルを先頭に表示します。
 
 CC Switch はファイル全体をユーザーの `~/.codex/config.toml` にそのまま持ち込むことはせず、このプロバイダーに属する部分だけを受け取ります。
 

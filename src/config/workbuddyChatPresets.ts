@@ -11,9 +11,9 @@ import {
 import { getPiThinkingProfile } from "./piThinkingProfiles";
 
 /**
- * 只给 WorkBuddy 用的预设：这些供应商在 Pi 里走别的协议或没有预设，但有 OpenAI Chat
- * Completions 接口。写成 Pi 的形状，和 Pi 预设走同一套转换；不改 Pi 预设本身，Kimi Code、
- * Qoder CLI 等也从它派生。
+ * 走 Chat Completions 的客户端（WorkBuddy，以及 ZCode、CodeBuddy 的赞助商）用的预设：
+ * 这些供应商在 Pi 里走别的协议或没有预设，但有 OpenAI Chat Completions 接口。写成 Pi 的形状，
+ * 和 Pi 预设走同一套转换；不改 Pi 预设本身，Kimi Code、Qoder CLI 等也从它派生。
  *
  * 官网、Key 链接、图标、赞助标记按 `name` 从已有预设取，这里只写 Chat 地址和模型。
  * 地址于 2026-12-07 核对（AICodeMirror、AWS Bedrock 于 2026-12-10 补）：
@@ -22,7 +22,9 @@ import { getPiThinkingProfile } from "./piThinkingProfiles";
  * 不收的：OpenModel 文档写明不提供 Chat Completions；RelaxyCode 没有 Chat 接口；Azure OpenAI、
  * Microsoft Foundry 要填自己的部署名（Foundry 上 Claude 也只走 Messages），且 GPT 带工具时不能
  * 思考；Tencent Hunyuan 和已有的 Tencent TokenHub 是同一个地址；TeamoRouter Claude 和已有的
- * TeamoRouter 是同一个 Chat 地址，Chat 上只放 GPT。
+ * TeamoRouter 是同一个 Chat 地址，Chat 上只放 GPT；Command Code 的套餐自 2026-12-23 起
+ * 要求会话 ID（commandcode.ai/docs/provider），WorkBuddy 只发 `x-conversation-id`，不在它认的
+ * 名单里，models.json 也不能给单个模型加请求头，仅保留隐藏条目以免其他选择编号移位。
  */
 interface ChatPreset
   extends Partial<
@@ -49,6 +51,8 @@ const claudeModels = (): PiPresetModel[] => [
 const kimiForCodingModels = (): PiPresetModel[] => [
   piModel("moonshotai/kimi-k2.7-code", {
     id: "kimi-for-coding",
+    // K2.8 Preview，官方文档各档会员都是 1M（2026-12-25 核对）；其余参数仍沿用 K2.7 Code
+    contextWindow: 1048576,
     maxTokens: 32768,
   }),
 ];
@@ -229,7 +233,7 @@ const CHAT_PRESETS: ChatPreset[] = [
     ],
   },
   {
-    // Claude 只走 Messages，不列
+    // 仅保留旧选择编号。WorkBuddy 不能发送套餐所需的会话 ID，此项继续在选择器中隐藏。
     name: "Command Code",
     providerKey: "cc-switch-command-code",
     baseUrl: "https://api.commandcode.ai/provider/v1",
@@ -472,6 +476,11 @@ const CHAT_PRESETS: ChatPreset[] = [
     providerKey: "cc-switch-aws-bedrock-api-key",
     baseUrl: "https://bedrock-mantle.us-east-1.api.aws/v1",
     models: [piModel("openai/gpt-oss-120b", { id: "openai.gpt-oss-120b" })],
+  },
+  {
+    name: "DeepRouter",
+    baseUrl: "https://deeprouter.top/v1",
+    models: gpt62(),
   },
 ];
 

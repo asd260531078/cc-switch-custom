@@ -799,7 +799,6 @@ export const claudeDesktopProviderPresets: ClaudeDesktopProviderPreset[] = [
     mode: "direct",
     apiFormat: "anthropic",
     modelRoutes: passthroughRoutes(true),
-    isPartner: true,
     icon: "ccsub",
   },
   {
@@ -2032,8 +2031,6 @@ export const claudeDesktopProviderPresets: ClaudeDesktopProviderPreset[] = [
       true,
     ),
     endpointCandidates: ["https://grooroute.pro", "https://grooroute.xyz"],
-    isPartner: true,
-    partnerPromotionKey: "grooroute",
     icon: "grooroute",
   },
   {
@@ -2528,8 +2525,6 @@ export const claudeDesktopProviderPresets: ClaudeDesktopProviderPreset[] = [
       "https://api.everyapi.ai",
       "https://api-cn.everyapi.ai",
     ],
-    isPartner: true,
-    partnerPromotionKey: "everyapi",
     icon: "everyapi",
   },
   {
@@ -2583,8 +2578,6 @@ export const claudeDesktopProviderPresets: ClaudeDesktopProviderPreset[] = [
       "claude-haiku-4-5-20251001",
       true,
     ),
-    isPartner: true,
-    partnerPromotionKey: "dit",
     icon: "dit",
   },
   {
@@ -2960,5 +2953,51 @@ export const claudeDesktopProviderPresets: ClaudeDesktopProviderPreset[] = [
     ),
     endpointCandidates: ["https://amr-link.open-design.ai"],
     icon: "opendesign",
+  },
+  {
+    name: "LAYSO AI",
+    websiteUrl: "https://layso.ai",
+    apiKeyUrl: "https://www.layso.ai/?aff=ccswitch",
+    category: "aggregator",
+    baseUrl: "https://api.layso.ai",
+    mode: "direct",
+    apiFormat: "anthropic",
+    // 透传会落到旧型号，所以映射。Opus / Sonnet 5.6 由 Jason 确认已上线，公开价格表还没列
+    // （layso.ai/api/pricing，2026-12-26），未用真 Key 验证
+    modelRoutes: mappedRoutes(
+      "claude-sonnet-5-6",
+      "claude-opus-5-6",
+      "claude-haiku-5-5",
+      true,
+    ),
+    isPartner: true,
+    partnerPromotionKey: "layso",
+    icon: "layso",
+  },
+  {
+    name: "DeepRouter",
+    websiteUrl: "https://deeprouter.top",
+    apiKeyUrl: "https://deeprouter.top/?from=ccswitch",
+    category: "aggregator",
+    baseUrl: "https://deeprouter.top",
+    mode: "direct",
+    apiFormat: "anthropic",
+    // 不带日期的 claude-haiku-4-5 只有 Codex / Kiro 分组有，透传会让 Haiku 档失败，所以映射
+    // （deeprouter.top/api/pricing，2026-12-25）
+    modelRoutes: mappedRoutes(
+      "claude-sonnet-5-5",
+      "claude-opus-5-5",
+      "claude-haiku-5-5",
+      true,
+    ),
+    endpointCandidates: [
+      "https://deeprouter.top",
+      "https://www.deeprouter.top",
+      "https://us.deeprouter.top",
+      "https://www.henapi.top",
+    ],
+    isPartner: true,
+    partnerPromotionKey: "deeprouter",
+    icon: "deeprouter",
   },
 ];
