@@ -6,6 +6,7 @@ import {
   setWorkBuddyEffort,
   workbuddyThinkingFields,
 } from "./workbuddyProviderPresets";
+import { presetAtSlot } from "./presetSlots";
 import { piProviderPresets } from "./piProviderPresets";
 import { workbuddyChatPresets } from "./workbuddyChatPresets";
 
@@ -73,13 +74,14 @@ describe("workbuddyProviderPresets", () => {
   });
 
   it("appends new Chat providers without shifting existing selection IDs", () => {
-    const names = workbuddyProviderPresets.map((preset) => preset.name);
-    expect(names.slice(73, 75)).toEqual(["9527CODE", "AICodeWith"]);
-    expect(names.slice(126, 128)).toEqual([
-      "Cloudflare AI Gateway",
-      "OpenAI API",
-    ]);
-    expect(names.slice(144, 146)).toEqual([
+    const namesAt = (...slots: number[]) =>
+      slots.map(
+        (slot) =>
+          presetAtSlot("workbuddy", workbuddyProviderPresets, slot)?.name,
+      );
+    expect(namesAt(73, 74)).toEqual(["9527CODE", "AICodeWith"]);
+    expect(namesAt(126, 127)).toEqual(["Cloudflare AI Gateway", "OpenAI API"]);
+    expect(namesAt(147, 148)).toEqual([
       "AICodeMirror",
       "AWS Bedrock (API Key)",
     ]);

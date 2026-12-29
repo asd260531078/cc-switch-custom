@@ -553,6 +553,27 @@ const sudoCodeUsModels = (): OpenCodeProviderConfig["models"] => ({
   },
 });
 
+const laysoModels = (): OpenCodeProviderConfig["models"] => ({
+  "gpt-6.2-sol": {
+    name: "GPT-6.2 Sol",
+    reasoning: true,
+    limit: { context: 272000, output: 128000 },
+    modalities: { input: ["text", "image"], output: ["text"] },
+  },
+  "gpt-6.3-astra": {
+    name: "GPT-6.3 Astra",
+    reasoning: true,
+    limit: { context: 272000, output: 128000 },
+    modalities: { input: ["text", "image"], output: ["text"] },
+  },
+  "deepseek-v4.1-flash": {
+    name: "DeepSeek V4.1 Flash",
+    reasoning: true,
+    limit: { context: 1000000, output: 384000 },
+    modalities: { input: ["text", "image"], output: ["text"] },
+  },
+});
+
 const modelflareModels = (): OpenCodeProviderConfig["models"] => ({
   "gpt-6.2-sol": {
     name: "GPT-6.2 Sol",
@@ -2671,7 +2692,6 @@ export const opencodeProviderPresets: OpenCodeProviderPreset[] = [
     },
     category: "cn_official",
     icon: "stepfun",
-    iconColor: "#16D6D2",
     templateValues: {
       baseURL: {
         label: "Base URL",
@@ -2703,7 +2723,6 @@ export const opencodeProviderPresets: OpenCodeProviderPreset[] = [
     },
     category: "cn_official",
     icon: "stepfun",
-    iconColor: "#16D6D2",
     templateValues: {
       baseURL: {
         label: "Base URL",
@@ -2748,7 +2767,6 @@ export const opencodeProviderPresets: OpenCodeProviderPreset[] = [
     },
     category: "cn_official",
     icon: "stepfun",
-    iconColor: "#005AFF",
     templateValues: {
       apiKey: {
         label: "API Key",
@@ -4487,32 +4505,6 @@ export const opencodeProviderPresets: OpenCodeProviderPreset[] = [
     icon: "alltokens-si",
   },
   {
-    name: "OspreyAI",
-    websiteUrl: "https://open.ospreyai.cn",
-    apiKeyUrl: "https://open.ospreyai.cn",
-    settingsConfig: {
-      npm: "@ai-sdk/anthropic",
-      name: "OspreyAI",
-      options: {
-        baseURL: "https://open.ospreyai.cn/v1",
-        apiKey: "",
-        setCacheKey: true,
-      },
-      models: claudeDashIdModels(),
-    },
-    category: "aggregator",
-    templateValues: {
-      apiKey: {
-        label: "API Key",
-        placeholder: "",
-        editorValue: "",
-      },
-    },
-    isPartner: true,
-    partnerPromotionKey: "ospreyai",
-    icon: "ospreyai",
-  },
-  {
     name: "TeamoRouter Claude",
     websiteUrl: "https://teamorouter.com",
     apiKeyUrl:
@@ -5050,26 +5042,7 @@ export const opencodeProviderPresets: OpenCodeProviderPreset[] = [
         apiKey: "",
         setCacheKey: true,
       },
-      models: {
-        "gpt-6.2-sol": {
-          name: "GPT-6.2 Sol",
-          reasoning: true,
-          limit: { context: 272000, output: 128000 },
-          modalities: { input: ["text", "image"], output: ["text"] },
-        },
-        "gpt-6.3-astra": {
-          name: "GPT-6.3 Astra",
-          reasoning: true,
-          limit: { context: 272000, output: 128000 },
-          modalities: { input: ["text", "image"], output: ["text"] },
-        },
-        "deepseek-v4.1-flash": {
-          name: "DeepSeek V4.1 Flash",
-          reasoning: true,
-          limit: { context: 1000000, output: 384000 },
-          modalities: { input: ["text", "image"], output: ["text"] },
-        },
-      },
+      models: laysoModels(),
     },
     category: "aggregator",
     isPartner: true,
@@ -5108,5 +5081,34 @@ export const opencodeProviderPresets: OpenCodeProviderPreset[] = [
     isPartner: true,
     partnerPromotionKey: "deeprouter",
     icon: "deeprouter",
+  },
+  {
+    name: "WahoAI",
+    websiteUrl: "https://www.wahoai.com",
+    apiKeyUrl: "https://www.wahoai.com/s/2",
+    // 官网「使用密钥」：OpenAI 兼容入口 /v1。模型市场（wahoai.com/market，2026-12-28）未登录时每个品牌
+    // 只显示 5 条：看得到 gpt-6.2-sol 和 deepseek-v4.1-flash；gpt-6.3-astra 只在市场页的新模型标记里。
+    // 未用真 Key 验证。窗口按中转口径封顶 272K
+    settingsConfig: {
+      npm: "@ai-sdk/openai-compatible",
+      name: "WahoAI",
+      options: {
+        baseURL: "https://www.wahoai.com/v1",
+        apiKey: "",
+        setCacheKey: true,
+      },
+      models: laysoModels(),
+    },
+    category: "aggregator",
+    isPartner: true,
+    partnerPromotionKey: "wahoai",
+    icon: "wahoai",
+    templateValues: {
+      apiKey: {
+        label: "API Key",
+        placeholder: "",
+        editorValue: "",
+      },
+    },
   },
 ];

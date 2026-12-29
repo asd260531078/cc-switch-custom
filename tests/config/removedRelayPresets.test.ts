@@ -57,8 +57,20 @@ const catalogs: [string, AnyPreset[]][] = [
   ["Grok Build", [grokBuildOfficialPreset, ...grokBuildProviderPresets]],
 ];
 
-const retiredNames = ["Token-AI", "MX-AI", "MyToken API", "NOVA AI"];
-const retiredDomains = ["tken.lol", "mxzzz.xyz", "mytk.lol", "aitk.lol"];
+const retiredNames = [
+  "Token-AI",
+  "MX-AI",
+  "MyToken API",
+  "NOVA AI",
+  "OspreyAI",
+];
+const retiredDomains = [
+  "tken.lol",
+  "mxzzz.xyz",
+  "mytk.lol",
+  "aitk.lol",
+  "ospreyai.cn",
+];
 
 describe("removed relay presets", () => {
   it.each(catalogs)(
@@ -88,12 +100,20 @@ describe("removed relay presets", () => {
   it("removes aliases and keeps local icons only for existing providers", () => {
     for (const name of retiredNames)
       expect(PRESET_SEARCH_ALIASES[name]).toBeUndefined();
-    for (const icon of ["token-ai", "mx-ai", "mytoken", "nova-ai"]) {
+    for (const icon of [
+      "token-ai",
+      "mx-ai",
+      "mytoken",
+      "nova-ai",
+      "ospreyai",
+    ]) {
       expect(iconList).not.toContain(icon);
       expect(getIconMetadata(icon)).toBeUndefined();
       expect(hasIcon(icon)).toBe(true);
       expect(isUrlIcon(icon)).toBe(true);
-      expect(getIconUrl(icon)).toContain(icon + ".webp");
+      expect(getIconUrl(icon)).toContain(
+        icon + (icon === "ospreyai" ? ".png" : ".webp"),
+      );
       expect(getIconUrl(icon)).not.toMatch(/^https?:/);
     }
   });

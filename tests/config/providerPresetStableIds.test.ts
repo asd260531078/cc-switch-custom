@@ -59,7 +59,6 @@ const catalogs: Array<{
       "BuyToken",
       "V-API",
       "AllTokens SI",
-      "OspreyAI",
       "Astron MaaS",
       "Astron Coding Plan",
       "ClinePass",
@@ -79,6 +78,7 @@ const catalogs: Array<{
       "Anthropic API",
       "LAYSO AI",
       "DeepRouter",
+      "WahoAI",
     ],
   },
   {
@@ -111,7 +111,6 @@ const catalogs: Array<{
       "BuyToken",
       "V-API",
       "AllTokens SI",
-      "OspreyAI",
       "OpenAI API",
       "ClinePass",
       "TokenPlus",
@@ -128,6 +127,7 @@ const catalogs: Array<{
       "OpenDesign",
       "LAYSO AI",
       "DeepRouter",
+      "WahoAI",
     ],
   },
   {
@@ -161,7 +161,6 @@ const catalogs: Array<{
       "BuyToken",
       "V-API",
       "AllTokens SI",
-      "OspreyAI",
       "OpenAI API",
       "ClinePass",
       "Genesis",
@@ -178,6 +177,7 @@ const catalogs: Array<{
       "OpenDesign",
       "LAYSO AI",
       "DeepRouter",
+      "WahoAI",
     ],
   },
   {
@@ -205,7 +205,6 @@ const catalogs: Array<{
       "RunAPI",
       "GrooRoute Pro",
       "BuyToken",
-      "OspreyAI",
       "TeamoRouter",
       "Compshare",
       "CCSub",
@@ -219,6 +218,7 @@ const catalogs: Array<{
       "Gemini API",
       "LAYSO AI",
       "DeepRouter",
+      "WahoAI",
     ],
   },
   {
@@ -249,6 +249,7 @@ const catalogs: Array<{
       "ModelGo",
       "LAYSO AI",
       "DeepRouter",
+      "WahoAI",
     ],
   },
   {
@@ -279,7 +280,6 @@ const catalogs: Array<{
       "BuyToken",
       "V-API",
       "AllTokens SI",
-      "OspreyAI",
       "TeamoRouter Claude",
       "ClinePass",
       "TokenPlus",
@@ -295,6 +295,7 @@ const catalogs: Array<{
       "OpenDesign",
       "LAYSO AI",
       "DeepRouter",
+      "WahoAI",
     ],
   },
   {
@@ -327,7 +328,6 @@ const catalogs: Array<{
       "V-API",
       "AllTokens SI",
       "OpenAI API",
-      "OspreyAI",
       "TeamoRouter Claude",
       "ClinePass",
       "TokenPlus",
@@ -343,6 +343,7 @@ const catalogs: Array<{
       "OpenDesign",
       "LAYSO AI",
       "DeepRouter",
+      "WahoAI",
     ],
   },
   {
@@ -374,7 +375,6 @@ const catalogs: Array<{
       "BuyToken",
       "V-API",
       "AllTokens SI",
-      "OspreyAI",
       "TeamoRouter Claude",
       "OpenAI API",
       "ClinePass",
@@ -390,6 +390,7 @@ const catalogs: Array<{
       "OpenDesign",
       "LAYSO AI",
       "DeepRouter",
+      "WahoAI",
     ],
   },
   {
@@ -421,7 +422,6 @@ const catalogs: Array<{
       "BuyToken",
       "V-API",
       "AllTokens SI",
-      "OspreyAI",
       "TeamoRouter Claude",
       "ClinePass",
       "TokenPlus",
@@ -439,16 +439,19 @@ const catalogs: Array<{
       "OpenDesign",
       "LAYSO AI",
       "DeepRouter",
+      "WahoAI",
     ],
   },
 ];
 
 describe("provider preset selection IDs across upstream syncs", () => {
   it("preserves the WorkBuddy-only rows and the shared Chat entries", () => {
-    const retired = workbuddyProviderPresets[121];
+    const retired = presetAtSlot("workbuddy", workbuddyProviderPresets, 121)!;
     expect(retired.name).toBe("Command Code");
     expect(isVisibleProviderPreset(retired)).toBe(false);
-    expect(workbuddyProviderPresets[122].name).toBe("Together AI");
+    expect(presetAtSlot("workbuddy", workbuddyProviderPresets, 122)?.name).toBe(
+      "Together AI",
+    );
     expect(
       presetAtSlot("workbuddy", workbuddyProviderPresets, 144),
     ).toBeUndefined();
@@ -481,6 +484,20 @@ describe("provider preset selection IDs across upstream syncs", () => {
     );
   });
 
+  it("leaves retired WorkBuddy and Pi IDs empty and appends WahoAI", () => {
+    expect(
+      presetAtSlot("workbuddy", workbuddyProviderPresets, 96),
+    ).toBeUndefined();
+    expect(presetAtSlot("workbuddy", workbuddyProviderPresets, 149)?.name).toBe(
+      "ModelGo",
+    );
+    expect(presetAtSlot("workbuddy", workbuddyProviderPresets, 158)?.name).toBe(
+      "WahoAI",
+    );
+    expect(presetAtSlot("pi", piProviderPresets, 121)).toBeUndefined();
+    expect(presetAtSlot("pi", piProviderPresets, 141)?.name).toBe("WahoAI");
+  });
+
   it("preserves client-only rows among inherited Pi entries", () => {
     expect(
       [125, 126, 127, 128].map(
@@ -499,9 +516,9 @@ describe("provider preset selection IDs across upstream syncs", () => {
   });
 
   it("skips retired slots in both directions, including future appends", () => {
-    for (const slot of [96, 97, 153, 163])
+    for (const slot of [96, 97, 142, 153, 163])
       expect(presetAtSlot("claude", providerPresets, slot)).toBeUndefined();
-    expect(presetSlot("claude", 160)).toBe(164);
+    expect(presetSlot("claude", 159)).toBe(164);
     expect(presetSlot("agy", 27)).toBe(29);
     expect(presetAtSlot("agy", geminiProviderPresets, 29)?.name).toBe("Gemini");
   });

@@ -2735,7 +2735,6 @@ requires_openai_auth = true`,
     modelCatalog: stepFunApiModels(),
     category: "cn_official",
     icon: "stepfun",
-    iconColor: "#16D6D2",
   },
   {
     name: "StepFun API en",
@@ -2756,7 +2755,6 @@ requires_openai_auth = true`,
     modelCatalog: stepFunApiModels(),
     category: "cn_official",
     icon: "stepfun",
-    iconColor: "#16D6D2",
   },
   {
     name: "StepFun",
@@ -2776,7 +2774,6 @@ requires_openai_auth = true`,
     modelCatalog: stepFunModels(),
     category: "cn_official",
     icon: "stepfun",
-    iconColor: "#16D6D2",
   },
   {
     name: "StepFun en",
@@ -2796,7 +2793,6 @@ requires_openai_auth = true`,
     modelCatalog: stepFunModels(),
     category: "cn_official",
     icon: "stepfun",
-    iconColor: "#16D6D2",
   },
   {
     name: "ModelScope",
@@ -5131,23 +5127,6 @@ base_url = "https://cc-api.pipellm.ai/v1"`,
     icon: "alltokens-si",
   },
   {
-    name: "OspreyAI",
-    websiteUrl: "https://open.ospreyai.cn",
-    apiKeyUrl: "https://open.ospreyai.cn",
-    category: "aggregator",
-    auth: generateThirdPartyAuth(""),
-    // 目录（open.ospreyai.cn/api/pricing，2026-12-07）有 gpt-6.2-sol，令牌选 GPT 分组；
-    // /v1/responses 假 Key 探测 401，未用真 Key 验证
-    config: generateThirdPartyConfig(
-      "ospreyai",
-      "https://open.ospreyai.cn/v1",
-      "gpt-6.2-sol",
-    ),
-    isPartner: true,
-    partnerPromotionKey: "ospreyai",
-    icon: "ospreyai",
-  },
-  {
     // OpenAI 平台 API Key 直连（按量计费，和上面的 ChatGPT 登录卡是两套额度）。
     // api.openai.com 已在原生 Responses 白名单里，GPT 行由后端镜像官方目录，不另写 modelCatalog。
     name: "OpenAI API",
@@ -5648,5 +5627,22 @@ requires_openai_auth = true`,
     isPartner: true,
     partnerPromotionKey: "deeprouter",
     icon: "deeprouter",
+  },
+  {
+    name: "WahoAI",
+    websiteUrl: "https://www.wahoai.com",
+    apiKeyUrl: "https://www.wahoai.com/s/2",
+    category: "aggregator",
+    auth: generateThirdPartyAuth(""),
+    // 官网「使用密钥」：Codex 地址带 /v1、wire_api=responses；gpt-6.2-sol 在模型市场里
+    // （wahoai.com/market，2026-12-28），未用真 Key 验证
+    config: generateThirdPartyConfig(
+      "wahoai",
+      "https://www.wahoai.com/v1",
+      "gpt-6.2-sol",
+    ),
+    isPartner: true,
+    partnerPromotionKey: "wahoai",
+    icon: "wahoai",
   },
 ];

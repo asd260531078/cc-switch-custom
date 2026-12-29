@@ -194,9 +194,11 @@ const FAMILY_FIELDS: Record<string, PresetFamilyFields> = {
 };
 
 // Keep the WorkBuddy-only rows at their v4.0.5302 selection IDs.
-const legacyPiCount = 129;
+const legacyPiCount = 128;
 // Keep the later Pi rows at their v4.0.6201 IDs when adding Chat presets.
-const legacyChatCount = 74;
+const legacyChatCount = 73;
+// DeepRouter was the last Chat entry in 4.0.6402. Keep it ahead of newer Pi rows.
+const piCountBeforeWaho = 136;
 
 // A site switching Pi to Chat must keep its existing WorkBuddy slot.
 const chatNames = new Set(workbuddyChatPresets.map((preset) => preset.name));
@@ -210,8 +212,9 @@ const fromPi = (preset: PiProviderPreset) => !chatNames.has(preset.name);
 export const chatCompletionsPresets: PiProviderPreset[] = [
   ...piProviderPresets.slice(0, legacyPiCount).filter(fromPi),
   ...workbuddyChatPresets.slice(0, legacyChatCount),
-  ...piProviderPresets.slice(legacyPiCount).filter(fromPi),
+  ...piProviderPresets.slice(legacyPiCount, piCountBeforeWaho).filter(fromPi),
   ...workbuddyChatPresets.slice(legacyChatCount),
+  ...piProviderPresets.slice(piCountBeforeWaho).filter(fromPi),
 ].flatMap((preset) => {
   const config = preset.settingsConfig;
   if (config.compat || config.headers) return [];

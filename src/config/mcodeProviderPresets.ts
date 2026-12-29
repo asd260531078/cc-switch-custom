@@ -135,9 +135,9 @@ export const mcodeOnlyPiPresets: PiProviderPreset[] = [
   },
 ];
 
-// The MCode-only entries followed the first 126 remaining Pi presets.
+// The MCode-only entries followed the first 125 remaining Pi presets.
 // Keep their numeric picker IDs when more entries are appended to Pi.
-const legacyPiCount = 126;
+const legacyPiCount = 125;
 const mcodeSourcePresets = [
   ...piProviderPresets.slice(0, legacyPiCount),
   ...mcodeOnlyPiPresets,

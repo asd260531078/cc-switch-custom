@@ -957,4 +957,16 @@ export const grokBuildProviderPresets: GrokBuildProviderPreset[] = [
     partnerPromotionKey: "deeprouter",
     icon: "deeprouter",
   },
+  {
+    name: "WahoAI",
+    websiteUrl: "https://www.wahoai.com",
+    apiKeyUrl: "https://www.wahoai.com/s/2",
+    auth: grokAuth(),
+    // grok-4.7 在模型市场里（wahoai.com/market，2026-12-28），未用真 Key 验证
+    config: grokPresetConfig("WahoAI", "https://www.wahoai.com/v1", "grok-4.7"),
+    category: "aggregator",
+    isPartner: true,
+    partnerPromotionKey: "wahoai",
+    icon: "wahoai",
+  },
 ];

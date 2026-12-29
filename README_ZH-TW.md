@@ -28,7 +28,7 @@
 
 </div>
 
-本儲存庫客製原始碼版本為 `4.0.6402`，以官方 `v4.0.64` 正式版為基礎。[版本說明](docs/release-notes/v4.0.6402-zh.md)包含資料庫升級和回退步驟。Windows x64 與 macOS Universal 安裝包請見[本儲存庫 Releases](https://github.com/asd260531078/cc-switch-custom/releases/latest)。下方 Homebrew 與 Linux 安裝方式適用於官方發行版。
+本儲存庫客製原始碼版本為 `4.0.6501`，以官方 `v4.0.65` 正式版為基礎。[版本說明](docs/release-notes/v4.0.6501-zh.md)包含資料庫升級和回退步驟。Windows x64 與 macOS Universal 安裝包請見[本儲存庫 Releases](https://github.com/asd260531078/cc-switch-custom/releases/latest)。下方 Homebrew 與 Linux 安裝方式適用於官方發行版。
 
 ## 為什麼選擇 CC Switch？
 
