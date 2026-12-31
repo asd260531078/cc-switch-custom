@@ -48,7 +48,7 @@ pub async fn import_from_deeplink_unified(
             // Import may wait for the mode lock or start Desktop's local route.
             // Keep synchronous import work off the async command's runtime thread.
             let state = state.inner().clone();
-            let provider_id = tauri::async_runtime::spawn_blocking(move || {
+            let imported = tauri::async_runtime::spawn_blocking(move || {
                 import_provider_from_deeplink(&state, request)
             })
             .await
@@ -56,14 +56,16 @@ pub async fn import_from_deeplink_unified(
             .map_err(|e| e.to_string())?;
             Ok(serde_json::json!({
                 "type": "provider",
-                "id": provider_id
+                "id": imported.id,
+                "activationError": imported.activation_error
             }))
         }
         "prompt" => {
-            let prompt_id = import_prompt_from_deeplink(&state, request)?;
+            let imported = import_prompt_from_deeplink(&state, request)?;
             Ok(serde_json::json!({
                 "type": "prompt",
-                "id": prompt_id
+                "id": imported.id,
+                "activationError": imported.activation_error
             }))
         }
         "mcp" => {

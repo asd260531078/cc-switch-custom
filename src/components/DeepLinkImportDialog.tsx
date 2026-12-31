@@ -291,12 +291,19 @@ export function DeepLinkImportDialog() {
         if (result.type === "provider") {
           await refreshProvider();
           await refreshTrayMenu();
-          toast.success(t("deeplink.importSuccess"), {
-            description: t("deeplink.importSuccessDescription", {
-              name: request.name,
-            }),
-            closeButton: true,
-          });
+          if (result.activationError) {
+            toast.warning(t("deeplink.importedNotSwitched"), {
+              description: result.activationError,
+              closeButton: true,
+            });
+          } else {
+            toast.success(t("deeplink.importSuccess"), {
+              description: t("deeplink.importSuccessDescription", {
+                name: request.name,
+              }),
+              closeButton: true,
+            });
+          }
         } else if (result.type === "prompt") {
           // Prompts don't use React Query, trigger a custom event for refresh
           window.dispatchEvent(
@@ -304,12 +311,19 @@ export function DeepLinkImportDialog() {
               detail: { app: request.app },
             }),
           );
-          toast.success(t("deeplink.promptImportSuccess"), {
-            description: t("deeplink.promptImportSuccessDescription", {
-              name: request.name,
-            }),
-            closeButton: true,
-          });
+          if (result.activationError) {
+            toast.warning(t("deeplink.promptImportedNotEnabled"), {
+              description: result.activationError,
+              closeButton: true,
+            });
+          } else {
+            toast.success(t("deeplink.promptImportSuccess"), {
+              description: t("deeplink.promptImportSuccessDescription", {
+                name: request.name,
+              }),
+              closeButton: true,
+            });
+          }
         } else if (result.type === "mcp") {
           await refreshMcp(result);
         } else if (result.type === "skill") {
@@ -1097,7 +1111,6 @@ export function DeepLinkImportDialog() {
                     </>
                   )}
 
-                  {/* Warning */}
                   {request.app === "claude-desktop" && (
                     <p className="text-sm text-fg-2">
                       {t("deeplink.desktopImportHint")}
@@ -1108,9 +1121,6 @@ export function DeepLinkImportDialog() {
                       {t("deeplink.piImportHint")}
                     </p>
                   )}
-                  <div className="rounded-lg bg-warning-soft p-3 text-sm text-warning-text">
-                    {t("deeplink.warning")}
-                  </div>
                 </>
               )}
             </div>

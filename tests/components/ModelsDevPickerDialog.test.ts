@@ -134,6 +134,21 @@ describe("unpublished cache prices", () => {
     ]);
   });
 
+  it("preserves cache prices by exact spelling before case fallback", () => {
+    const sibling = {
+      ...current[0],
+      modelId: "Qwen4-Max",
+      cacheReadCostPerMillion: "8",
+    };
+    const entries = modelInfoEntry(null);
+    expect(
+      toModelPricing(entries, [...current, sibling])[0].cacheReadCostPerMillion,
+    ).toBe("0.075");
+    expect(toModelPricing(entries, [sibling])[0].cacheReadCostPerMillion).toBe(
+      "8",
+    );
+  });
+
   it("writes 0 when the source says free or there is no stored row", () => {
     expect(toModelPricing(modelInfoEntry(0), current)[0]).toMatchObject({
       cacheReadCostPerMillion: "0",

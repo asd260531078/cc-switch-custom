@@ -57,7 +57,9 @@ fn pi_direct_import_saves_native_provider() {
     let state = AppState::new(Arc::new(Database::memory().unwrap()));
     let mut request = request();
     request.enabled = Some(true);
-    let id = import_provider_from_deeplink(&state, request).expect("import Pi provider");
+    let id = import_provider_from_deeplink(&state, request)
+        .expect("import Pi provider")
+        .id;
     assert!(pi_config::pi_provider_exists(&id).unwrap());
 }
 
@@ -175,7 +177,7 @@ fn pi_url_to_import_preserves_encoding_membership_defaults_and_other_apps() {
         assert_eq!(parsed.model, request.model);
         assert_eq!(parsed.name, request.name);
         assert_eq!(parsed.icon_url, request.icon_url);
-        let id = import_provider_from_deeplink(&state, parsed).unwrap();
+        let id = import_provider_from_deeplink(&state, parsed).unwrap().id;
         assert!(
             !ids.contains(&id),
             "repeated imports need distinct native IDs"
@@ -369,7 +371,8 @@ fn pi_usage_settings_and_provider_credentials_survive_native_refresh() {
         input.usage_user_id = Some("123".into());
         input.usage_auto_interval = Some(5);
         let id = import_provider_from_deeplink(&state, parse_deeplink_url(&url(&input)).unwrap())
-            .unwrap();
+            .unwrap()
+            .id;
         let refreshed = ProviderService::list(&state, AppType::Pi).unwrap();
         let provider = &refreshed[&id];
         let script = provider

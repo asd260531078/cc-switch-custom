@@ -15,6 +15,7 @@ const READMES = [
   ["README_TR.md", "Türkçe"],
   ["README_RU.md", "Русский"],
   ["README_DE.md", "Deutsch"],
+  ["README_BR.md", "Português-BR"],
 ] as const;
 
 const read = (file: string) => readFileSync(path.join(ROOT, file), "utf8");

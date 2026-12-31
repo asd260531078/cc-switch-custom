@@ -5,11 +5,19 @@
 - 本项目仓库：[asd260531078/cc-switch-custom](https://github.com/asd260531078/cc-switch-custom)。`origin` 用于本项目上传；官方仓库为 `farion1231/cc-switch`，同步时按官方标签抓取并核实，不将其作为推送目标。
 - 仓库初始化时仅有 Apache 2.0 许可证，其[原始记录](https://github.com/asd260531078/cc-switch-custom/blob/186fdb999d30a77aa95106bd05f7e5758004299c/LICENSE)保留在 Git 历史中；合入官方源码后，根目录 `LICENSE` 沿用官方 MIT 及原版权声明。
 - 上游唯一基线：[farion1231/cc-switch](https://github.com/farion1231/cc-switch)。本地起点为官方 `v3.20.2` / `f3b18df12007d0fd79fd8ad8d310880664015197`，分支 `codex/fix-claude-desktop-deeplink`。
-- 当前源码合入官方正式版 `v4.0.65` / `ce808d425fad3a4bc1fecab286e06749cb2ff9c8`，定制版本为 `4.0.6501`。[本版更新说明](release-notes/v4.0.6501-zh.md) · [当前公开的定制安装包](https://github.com/asd260531078/cc-switch-custom/releases/latest)
+- 当前源码合入官方正式版 `v4.0.66` / `72f771a66f8aedafb08afe6332881ed6c99e96f9`，定制版本为 `4.0.6601`。[本版更新说明](release-notes/v4.0.6601-zh.md) · [当前公开的定制安装包](https://github.com/asd260531078/cc-switch-custom/releases/latest)
 - 官方优先、定制最小化：保留目录、接口、配置与业务行为；优先复用官方能力，不做无关重构、格式化或依赖升级。按功能维护可独立撤销的差异。
 - 每次修复或同步前重新检查最新稳定版、相关提交和 PR 状态，区分已发布、已合并、未合并。先验证需求、配置和数据兼容，再让官方接管；部分覆盖时只保留未覆盖部分。不能因名称相同或发生冲突就删掉必要行为。
 - 冲突逐项按功能解决，不整文件覆盖。涉及实际用户数据时先备份并明确迁移、回滚。同步后更新本表、删除失效兼容代码，再执行对应回归；不保证未经验证的未来版本兼容。
 - 历史版本的上传与构建发布授权只适用于对应发布任务；本次官方同步不自动授权推送、发布、安装或改动真实用户配置。
+
+## UPSTREAM-4.0.66 会话恢复、隐私过滤与请求补价
+
+从定制版 v4.0.6501（`a3967fd2`）合入官方 v4.0.66 的 78 个提交。保留 Windows x64 MSI、macOS Universal、独立更新源与公钥。巴西葡萄牙语补齐定制导入、Logo 和更新提示。Desktop 和 Pi 继续区分仅导入与启用。启用 Desktop 映射时保留路由预检，保存成功后切换失败会单独提示。网站 Logo 沿用公网 HTTPS 校验，不放开 IPv6 虚拟地址。
+
+19 套运行时目录共 2,350 项，选择编号均不变，99 项内容更新。CodeBuddy Official 更名为 WorkBuddy Code Official。两个通用模板未变。撤下的定制预设不重新加入。手工保存只更新同一拼写的模型，带前缀或冒号的完整 ID 仍优先精确查价，保留仅大小写不同的价格与缓存单价。
+
+SQLite 结构版本仍为 32。同步前本地回退标签 `backup/before-upstream-v4.0.66-20261231`。从上次公开版升级前请阅读 [本版说明](release-notes/v4.0.6601-zh.md)。
 
 ## UPSTREAM-4.0.65 Grok Build Desktop 与用量导出
 
