@@ -392,7 +392,10 @@ describe("QoderProviderForm", () => {
         name: "Native provider",
         settingsConfig: structuredClone(nativeProvider),
         category: "custom",
-        meta: { iconUrl: "https://example.org/old.png" },
+        meta: {
+          iconUrl: "https://example.org/old.png",
+          proxyUrl: "http://localhost:7890",
+        },
       },
     });
     const key = screen.getByLabelText("opencode.providerKey");
@@ -414,7 +417,9 @@ describe("QoderProviderForm", () => {
     await user.click(saveButton());
     await waitFor(() => expect(onSubmit).toHaveBeenCalledOnce());
     expect(onSubmit.mock.calls[0][0].providerKey).toBe("native");
-    expect(onSubmit.mock.calls[0][0].meta).not.toHaveProperty("iconUrl");
+    expect(onSubmit.mock.calls[0][0].meta).toEqual({
+      proxyUrl: "http://localhost:7890",
+    });
     expect(JSON.parse(onSubmit.mock.calls[0][0].settingsConfig)).toEqual({
       ...nativeProvider,
       displayName: "Updated provider",

@@ -231,6 +231,7 @@ export function GrokBuildProviderForm({
   const [peakPricing, setPeakPricing] = useState(
     initialData?.meta?.peakPricing,
   );
+  const [proxyUrl, setProxyUrl] = useState(initialData?.meta?.proxyUrl ?? "");
   const [headersOverride, setHeadersOverride] = useState(
     formatRequestOverrideObject(
       initialData?.meta?.localProxyRequestOverrides?.headers,
@@ -354,6 +355,7 @@ export function GrokBuildProviderForm({
 
   const handlePresetChange = (presetId: string) => {
     setSelectedPresetId(presetId);
+    setProxyUrl("");
     if (presetId === "custom") {
       setCategory("custom");
       setIsPartner(false);
@@ -440,6 +442,7 @@ export function GrokBuildProviderForm({
     // 全局设置（config.toml 编辑器，保存时后端三方比较写 live、行保持快照）。
     if (isOfficial) {
       const meta: ProviderMeta = { ...(initialData?.meta ?? {}) };
+      delete meta.proxyUrl;
       if (values.iconUrl) meta.iconUrl = values.iconUrl;
       else delete meta.iconUrl;
       if (selectedXaiAccountId) {
@@ -512,6 +515,7 @@ export function GrokBuildProviderForm({
       customUserAgent: customUserAgent.trim() || undefined,
       billingMultiplier: billingMultiplier.trim() || undefined,
       peakPricing,
+      proxyUrl: proxyUrl.trim() || undefined,
       localProxyRequestOverrides: requestOverrides.overrides,
       upstreamStreamMode: upstreamStreamModeMeta(upstreamStreamMode),
       maxOutputTokens:
@@ -659,6 +663,9 @@ export function GrokBuildProviderForm({
                 peakPricing={peakPricing}
                 onPeakPricingChange={setPeakPricing}
                 onCustomUserAgentChange={setCustomUserAgent}
+                proxyUrl={proxyUrl}
+                proxyFieldKey={selectedPresetId}
+                onProxyUrlChange={setProxyUrl}
                 localProxyHeadersOverride={headersOverride}
                 onLocalProxyHeadersOverrideChange={setHeadersOverride}
                 localProxyBodyOverride={bodyOverride}

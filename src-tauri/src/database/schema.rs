@@ -362,6 +362,24 @@ impl Database {
         )
         .map_err(|e| AppError::Database(e.to_string()))?;
 
+        // 17b. Usage Hourly Rollups 表 (小时聚合统计，本机时区)
+        // 日聚合不含小时，明细剪枝后年度报告的「作息」只能靠这张表。
+        // total_tokens 是四项 Token 之和，与年度总量同口径。
+        // provider_id 用来区分会话日志行和代理行，重建 Codex 用量时只删前者。
+        conn.execute(
+            "CREATE TABLE IF NOT EXISTS usage_hourly_rollups (
+                date TEXT NOT NULL,
+                hour INTEGER NOT NULL,
+                app_type TEXT NOT NULL,
+                provider_id TEXT NOT NULL,
+                request_count INTEGER NOT NULL DEFAULT 0,
+                total_tokens INTEGER NOT NULL DEFAULT 0,
+                PRIMARY KEY (date, hour, app_type, provider_id)
+            )",
+            [],
+        )
+        .map_err(|e| AppError::Database(e.to_string()))?;
+
         // 18. Session Log Sync 表 (会话日志同步状态)
         //
         // last_byte_offset：Claude 路径的字节游标（seek 增量读）；NULL 表示
@@ -416,6 +434,35 @@ impl Database {
             "CREATE INDEX IF NOT EXISTS idx_session_usage_dedup_semantic
              ON session_usage_dedup(data_source, semantic_id, has_entry_id)",
             [],
+        )
+        .map_err(|e| AppError::Database(e.to_string()))?;
+
+        // Agent Activity 表 (命令、提交、测试、MCP、Skill、子代理的次数，来自会话日志)
+        // 不存命令原文：daily 只有类别和名称，seen 只有调用 id 的哈希。
+        // sync 是这项扫描自己的游标，和用量同步的 session_log_sync 互不影响；
+        // parser_state 是还没等到结果的调用（类别、日期和哈希）。
+        conn.execute_batch(
+            "CREATE TABLE IF NOT EXISTS agent_activity_daily (
+                date TEXT NOT NULL,
+                app_type TEXT NOT NULL,
+                kind TEXT NOT NULL,
+                name TEXT NOT NULL DEFAULT '',
+                total INTEGER NOT NULL DEFAULT 0,
+                succeeded INTEGER NOT NULL DEFAULT 0,
+                failed INTEGER NOT NULL DEFAULT 0,
+                PRIMARY KEY (date, app_type, kind, name)
+            );
+            CREATE TABLE IF NOT EXISTS agent_activity_seen (
+                call_key INTEGER PRIMARY KEY
+            );
+            CREATE TABLE IF NOT EXISTS agent_activity_sync (
+                file_path TEXT PRIMARY KEY,
+                last_modified INTEGER NOT NULL,
+                file_size INTEGER NOT NULL,
+                byte_offset INTEGER NOT NULL,
+                tail_fingerprint INTEGER NOT NULL,
+                parser_state TEXT
+            );",
         )
         .map_err(|e| AppError::Database(e.to_string()))?;
 
@@ -5781,6 +5828,62 @@ mod tests {
         let read = db.get_all_installed_skills()?;
         assert!(!read["s"].apps.agy);
         assert!(read["s"].apps.gemini);
+        Ok(())
+    }
+
+    #[test]
+    fn annual_tables_upgrade_existing_v32_database_idempotently() -> Result<(), AppError> {
+        let conn = Connection::open_in_memory()?;
+        Database::create_tables_on_conn(&conn)?;
+        Database::set_user_version(&conn, 32)?;
+        // v4.0.6601 had the same schema version but none of these tables.
+        conn.execute_batch(
+            "DROP TABLE usage_hourly_rollups;
+             DROP TABLE agent_activity_daily;
+             DROP TABLE agent_activity_seen;
+             DROP TABLE agent_activity_sync;
+             INSERT INTO model_pricing (model_id, display_name, input_cost_per_million, output_cost_per_million)
+             VALUES ('My/Model','A','0.00001','2'), ('my/model','B','5','6');
+             INSERT INTO providers (id, app_type, name, settings_config, meta)
+             VALUES ('existing','pi','Existing','{}','{\"iconUrl\":\"https://cdn.example.com/pi.png\"}');",
+        )?;
+        for run in 0..2 {
+            Database::create_tables_on_conn(&conn)?;
+            Database::apply_schema_migrations_on_conn(&conn)?;
+            assert_eq!(Database::get_user_version(&conn)?, SCHEMA_VERSION);
+            for table in [
+                "usage_hourly_rollups",
+                "agent_activity_daily",
+                "agent_activity_seen",
+                "agent_activity_sync",
+            ] {
+                assert!(Database::table_exists(&conn, table)?, "missing {table}");
+            }
+            if run == 0 {
+                conn.execute(
+                    "INSERT INTO usage_hourly_rollups (date,hour,app_type,provider_id,total_tokens)
+                              VALUES ('2026-12-31',14,'pi','existing',42)",
+                    [],
+                )?;
+            }
+        }
+        let saved: (i64, String, String, String) = conn.query_row(
+            "SELECT (SELECT total_tokens FROM usage_hourly_rollups WHERE provider_id='existing'),
+                    (SELECT input_cost_per_million FROM model_pricing WHERE model_id='My/Model'),
+                    (SELECT input_cost_per_million FROM model_pricing WHERE model_id='my/model'),
+                    (SELECT json_extract(meta,'$.iconUrl') FROM providers WHERE id='existing')",
+            [],
+            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?)),
+        )?;
+        assert_eq!(
+            saved,
+            (
+                42,
+                "0.00001".into(),
+                "5".into(),
+                "https://cdn.example.com/pi.png".into()
+            )
+        );
         Ok(())
     }
 

@@ -28,7 +28,7 @@
 
 </div>
 
-本リポジトリのカスタム版ソースは公式安定版 `v4.0.66` をベースにした `4.0.6601` です。Claude Desktop/Pi のインポート、Codex のディープリンク認証、Web サイトのロゴ、本リポジトリの更新チャネルを維持しています。変更点とデータベースの更新手順は[カスタム版のリリースノート](docs/release-notes/v4.0.6601-zh.md)をご覧ください。Windows x64 と macOS Universal のインストーラーは[本リポジトリの Releases](https://github.com/asd260531078/cc-switch-custom/releases/latest)から取得できます。以下の Homebrew および Linux のインストール手順は公式配布版向けです。
+本リポジトリのカスタム版ソースは公式安定版 `v4.0.67` をベースにした `4.0.6701` です。Claude Desktop/Pi のインポート、Codex のディープリンク認証、Web サイトのロゴ、本リポジトリの更新チャネルを維持しています。変更点とデータベースの更新手順は[カスタム版のリリースノート](docs/release-notes/v4.0.6701-zh.md)をご覧ください。Windows x64 と macOS Universal のインストーラーは[本リポジトリの Releases](https://github.com/asd260531078/cc-switch-custom/releases/latest)から取得できます。以下の Homebrew および Linux のインストール手順は公式配布版向けです。
 
 ## CC Switch を選ぶ理由
 

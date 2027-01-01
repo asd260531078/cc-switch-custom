@@ -228,17 +228,20 @@ describe("CodebuddyProviderForm", () => {
         "https://api.example.com/v1",
         "local-test-key",
         false,
+        undefined,
+        undefined,
+        { proxyUrl: undefined },
       ),
     );
   });
 
   describe("fetched model list", () => {
-    const renderForm = () =>
+    const renderForm = (onSubmit = vi.fn()) =>
       render(
         <CodebuddyProviderForm
           appId="codebuddy"
           submitLabel="Add"
-          onSubmit={vi.fn()}
+          onSubmit={onSubmit}
           onCancel={() => {}}
         />,
       );
@@ -259,6 +262,42 @@ describe("CodebuddyProviderForm", () => {
       );
     const modelPicker = () =>
       screen.queryByRole("button", { name: "Select model" });
+
+    it("discards partial proxy credentials when choosing another preset", async () => {
+      const submit = vi.fn();
+      renderForm(submit);
+      const proxy = () =>
+        screen.getByPlaceholderText(
+          "http://127.0.0.1:7890 / socks5://127.0.0.1:1080",
+        );
+      const username = () =>
+        screen.getByLabelText(/settings\.globalProxy\.username|用户名/);
+      const password = () =>
+        screen.getByLabelText(/settings\.globalProxy\.password|密码/);
+      await waitFor(() => expect(proxy()).toBeEnabled());
+      fireEvent.change(proxy(), {
+        target: { value: "http://first.example:7890" },
+      });
+      fireEvent.change(username(), { target: { value: "first" } });
+      fireEvent.change(password(), { target: { value: "draft" } });
+      fireEvent.change(proxy(), { target: { value: "" } });
+      const preset = codebuddyProviderPresets.find(
+        (item) => item.category !== "official",
+      )!;
+      fireEvent.click(
+        screen.getByRole("button", { name: new RegExp(preset.name) }),
+      );
+      fireEvent.change(proxy(), {
+        target: { value: "http://second.example:7890" },
+      });
+      expect(username()).toHaveValue("");
+      expect(password()).toHaveValue("");
+      fireEvent.click(screen.getByRole("button", { name: "Add" }));
+      await waitFor(() => expect(submit).toHaveBeenCalledOnce());
+      expect(submit.mock.calls[0][0].meta.proxyUrl).toBe(
+        "http://second.example:7890",
+      );
+    });
 
     it("drops the list when the endpoint, key or preset changes", async () => {
       vi.mocked(fetchModelsForConfig).mockResolvedValue([
@@ -535,6 +574,7 @@ describe("CodebuddyProviderForm", () => {
             category: "official",
             settingsConfig: {},
             meta: {
+              proxyUrl: "http://stale.example:7890",
               authBinding: {
                 source: "managed_account",
                 authProvider: "codebuddy_oauth",
@@ -567,6 +607,7 @@ describe("CodebuddyProviderForm", () => {
       expect(values.providerKey).toBe("codebuddy-official-x");
       expect(values.meta.authBinding.accountId).toBe("9@www.codebuddy.ai");
       expect(values.meta.iconUrl).toBe(iconUrl);
+      expect(values.meta).not.toHaveProperty("proxyUrl");
     });
   });
 

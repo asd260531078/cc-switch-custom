@@ -1,7 +1,34 @@
-//! Shared catalog-only renaming for Pi and Oh My Pi.
+//! Shared provider metadata and catalog-only renaming for Pi-family apps.
 
 use super::provider_exists_in_live_config;
-use crate::{app_config::AppType, error::AppError, provider::Provider, store::AppState};
+use crate::{
+    app_config::AppType,
+    error::AppError,
+    provider::{Provider, ProviderMeta},
+    store::AppState,
+};
+
+/// Keep card presentation and usage settings in the catalog only. Step Code
+/// sign-in cards need their account binding, never a third-party proxy.
+pub(super) fn retain_supported_metadata(app_type: &AppType, provider: &mut Provider) {
+    let official_step = matches!(app_type, AppType::StepCode)
+        && crate::stepcode_config::is_official_provider(provider);
+    provider.in_failover_queue = false;
+    provider.meta = provider.meta.take().map(|meta| ProviderMeta {
+        icon_url: meta.icon_url,
+        imported_model_ids: meta.imported_model_ids,
+        usage_script: meta.usage_script,
+        is_partner: meta.is_partner,
+        partner_promotion_key: meta.partner_promotion_key,
+        proxy_url: if official_step { None } else { meta.proxy_url },
+        auth_binding: if official_step {
+            meta.auth_binding
+        } else {
+            None
+        },
+        ..Default::default()
+    });
+}
 
 /// Call with a validated provider while holding the application's switch lock.
 /// Native configuration, defaults and credentials are never rewritten.

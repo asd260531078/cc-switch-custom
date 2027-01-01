@@ -700,6 +700,13 @@ pub(crate) fn reset_codex_usage_on_conn(
         )
         .map_err(|error| AppError::Database(format!("清理 Codex 用量汇总失败: {error}")))?;
     }
+    if sqlite_table_exists(conn, "usage_hourly_rollups")? {
+        conn.execute(
+            "DELETE FROM usage_hourly_rollups WHERE provider_id = '_codex_session'",
+            [],
+        )
+        .map_err(|error| AppError::Database(format!("清理 Codex 小时用量失败: {error}")))?;
+    }
     if sqlite_table_exists(conn, "session_log_sync")?
         && sqlite_column_exists(conn, "session_log_sync", "file_path")?
     {
@@ -870,7 +877,7 @@ struct CodexSyncPass<'a> {
     cursors: std::borrow::Cow<'a, crate::services::session_usage::SyncCursors>,
     /// rollout 逻辑文件名（去掉 `.zst`）→ 记过游标的路径，供游标继承按名查找
     rollout_cursor_paths: HashMap<String, Vec<String>>,
-    pricing: HashMap<String, Option<ModelPricing>>,
+    pricing: CodexPricingCache,
 }
 
 impl<'a> CodexSyncPass<'a> {
@@ -1634,7 +1641,7 @@ fn parse_codex_file_with_index(
                         .or_else(|| payload.get("info").and_then(|info| info.get("model")))
                         .and_then(serde_json::Value::as_str)
                     {
-                        current_model = normalize_codex_model(model);
+                        current_model = model.trim().to_owned();
                     }
                 }
             }
@@ -1659,7 +1666,7 @@ fn parse_codex_file_with_index(
                         .map(str::trim)
                         .filter(|model| !model.is_empty())
                     {
-                        current_model = normalize_codex_model(model);
+                        current_model = model.to_owned();
                     }
                     if let Some(settings) = payload.get("thread_settings") {
                         if settings.get("reasoning_effort").is_some()
@@ -1687,7 +1694,7 @@ fn parse_codex_file_with_index(
                     .or_else(|| payload.get("model"))
                     .and_then(serde_json::Value::as_str);
                 if let Some(model) = reported_model {
-                    current_model = normalize_codex_model(model);
+                    current_model = model.trim().to_owned();
                 }
 
                 let snapshot_source = token_snapshot_source(payload);
@@ -1883,7 +1890,14 @@ fn parse_codex_file_with_index(
                         .get("timestamp")
                         .and_then(serde_json::Value::as_str)
                         .map(str::to_owned),
-                    model: current_model.clone(),
+                    // 记录自带本次请求用的模型（旧版没有）。请求结束前切换过模型时，
+                    // current_model 已经是给下一次请求用的了。
+                    model: payload
+                        .get("model")
+                        .and_then(serde_json::Value::as_str)
+                        .map(str::trim)
+                        .filter(|model| !model.is_empty())
+                        .map_or_else(|| current_model.clone(), str::to_owned),
                     speed: current_speed,
                     reasoning_effort: current_reasoning_effort.clone(),
                 });
@@ -3253,9 +3267,8 @@ fn insert_codex_session_entry(
 
 /// 插入单条 Codex 会话记录到 proxy_request_logs。
 ///
-/// 调用方负责持锁/事务；`pricing_cache` 按原始 model 字符串键控（
-/// `find_codex_pricing` 是纯函数式查找，同串必同结果），全量重导时把
-/// 每事件一次的定价 SELECT 降为每模型一次。`timing` 是按事件时间戳估出来的
+/// 调用方负责持锁/事务；`pricing_cache` 按原始 model 缓存入库名称和价格，
+/// 全量重导时只在首次遇到每种拼写时查价。`timing` 是按事件时间戳估出来的
 /// 请求耗时和首字时间（见 [`RequestTimer`]），估不出来传 None。
 #[allow(clippy::too_many_arguments)]
 fn insert_codex_session_entry_on_conn(
@@ -3269,7 +3282,7 @@ fn insert_codex_session_entry_on_conn(
     timestamp: Option<&str>,
     timing: Option<EstimatedTiming>,
     suspected_duplicates: &mut u32,
-    pricing_cache: &mut HashMap<String, Option<ModelPricing>>,
+    pricing_cache: &mut CodexPricingCache,
 ) -> Result<bool, AppError> {
     let created_at = timestamp
         .and_then(|ts| {
@@ -3284,6 +3297,7 @@ fn insert_codex_session_entry_on_conn(
                 .unwrap_or(0)
         });
 
+    let (model, pricing) = cached_codex_pricing(conn, model, pricing_cache);
     let dedup_key = DedupKey {
         app_type: "codex",
         data_source: "codex_session",
@@ -3309,9 +3323,6 @@ fn insert_codex_session_entry_on_conn(
 
     let multiplier = codex_pricing::multiplier(model, speed, created_at);
     let pricing_tier = codex_pricing::pricing_tier("codex", model, speed, created_at, delta.input);
-    let pricing = pricing_cache
-        .entry(model.to_string())
-        .or_insert_with(|| find_codex_pricing(conn, model));
     let [input_cost, output_cost, cache_read_cost, cache_creation_cost, total_cost] =
         codex_costs(&codex_usage(delta, model), model, pricing, multiplier);
 
@@ -3388,9 +3399,25 @@ fn codex_costs(
     cost_columns("codex", usage, pricing.as_ref(), multiplier)
 }
 
-/// 查找 Codex 模型定价（带归一化）
-fn find_codex_pricing(conn: &rusqlite::Connection, model_id: &str) -> Option<ModelPricing> {
-    find_model_pricing(conn, &normalize_codex_model(model_id))
+type CodexPricingCache = HashMap<String, (String, Option<ModelPricing>)>;
+
+/// 先匹配用户保存的完整 ID。未单独定价时仍沿用 Codex 的模型分组和回退规则。
+fn cached_codex_pricing<'a>(
+    conn: &rusqlite::Connection,
+    raw: &str,
+    cache: &'a mut CodexPricingCache,
+) -> (&'a str, &'a Option<ModelPricing>) {
+    let (model, price) = cache.entry(raw.to_owned()).or_insert_with(|| {
+        let normalized = normalize_codex_model(raw);
+        if raw != normalized {
+            if let Some(exact) = crate::services::usage_stats::find_exact_model_pricing(conn, raw) {
+                return (raw.to_owned(), Some(exact));
+            }
+        }
+        let price = find_model_pricing(conn, &normalized);
+        (normalized, price)
+    });
+    (model, price)
 }
 
 #[cfg(test)]

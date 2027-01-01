@@ -1,7 +1,9 @@
+import { QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AboutSection } from "@/components/settings/AboutSection";
+import { createTestQueryClient } from "../utils/testQueryClient";
 
 const update = vi.hoisted(() => ({
   hasUpdate: false,
@@ -30,6 +32,10 @@ vi.mock("react-i18next", () => ({
   useTranslation: () => ({
     t: (key: string, options?: { version?: string }) =>
       options?.version !== undefined ? `${key}:${options.version}` : key,
+    i18n: {
+      resolvedLanguage: "en",
+      language: "en",
+    },
   }),
 }));
 
@@ -50,12 +56,19 @@ vi.mock("@/components/WhatsNewDialog", () => ({
   WhatsNewDialog: () => null,
 }));
 
+// jsdom has no canvas. Keep the annual report button and modal real.
+vi.mock("@/components/usage/annual-report/AnnualFlowingNoiseBg", () => ({
+  useGrainNoiseDataUrl: () => null,
+}));
+
+const currentVersion = vi.hoisted(() => "4.0.6701");
+
 vi.mock("@tauri-apps/api/app", () => ({
-  getVersion: vi.fn(async () => "4.0.6101"),
+  getVersion: vi.fn(async () => currentVersion),
 }));
 
 const AVAILABLE = {
-  currentVersion: "4.0.6101",
+  currentVersion,
   availableVersion: "9.9.9",
 };
 
@@ -63,7 +76,7 @@ async function renderAbout(autoUpdateEnabled = false) {
   render(
     <AboutSection isPortable={false} autoUpdateEnabled={autoUpdateEnabled} />,
   );
-  await screen.findByText("common.version v4.0.6101");
+  await screen.findByText(`common.version v${currentVersion}`);
 }
 
 describe("AboutSection", () => {
@@ -92,7 +105,7 @@ describe("AboutSection", () => {
     expect(api.openExternal.mock.calls).toEqual([
       ["https://github.com/asd260531078/cc-switch-custom"],
       [
-        "https://github.com/asd260531078/cc-switch-custom/releases/tag/v4.0.6101",
+        `https://github.com/asd260531078/cc-switch-custom/releases/tag/v${currentVersion}`,
       ],
     ]);
     expect(screen.getByRole("button", { name: "tutorial.open" })).toBeVisible();
@@ -154,5 +167,49 @@ describe("AboutSection", () => {
       );
       expect(update.checkUpdate).toHaveBeenCalledTimes(1);
     });
+  });
+
+  it("renders the flowing-noise annual report entry button and opens the modal", async () => {
+    const client = createTestQueryClient();
+    render(
+      <QueryClientProvider client={client}>
+        <AboutSection isPortable={false} autoUpdateEnabled={false} />
+      </QueryClientProvider>,
+    );
+    await screen.findByText(`common.version v${currentVersion}`);
+
+    const entryButton = screen.getByRole("button", {
+      name: "usage.annualReport.entryButton",
+    });
+    expect(entryButton).toHaveClass("annual-flow-btn");
+
+    await userEvent.click(entryButton);
+    expect(
+      await screen.findByRole("dialog", {
+        name: /^usage\.annualReport\.shell\.title/,
+      }),
+    ).toBeInTheDocument();
+    client.clear();
+  });
+
+  it("hides the annual report entry button when usage feature is disabled", async () => {
+    const client = createTestQueryClient();
+    render(
+      <QueryClientProvider client={client}>
+        <AboutSection
+          isPortable={false}
+          autoUpdateEnabled={false}
+          usageEnabled={false}
+        />
+      </QueryClientProvider>,
+    );
+    await screen.findByText(`common.version v${currentVersion}`);
+
+    expect(
+      screen.queryByRole("button", {
+        name: "usage.annualReport.entryButton",
+      }),
+    ).not.toBeInTheDocument();
+    client.clear();
   });
 });

@@ -28,7 +28,7 @@
 
 </div>
 
-A versão personalizada `4.0.6601` tem como base a versão oficial `v4.0.66`. Veja as [notas da versão](docs/release-notes/v4.0.6601-zh.md) antes de atualizar. Os pacotes para Windows x64 e macOS Universal estão na [página de lançamentos](https://github.com/asd260531078/cc-switch-custom/releases/latest). O Homebrew e o Linux usam a distribuição original.
+A versão personalizada `4.0.6701` tem como base a versão oficial `v4.0.67`. Veja as [notas da versão](docs/release-notes/v4.0.6701-zh.md) antes de atualizar. Os pacotes para Windows x64 e macOS Universal estão na [página de lançamentos](https://github.com/asd260531078/cc-switch-custom/releases/latest). O Homebrew e o Linux usam a distribuição original.
 
 ## Por que o CC Switch?
 

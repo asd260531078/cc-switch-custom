@@ -37,7 +37,7 @@ pub(super) fn add(
     let app_type = AppType::Pi;
     let _guard =
         futures::executor::block_on(state.proxy_service.lock_switch_for_app(app_type.as_str()));
-    strip_unsupported_pi_metadata(&mut provider);
+    super::pi_family::retain_supported_metadata(&app_type, &mut provider);
     ProviderService::validate_provider_settings(&app_type, &provider)?;
     align_native_display_name(&mut provider);
     ProviderService::normalize_usage_script_credential_overrides(&app_type, &mut provider);
@@ -105,7 +105,7 @@ pub(super) fn update_usage_script(
         .meta
         .get_or_insert_with(ProviderMeta::default)
         .usage_script = Some(script);
-    strip_unsupported_pi_metadata(&mut provider);
+    super::pi_family::retain_supported_metadata(&app_type, &mut provider);
     ProviderService::normalize_usage_script_credential_overrides(&app_type, &mut provider);
     state.db.save_provider(&app_type, &provider)?;
     Ok(true)
@@ -126,7 +126,7 @@ pub(super) fn update(
         .get_provider_by_id(&original_id, &app_type)?
         .ok_or_else(|| AppError::InvalidInput(format!("Pi provider '{original_id}' not found")))?;
 
-    strip_unsupported_pi_metadata(&mut provider);
+    super::pi_family::retain_supported_metadata(&app_type, &mut provider);
     ProviderService::validate_provider_settings(&app_type, &provider)?;
     ProviderService::normalize_usage_script_credential_overrides(&app_type, &mut provider);
 
@@ -277,42 +277,6 @@ fn align_native_display_name(provider: &mut Provider) {
     }
 }
 
-fn strip_unsupported_pi_metadata(provider: &mut Provider) {
-    provider.in_failover_queue = false;
-    let Some(meta) = provider.meta.take() else {
-        return;
-    };
-    provider.meta = Some(ProviderMeta {
-        // Strip routing/accounting controls, preserving presentation metadata
-        // (including website logos) alongside Pi's usage-query settings.
-        custom_endpoints: Default::default(),
-        common_config_enabled: None,
-        claude_desktop_mode: None,
-        claude_desktop_model_routes: Default::default(),
-        endpoint_auto_select: None,
-        cost_multiplier: None,
-        pricing_model_source: None,
-        limit_daily_usd: None,
-        limit_monthly_usd: None,
-        api_format: None,
-        auth_binding: None,
-        api_key_field: None,
-        is_full_url: None,
-        prompt_cache_key: None,
-        prompt_cache_routing: None,
-        codex_fast_mode: None,
-        codex_chat_reasoning: None,
-        impersonate_claude_code: None,
-        max_output_tokens: None,
-        custom_user_agent: None,
-        local_proxy_request_overrides: None,
-        live_config_managed: None,
-        provider_type: None,
-        github_account_id: None,
-        ..meta
-    });
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -415,6 +379,58 @@ mod tests {
             .get_provider_by_id("cc-switch-test", &AppType::Pi)
             .unwrap()
             .is_some());
+    }
+
+    #[test]
+    #[serial]
+    fn provider_proxy_survives_add_update_and_usage_metadata_save() {
+        let _agent = TestAgentDir::new();
+        let state = state();
+        let proxy = "socks5://user:pass@127.0.0.1:1080";
+        let saved_proxy = |state: &AppState| {
+            state
+                .db
+                .get_provider_by_id("cc-switch-test", &AppType::Pi)
+                .unwrap()
+                .unwrap()
+                .meta
+                .and_then(|meta| meta.proxy_url)
+        };
+
+        let mut provider = input("model-a");
+        let meta = provider.meta.get_or_insert_with(ProviderMeta::default);
+        meta.proxy_url = Some(proxy.into());
+        meta.icon_url = Some("https://cdn.example.com/pi.png".into());
+        ProviderService::add(&state, AppType::Pi, provider.clone(), true).expect("add provider");
+        assert_eq!(saved_proxy(&state).as_deref(), Some(proxy));
+
+        provider.settings_config["models"][0]["id"] = json!("model-b");
+        ProviderService::update(&state, AppType::Pi, None, provider).expect("update provider");
+        assert_eq!(saved_proxy(&state).as_deref(), Some(proxy));
+
+        ProviderService::update_pi_usage_script(
+            &state,
+            AppType::Pi,
+            "cc-switch-test",
+            usage_script("return {}"),
+        )
+        .expect("save usage metadata");
+        assert_eq!(saved_proxy(&state).as_deref(), Some(proxy));
+        let saved = state
+            .db
+            .get_provider_by_id("cc-switch-test", &AppType::Pi)
+            .unwrap()
+            .unwrap()
+            .meta
+            .unwrap();
+        assert_eq!(
+            saved.icon_url.as_deref(),
+            Some("https://cdn.example.com/pi.png")
+        );
+        assert!(saved.custom_user_agent.is_none());
+        let live = crate::pi_config::read_pi_native_providers().unwrap();
+        let native = &live["cc-switch-test"];
+        assert!(native.get("proxyUrl").is_none() && native.get("iconUrl").is_none());
     }
 
     #[test]

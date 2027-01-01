@@ -40,7 +40,7 @@ pub(super) fn repair(
     id: &str,
     replay_prefix: usize,
     offset: i64,
-    cache: &mut HashMap<String, Option<ModelPricing>>,
+    cache: &mut CodexPricingCache,
 ) -> Result<(), AppError> {
     let events = parsed
         .token_events
@@ -72,11 +72,8 @@ pub(super) fn repair(
             else {
                 continue;
             };
-            let model = &event.model;
+            let (model, price) = cached_codex_pricing(&tx, &event.model, cache);
             let usage = codex_usage(&event.delta, model);
-            let price = cache
-                .entry(model.clone())
-                .or_insert_with(|| find_codex_pricing(&tx, model));
             let multiplier = codex_pricing::multiplier(model, event.speed, timestamp.timestamp());
             let costs = codex_costs(&usage, model, price, multiplier);
             let legacy = cost_columns("codex", &usage, price.as_ref(), Decimal::ONE);

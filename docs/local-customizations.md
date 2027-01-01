@@ -5,11 +5,19 @@
 - 本项目仓库：[asd260531078/cc-switch-custom](https://github.com/asd260531078/cc-switch-custom)。`origin` 用于本项目上传；官方仓库为 `farion1231/cc-switch`，同步时按官方标签抓取并核实，不将其作为推送目标。
 - 仓库初始化时仅有 Apache 2.0 许可证，其[原始记录](https://github.com/asd260531078/cc-switch-custom/blob/186fdb999d30a77aa95106bd05f7e5758004299c/LICENSE)保留在 Git 历史中；合入官方源码后，根目录 `LICENSE` 沿用官方 MIT 及原版权声明。
 - 上游唯一基线：[farion1231/cc-switch](https://github.com/farion1231/cc-switch)。本地起点为官方 `v3.20.2` / `f3b18df12007d0fd79fd8ad8d310880664015197`，分支 `codex/fix-claude-desktop-deeplink`。
-- 当前源码合入官方正式版 `v4.0.66` / `72f771a66f8aedafb08afe6332881ed6c99e96f9`，定制版本为 `4.0.6601`。[本版更新说明](release-notes/v4.0.6601-zh.md) · [当前公开的定制安装包](https://github.com/asd260531078/cc-switch-custom/releases/latest)
+- 当前源码合入官方正式版 `v4.0.67` / `60e977cdca622636e9b0a7400de2b8a85625a070`，定制版本为 `4.0.6701`。[本版更新说明](release-notes/v4.0.6701-zh.md) · [当前公开的定制安装包](https://github.com/asd260531078/cc-switch-custom/releases/latest)
 - 官方优先、定制最小化：保留目录、接口、配置与业务行为；优先复用官方能力，不做无关重构、格式化或依赖升级。按功能维护可独立撤销的差异。
 - 每次修复或同步前重新检查最新稳定版、相关提交和 PR 状态，区分已发布、已合并、未合并。先验证需求、配置和数据兼容，再让官方接管；部分覆盖时只保留未覆盖部分。不能因名称相同或发生冲突就删掉必要行为。
 - 冲突逐项按功能解决，不整文件覆盖。涉及实际用户数据时先备份并明确迁移、回滚。同步后更新本表、删除失效兼容代码，再执行对应回归；不保证未经验证的未来版本兼容。
 - 历史版本的上传与构建发布授权只适用于对应发布任务；本次官方同步不自动授权推送、发布、安装或改动真实用户配置。
+
+## UPSTREAM-4.0.67 年度报告与单个供应商代理
+
+从定制版 v4.0.6601（`f0ca8107`）合入官方 v4.0.67 的 27 个提交。年度报告入口接入本仓库的升级摘要和关于页，沿用独立更新源、公钥、Windows x64 MSI 和 macOS Universal 构建方式。保留原有预设编号、Desktop/Pi 仅导入、Codex 认证与模型目录，关于页继续去掉邀星和官网推广。
+
+供应商代理与网站 Logo 可分别保存和清除。更换预设会重置未填完的代理账号。Pi、Oh My Pi 和 Step Code 共用元数据筛选，保留 Logo 和用量设置，Step Code 官方卡保留账号绑定。Codex 用量先匹配完整、大小写一致的定价，再使用官方规则。Qoder 只对旧记录进行缓存扣重，防止分叉日志重复扣减。
+
+SQLite 结构版本仍为 32，启动时补建小时汇总和三张本机活动统计表。同步前的本地回退标签为 `backup/before-upstream-v4.0.67-20270101`。[升级与回退说明](release-notes/v4.0.6701-zh.md)
 
 ## UPSTREAM-4.0.66 会话恢复、隐私过滤与请求补价
 

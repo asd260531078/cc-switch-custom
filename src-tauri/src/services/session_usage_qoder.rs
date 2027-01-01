@@ -1,5 +1,7 @@
 //! Native Qoder transcripts carry Anthropic-shaped usage, including custom
 //! provider identity. Import token usage without treating account Credits as USD.
+//! Only the field names are Anthropic's: Qoder adds cache reads and writes to
+//! input_tokens for every protocol, Anthropic providers included.
 //! Subagent transcripts under <session-id>/subagents/ carry the parent's
 //! sessionId; import their usage alongside the main transcript and deduplicate
 //! inherited messages by the same request identity.
@@ -39,16 +41,7 @@ pub fn sync_qoder_usage(
         if !root.is_dir() {
             continue;
         }
-        let providers = match crate::qoder_models::providers(edition) {
-            Ok(providers) => providers.into_iter().collect::<serde_json::Map<_, _>>(),
-            Err(error) => {
-                result
-                    .errors
-                    .push(format!("{}: {error}", edition_id(edition)));
-                continue;
-            }
-        };
-        match sync_root(db, cursors, edition, &root, &providers) {
+        match sync_root(db, cursors, edition, &root) {
             Ok(part) => result.merge(part),
             Err(error) => result
                 .errors
@@ -90,7 +83,6 @@ fn sync_root(
     cursors: &crate::services::session_usage::SyncCursors,
     edition: QoderEdition,
     root: &Path,
-    providers: &serde_json::Map<String, Value>,
 ) -> Result<SessionSyncResult, AppError> {
     let mut result = SessionSyncResult::default();
     let mut files = Vec::new();
@@ -98,15 +90,16 @@ fn sync_root(
     for path in files {
         let metadata = fs::metadata(&path).map_err(|error| AppError::io(&path, error))?;
         let modified = metadata_modified_nanos(&metadata);
-        // Normalize retained v1 cache-inclusive input and recover requests
-        // skipped by v2 when an empty message/request ID masked a valid UUID.
-        let key = format!("{}:v3:{}", edition_id(edition), path.display());
+        // Normalize retained v1 cache-inclusive input, recover requests skipped
+        // by v2 when an empty message/request ID masked a valid UUID, and
+        // correct Anthropic requests whose cached input v3 counted twice.
+        let key = format!("{}:v4:{}", edition_id(edition), path.display());
         if cursors.get(&key).is_some_and(|cursor| {
             cursor.last_modified == modified && cursor.last_line_offset == metadata.len() as i64
         }) {
             continue;
         }
-        match sync_file(db, edition, &path, &key, modified, providers) {
+        match sync_file(db, edition, &path, &key, modified) {
             Ok(part) => result.merge(part),
             Err(error) => result.errors.push(format!(
                 "{} {}: {error}",
@@ -125,7 +118,6 @@ struct UsageRecord {
     created: i64,
     usage: TokenUsage,
     custom: bool,
-    input_semantics: i64,
 }
 
 fn sync_file(
@@ -134,7 +126,6 @@ fn sync_file(
     path: &Path,
     key: &str,
     modified: i64,
-    providers: &serde_json::Map<String, Value>,
 ) -> Result<SessionSyncResult, AppError> {
     let file = fs::File::open(path).map_err(|error| AppError::io(path, error))?;
     let mut reader = BufReader::new(file);
@@ -211,18 +202,6 @@ fn sync_file(
             .unwrap_or(raw_model);
         let request = format!("{}:{identity}", edition_id(edition));
         let next = UsageRecord {
-            // OpenAI/Responses counters retain cached tokens in input_tokens;
-            // Anthropic's counter already excludes cache reads and writes.
-            input_semantics: if custom
-                .and_then(|id| providers.get(id))
-                .and_then(|provider| provider.get("protocol"))
-                .and_then(Value::as_str)
-                == Some("anthropic")
-            {
-                INPUT_TOKEN_SEMANTICS_FRESH
-            } else {
-                INPUT_TOKEN_SEMANTICS_TOTAL
-            },
             provider: custom.unwrap_or(fallback).into(),
             model: model.into(),
             session: record["sessionId"]
@@ -259,36 +238,83 @@ fn sync_file(
     for (request, mut record) in pending {
         // Persist the same fresh-input counters used for billing so dashboard
         // totals and daily rollups count cache reads and writes exactly once.
-        if record.input_semantics == INPUT_TOKEN_SEMANTICS_TOTAL {
-            record.usage.input_tokens = record
-                .usage
-                .input_tokens
-                .saturating_sub(record.usage.cache_read_tokens)
-                .saturating_sub(record.usage.cache_creation_tokens);
-        }
+        let total_input = record.usage.input_tokens;
+        record.usage.input_tokens = total_input
+            .saturating_sub(record.usage.cache_read_tokens)
+            .saturating_sub(record.usage.cache_creation_tokens);
         let mut multiplier = Decimal::ONE;
-        let inserted = tx.execute("INSERT OR IGNORE INTO session_usage_dedup (data_source, request_id, semantic_id, has_entry_id) VALUES (?1, ?2, ?2, 1)", rusqlite::params![source, request])? > 0;
+        // The durable dedup key stays (source, request). Version the Qoder
+        // receipt so a shorter fork cannot reapply the v3 cache correction.
+        let inserted = tx.execute(
+            "INSERT OR IGNORE INTO session_usage_dedup (data_source, request_id, semantic_id, has_entry_id)
+             VALUES (?1, ?2, 'v4:' || ?2, 1)",
+            rusqlite::params![source, request],
+        )? > 0;
         if !inserted {
             // A receipt whose detail has been pruned must never recreate usage.
-            let stored = tx.query_row("SELECT input_tokens, output_tokens, cache_read_tokens, cache_creation_tokens, COALESCE(cost_multiplier,'1'), model, provider_id, input_token_semantics FROM proxy_request_logs WHERE request_id = ?1 AND app_type = ?2", rusqlite::params![request, AppType::Qoder.as_str()], |row| Ok((row.get::<_,u32>(0)?, row.get::<_,u32>(1)?, row.get::<_,u32>(2)?, row.get::<_,u32>(3)?,row.get::<_,String>(4)?,row.get::<_,String>(5)?,row.get::<_,String>(6)?,row.get::<_,i64>(7)?)));
+            let stored = tx.prepare_cached(
+                "SELECT p.input_tokens, p.output_tokens, p.cache_read_tokens, p.cache_creation_tokens,
+                        COALESCE(p.cost_multiplier,'1'), p.model, p.provider_id, p.input_token_semantics,
+                        d.semantic_id = d.request_id
+                 FROM proxy_request_logs p
+                 JOIN session_usage_dedup d ON d.data_source = ?3 AND d.request_id = p.request_id
+                 WHERE p.request_id = ?1 AND p.app_type = ?2",
+            )?.query_row(
+                rusqlite::params![request, AppType::Qoder.as_str(), source],
+                |row| Ok((
+                    row.get::<_,u32>(0)?, row.get::<_,u32>(1)?, row.get::<_,u32>(2)?,
+                    row.get::<_,u32>(3)?, row.get::<_,String>(4)?, row.get::<_,String>(5)?,
+                    row.get::<_,String>(6)?, row.get::<_,i64>(7)?, row.get::<_,bool>(8)?,
+                )),
+            );
             match stored {
-                Ok((input, output, read, write, stored_multiplier, model, provider, semantics)) => {
+                Ok((
+                    input,
+                    output,
+                    read,
+                    write,
+                    stored_multiplier,
+                    model,
+                    provider,
+                    semantics,
+                    legacy,
+                )) => {
                     multiplier = stored_multiplier.parse().unwrap_or(Decimal::ONE);
-                    // Older details may still store total input. Compare and
-                    // merge counters only after bringing both sides to fresh.
-                    let input = if semantics == INPUT_TOKEN_SEMANTICS_TOTAL {
+                    // v3 stored Anthropic totals labelled as fresh. Only an
+                    // unversioned receipt with matching cache counts is eligible.
+                    let same_cache = read == record.usage.cache_read_tokens
+                        && write == record.usage.cache_creation_tokens;
+                    let stored_total = semantics == INPUT_TOKEN_SEMANTICS_TOTAL
+                        || (legacy
+                            && record.custom
+                            && same_cache
+                            && semantics == INPUT_TOKEN_SEMANTICS_FRESH
+                            && input == total_input
+                            && total_input > record.usage.input_tokens);
+                    let input = if stored_total {
                         input.saturating_sub(read).saturating_sub(write)
                     } else {
                         input
                     };
-                    if input >= record.usage.input_tokens
+                    let unchanged = input >= record.usage.input_tokens
                         && output >= record.usage.output_tokens
                         && read >= record.usage.cache_read_tokens
                         && write >= record.usage.cache_creation_tokens
                         && model == record.model
                         && provider == record.provider
-                        && semantics == INPUT_TOKEN_SEMANTICS_FRESH
+                        && !stored_total;
+                    // A confirmed fresh row also needs the v4 receipt, even
+                    // when the detail needs no rewrite. A shorter stale fork
+                    // alone cannot confirm whether the old input was fresh.
+                    if legacy && (!unchanged || (same_cache && input == record.usage.input_tokens))
                     {
+                        tx.prepare_cached(
+                            "UPDATE session_usage_dedup SET semantic_id = 'v4:' || request_id
+                             WHERE data_source = ?1 AND request_id = ?2",
+                        )?
+                        .execute(rusqlite::params![source, request])?;
+                    }
+                    if unchanged {
                         result.skipped += 1;
                         continue;
                     }
@@ -388,10 +414,6 @@ mod tests {
         let db = Database::memory().unwrap();
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("project/session.jsonl");
-        let providers = json!({"custom":{"protocol":"openai"}})
-            .as_object()
-            .unwrap()
-            .clone();
         write(
             &path,
             &[
@@ -400,26 +422,14 @@ mod tests {
             ],
         );
         for edition in QoderEdition::ALL {
-            let first = sync_root(
-                &db,
-                &load_sync_cursors(&db).unwrap(),
-                edition,
-                dir.path(),
-                &providers,
-            )
-            .unwrap();
+            let first =
+                sync_root(&db, &load_sync_cursors(&db).unwrap(), edition, dir.path()).unwrap();
             assert_eq!(first.imported, 1);
             assert!(first.errors.is_empty());
             assert_eq!(
-                sync_root(
-                    &db,
-                    &load_sync_cursors(&db).unwrap(),
-                    edition,
-                    dir.path(),
-                    &providers
-                )
-                .unwrap()
-                .files_scanned,
+                sync_root(&db, &load_sync_cursors(&db).unwrap(), edition, dir.path(),)
+                    .unwrap()
+                    .files_scanned,
                 0
             );
         }
@@ -436,7 +446,6 @@ mod tests {
                 &load_sync_cursors(&db).unwrap(),
                 QoderEdition::Cn,
                 dir.path(),
-                &providers
             )
             .unwrap()
             .imported,
@@ -454,7 +463,6 @@ mod tests {
                 &load_sync_cursors(&db).unwrap(),
                 QoderEdition::Cn,
                 dir.path(),
-                &providers
             )
             .unwrap()
             .imported,
@@ -481,7 +489,6 @@ mod tests {
                 &load_sync_cursors(&db).unwrap(),
                 QoderEdition::Cn,
                 dir.path(),
-                &providers
             )
             .unwrap()
             .imported,
@@ -493,18 +500,14 @@ mod tests {
     }
 
     #[test]
-    fn qoder_usage_distinguishes_cached_inputs_and_does_not_price_official_credits() {
+    fn qoder_usage_normalizes_cached_inputs_for_every_protocol_and_does_not_price_official_credits()
+    {
         // 两个版本记在同一个应用下，各用一个库分别验证，免得两版的行混在一起。
         for edition in QoderEdition::ALL {
             let db = Database::memory().unwrap();
             db.conn.lock().unwrap().execute("INSERT OR REPLACE INTO model_pricing (model_id,display_name,input_cost_per_million,output_cost_per_million,cache_read_cost_per_million,cache_creation_cost_per_million) VALUES ('fixture-model','Fixture','1','2','0.1','0.5')",[]).unwrap();
             let dir = tempfile::tempdir().unwrap();
             let path = dir.path().join("project/session.jsonl");
-            let providers =
-                json!({"openai":{"protocol":"openai-responses"},"anthropic":{"protocol":"anthropic"}})
-                    .as_object()
-                    .unwrap()
-                    .clone();
             write(
                 &path,
                 &[
@@ -514,15 +517,9 @@ mod tests {
                 ],
             );
             assert_eq!(
-                sync_root(
-                    &db,
-                    &load_sync_cursors(&db).unwrap(),
-                    edition,
-                    dir.path(),
-                    &providers
-                )
-                .unwrap()
-                .imported,
+                sync_root(&db, &load_sync_cursors(&db).unwrap(), edition, dir.path(),)
+                    .unwrap()
+                    .imported,
                 3
             );
             let official = if edition == QoderEdition::Cn {
@@ -533,7 +530,7 @@ mod tests {
             let conn = db.conn.lock().unwrap();
             for (provider, input, total, cost) in [
                 ("openai", 70, 105, "0.00007"),
-                ("anthropic", 100, 135, "0.0001"),
+                ("anthropic", 70, 105, "0.00007"),
                 (official, 70, 105, "0"),
             ] {
                 let total_sql = crate::services::sql_helpers::real_total_tokens_sql("");
@@ -557,15 +554,15 @@ mod tests {
             let session = db
                 .get_session_usage_summary(AppType::Qoder.as_str(), "session")
                 .unwrap();
-            assert_eq!(session.total_input_tokens, 240);
-            assert_eq!(session.real_total_tokens, 345);
+            assert_eq!(session.total_input_tokens, 210);
+            assert_eq!(session.real_total_tokens, 315);
             assert_eq!(db.rollup_and_prune(30).unwrap(), 3);
             let summary = db
                 .get_usage_summary(None, None, Some(AppType::Qoder.as_str()), None, None)
                 .unwrap();
             assert_eq!(summary.total_requests, 3);
-            assert_eq!(summary.total_input_tokens, 240);
-            assert_eq!(summary.real_total_tokens, 345);
+            assert_eq!(summary.total_input_tokens, 210);
+            assert_eq!(summary.real_total_tokens, 315);
         }
     }
 
@@ -576,11 +573,10 @@ mod tests {
                 let db = Database::memory().unwrap();
                 let dir = tempfile::tempdir().unwrap();
                 let path = dir.path().join("project/session.jsonl");
-                let providers = serde_json::Map::new();
                 let original = message("reply", None, 5);
                 write(&path, std::slice::from_ref(&original));
                 let old_key = format!("{}:v1:{}", edition_id(edition), path.display());
-                sync_file(&db, edition, &path, &old_key, 0, &providers).unwrap();
+                sync_file(&db, edition, &path, &old_key, 0).unwrap();
                 let input = if semantics == INPUT_TOKEN_SEMANTICS_TOTAL {
                     100
                 } else {
@@ -605,14 +601,8 @@ mod tests {
 
                 // An unchanged v1 file is revisited once; TOTAL rows must be
                 // rewritten even when all their normalized counters match.
-                let result = sync_root(
-                    &db,
-                    &load_sync_cursors(&db).unwrap(),
-                    edition,
-                    dir.path(),
-                    &providers,
-                )
-                .unwrap();
+                let result =
+                    sync_root(&db, &load_sync_cursors(&db).unwrap(), edition, dir.path()).unwrap();
                 assert_eq!(result.files_scanned, 1);
                 assert_eq!(
                     result.imported,
@@ -630,15 +620,9 @@ mod tests {
                     .unwrap();
                 assert_eq!(stored, (70, INPUT_TOKEN_SEMANTICS_FRESH));
                 assert_eq!(
-                    sync_root(
-                        &db,
-                        &load_sync_cursors(&db).unwrap(),
-                        edition,
-                        dir.path(),
-                        &providers
-                    )
-                    .unwrap()
-                    .files_scanned,
+                    sync_root(&db, &load_sync_cursors(&db).unwrap(), edition, dir.path(),)
+                        .unwrap()
+                        .files_scanned,
                     0
                 );
 
@@ -659,31 +643,120 @@ mod tests {
                     .unwrap();
                 let key = format!("{}:v3:{}", edition_id(edition), path.display());
                 write(&path, &[next]);
-                assert_eq!(
-                    sync_file(&db, edition, &path, &key, 0, &providers)
-                        .unwrap()
-                        .imported,
-                    1
-                );
-                assert_eq!(
-                    sync_file(&db, edition, &path, &key, 0, &providers)
-                        .unwrap()
-                        .skipped,
-                    1
-                );
+                assert_eq!(sync_file(&db, edition, &path, &key, 0).unwrap().imported, 1);
+                assert_eq!(sync_file(&db, edition, &path, &key, 0).unwrap().skipped, 1);
                 write(&path, &[original]);
-                assert_eq!(
-                    sync_file(&db, edition, &path, &key, 0, &providers)
-                        .unwrap()
-                        .skipped,
-                    1
-                );
+                assert_eq!(sync_file(&db, edition, &path, &key, 0).unwrap().skipped, 1);
                 let summary = db
                     .get_session_usage_summary(AppType::Qoder.as_str(), "session")
                     .unwrap();
                 assert_eq!(summary.total_requests, 1);
                 assert_eq!(summary.total_input_tokens, 80);
                 assert_eq!(summary.real_total_tokens, 128);
+            }
+        }
+    }
+
+    #[test]
+    fn qoder_usage_corrects_anthropic_requests_that_v3_counted_twice() {
+        for edition in QoderEdition::ALL {
+            let db = Database::memory().unwrap();
+            db.conn.lock().unwrap().execute("INSERT OR REPLACE INTO model_pricing (model_id,display_name,input_cost_per_million,output_cost_per_million,cache_read_cost_per_million,cache_creation_cost_per_million) VALUES ('fixture-model','Fixture','1','2','0.1','0.5')",[]).unwrap();
+            let dir = tempfile::tempdir().unwrap();
+            let path = dir.path().join("project/session.jsonl");
+            write(&path, &[message("reply", Some("anthropic"), 5)]);
+            let v3_key = format!("{}:v3:{}", edition_id(edition), path.display());
+            let modified = metadata_modified_nanos(&fs::metadata(&path).unwrap());
+            sync_file(&db, edition, &path, &v3_key, modified).unwrap();
+            // Recreate the original v3 receipt and the total marked as fresh.
+            db.conn
+                .lock()
+                .unwrap()
+                .execute_batch(
+                    "UPDATE session_usage_dedup SET semantic_id=request_id;
+                     UPDATE proxy_request_logs SET input_tokens=100,input_cost_usd='0.0001',total_cost_usd='0.000117';",
+                )
+                .unwrap();
+
+            let sync =
+                || sync_root(&db, &load_sync_cursors(&db).unwrap(), edition, dir.path()).unwrap();
+            assert_eq!(sync().imported, 1);
+            let stored: (u32, String, String) = db
+                .conn
+                .lock()
+                .unwrap()
+                .query_row(
+                    "SELECT input_tokens,input_cost_usd,total_cost_usd FROM proxy_request_logs",
+                    [],
+                    |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+                )
+                .unwrap();
+            assert_eq!(stored.0, 70);
+            assert_eq!(stored.1.parse::<Decimal>().unwrap(), Decimal::new(7, 5));
+            assert_eq!(stored.2.parse::<Decimal>().unwrap(), Decimal::new(87, 6));
+            assert_eq!(sync().files_scanned, 0);
+
+            // The corrected row must survive a stale fork whose total input
+            // happens to equal the stored fresh input.
+            let mut stale = message("reply", Some("anthropic"), 5);
+            stale["message"]["usage"]["input_tokens"] = json!(70);
+            for read in [10, 20] {
+                stale["message"]["usage"]["cache_read_input_tokens"] = json!(read);
+                write(
+                    &dir.path().join(format!("project/fork-{read}.jsonl")),
+                    std::slice::from_ref(&stale),
+                );
+                let fork = sync();
+                assert_eq!((fork.imported, fork.skipped), (0, 1));
+            }
+        }
+    }
+
+    #[test]
+    fn qoder_fork_with_identical_cache_does_not_subtract_fresh_input_twice() {
+        for edition in QoderEdition::ALL {
+            for old_semantics in [
+                None,
+                Some(INPUT_TOKEN_SEMANTICS_FRESH),
+                Some(INPUT_TOKEN_SEMANTICS_TOTAL),
+            ] {
+                let db = Database::memory().unwrap();
+                let dir = tempfile::tempdir().unwrap();
+                let path = dir.path().join("project/session.jsonl");
+                let mut record = message("reply", Some("custom"), 5);
+                write(&path, std::slice::from_ref(&record));
+                let sync = || {
+                    sync_root(&db, &load_sync_cursors(&db).unwrap(), edition, dir.path()).unwrap()
+                };
+                assert_eq!(sync().imported, 1);
+                if let Some(semantics) = old_semantics {
+                    let conn = db.conn.lock().unwrap();
+                    conn.execute_batch(
+                        "UPDATE session_usage_dedup SET semantic_id=request_id;
+                                        DELETE FROM session_log_sync;",
+                    )
+                    .unwrap();
+                    if semantics == INPUT_TOKEN_SEMANTICS_TOTAL {
+                        conn.execute("UPDATE proxy_request_logs SET input_token_semantics=?1,input_tokens=100", [semantics]).unwrap();
+                    }
+                    drop(conn);
+                    let restored = sync();
+                    assert_eq!(
+                        restored.imported,
+                        u32::from(semantics == INPUT_TOKEN_SEMANTICS_TOTAL)
+                    );
+                    assert!(restored.errors.is_empty());
+                }
+
+                // Both snapshots have 20 cache reads and 10 writes. A fork's
+                // *total* can equal the stored *fresh* input of the original.
+                record["message"]["usage"]["input_tokens"] = json!(70);
+                write(&dir.path().join("project/fork.jsonl"), &[record]);
+                let fork = sync();
+                assert_eq!((fork.imported, fork.skipped), (0, 1));
+                let summary = db.get_session_usage_summary("qoder", "session").unwrap();
+                assert_eq!(summary.total_input_tokens, 70);
+                assert_eq!(summary.real_total_tokens, 105);
             }
         }
     }
@@ -701,7 +774,6 @@ mod tests {
             &load_sync_cursors(&db).unwrap(),
             QoderEdition::Global,
             dir.path(),
-            &serde_json::Map::new(),
         )
         .unwrap();
         let summary = db.get_session_usage_summary("qoder", "session").unwrap();
@@ -717,13 +789,6 @@ mod tests {
             let dir = tempfile::tempdir().unwrap();
             let project = dir.path().join("project");
             let agents = project.join("session/subagents");
-            let providers = json!({
-                "openai": {"protocol": "openai-responses"},
-                "anthropic": {"protocol": "anthropic"}
-            })
-            .as_object()
-            .unwrap()
-            .clone();
             let parent = message("parent", Some("openai"), 5);
             write(
                 &project.join("session.jsonl"),
@@ -748,14 +813,8 @@ mod tests {
             cached["message"]["usage"]["cache_creation_input_tokens"] = json!(20);
             write(&agents.join("agent-cached.jsonl"), &[cached]);
 
-            let first = sync_root(
-                &db,
-                &load_sync_cursors(&db).unwrap(),
-                edition,
-                dir.path(),
-                &providers,
-            )
-            .unwrap();
+            let first =
+                sync_root(&db, &load_sync_cursors(&db).unwrap(), edition, dir.path()).unwrap();
             assert!(first.errors.is_empty(), "{:?}", first.errors);
             assert_eq!(first.files_scanned, 3);
             assert_eq!(first.imported, 3);
@@ -773,15 +832,9 @@ mod tests {
                 Decimal::new(244, 6)
             );
             assert_eq!(
-                sync_root(
-                    &db,
-                    &load_sync_cursors(&db).unwrap(),
-                    edition,
-                    dir.path(),
-                    &providers
-                )
-                .unwrap()
-                .files_scanned,
+                sync_root(&db, &load_sync_cursors(&db).unwrap(), edition, dir.path(),)
+                    .unwrap()
+                    .files_scanned,
                 0
             );
 
@@ -794,14 +847,8 @@ mod tests {
                 .unwrap()
                 .write_all(format!("{}\n", child(15)).as_bytes())
                 .unwrap();
-            let update = sync_root(
-                &db,
-                &load_sync_cursors(&db).unwrap(),
-                edition,
-                dir.path(),
-                &providers,
-            )
-            .unwrap();
+            let update =
+                sync_root(&db, &load_sync_cursors(&db).unwrap(), edition, dir.path()).unwrap();
             assert_eq!(update.files_scanned, 1);
             assert_eq!(update.imported, 1);
             let summary = db
@@ -817,15 +864,9 @@ mod tests {
             assert_eq!(db.rollup_and_prune(30).unwrap(), 3);
             write(&agents.join("agent-fork.jsonl"), &[child(20)]);
             assert_eq!(
-                sync_root(
-                    &db,
-                    &load_sync_cursors(&db).unwrap(),
-                    edition,
-                    dir.path(),
-                    &providers
-                )
-                .unwrap()
-                .imported,
+                sync_root(&db, &load_sync_cursors(&db).unwrap(), edition, dir.path(),)
+                    .unwrap()
+                    .imported,
                 0
             );
             let summary = db
@@ -871,14 +912,8 @@ mod tests {
             )
             .unwrap();
 
-            let result = sync_root(
-                &db,
-                &load_sync_cursors(&db).unwrap(),
-                edition,
-                dir.path(),
-                &serde_json::Map::new(),
-            )
-            .unwrap();
+            let result =
+                sync_root(&db, &load_sync_cursors(&db).unwrap(), edition, dir.path()).unwrap();
             assert!(result.errors.is_empty(), "{:?}", result.errors);
             assert_eq!(result.files_scanned, 1);
             assert_eq!(result.imported, 2);
@@ -888,15 +923,9 @@ mod tests {
             assert_eq!(summary.total_requests, 2);
             assert_eq!(summary.real_total_tokens, 215);
             assert_eq!(
-                sync_root(
-                    &db,
-                    &load_sync_cursors(&db).unwrap(),
-                    edition,
-                    dir.path(),
-                    &serde_json::Map::new()
-                )
-                .unwrap()
-                .files_scanned,
+                sync_root(&db, &load_sync_cursors(&db).unwrap(), edition, dir.path(),)
+                    .unwrap()
+                    .files_scanned,
                 0
             );
         }
